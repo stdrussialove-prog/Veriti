@@ -86,6 +86,31 @@ body.shop #stage{position:sticky;top:env(safe-area-inset-top,0px);z-index:2;max-
 #room{display:none}
 </style>
 <style>button:not(#face):not(#gold){transition:transform .08s,filter .08s,box-shadow .08s;box-shadow:0 4px 0 #0003}button:not(#face):not(#gold):not(:disabled):active{transform:translateY(4px) scale(.96);filter:brightness(.85);box-shadow:0 0 0 #0003}</style>
+
+<style>
+/* Обновлённый интерфейс */
+:root{--shadow:0 8px 24px #4a174022}
+main{padding:16px 14px 28px}
+.top-meta{position:sticky;top:0;z-index:5;padding:8px 0;background:var(--bg);backdrop-filter:blur(8px)}
+.lvl-pill{box-shadow:var(--shadow)}
+#coins{font-weight:900;letter-spacing:.3px;text-shadow:0 2px 0 #ffffff66}
+#stage{filter:drop-shadow(0 12px 10px #0002)}
+#face{transform-origin:50% 70%;transition:filter .2s}
+#face:focus-visible{filter:drop-shadow(0 0 10px var(--acc))}
+.meter-box,.item,.ach-card{box-shadow:var(--shadow)}
+#dailyQuestBox{margin:12px 0;padding:13px;background:var(--card);border:2px solid var(--acc);border-radius:16px;text-align:left;box-shadow:var(--shadow)}
+#dailyQuestBox h3{margin:0 0 8px;text-align:center;color:var(--acc)}
+.quest-row{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center;margin:10px 0;font-size:.9rem}
+.quest-row progress{grid-column:1/-1;height:9px}
+.quest-row button{border:0;border-radius:14px;padding:6px 10px;background:var(--acc);color:white;font-weight:800}
+.quest-row button:disabled{opacity:.45}
+.quest-note{font-size:.78rem;opacity:.75;text-align:center}
+#speech{min-height:1.5em;margin:3px 0 5px;color:var(--acc);font-weight:800;font-size:.92rem}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+#face svg{animation:floaty 3s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+
 </head>
 <body>
 <main>
@@ -947,6 +972,44 @@ if(x.day!==today){
   const n=25*Math.min(x.streak,7);ding();pay(n);say(`День ${x.streak} подряд: +${n}`);b.remove();
  });
 }
+// Ежедневные задания и награды за важные уровни
+const questBox=el('section',{id:'dailyQuestBox'},$('openShop').parentNode);
+$('openShop').before(questBox);
+questBox.innerHTML='<h3>📜 Задания дня</h3><div id="questRows"></div><div class="quest-note">Задания обновляются каждый день. Награда выдаётся один раз.</div>';
+const QUESTS=[
+ {id:'clicks',title:'Сделать 50 кликов',goal:50,reward:100,stat:'clicks'},
+ {id:'feeds',title:'Покормить Верити 10 раз',goal:10,reward:80,stat:'feeds'},
+ {id:'coins',title:'Заработать 500 веритикоинов',goal:500,reward:150,stat:'total'}
+];
+const dayKey=new Date().toDateString();
+if(x.questDay!==dayKey){x.questDay=dayKey;x.questBase={clicks:s.clicks,feeds:s.feeds,total:s.total};x.questClaimed=[];keep()}
+x.questBase=x.questBase||{clicks:s.clicks,feeds:s.feeds,total:s.total};
+x.questClaimed=x.questClaimed||[];
+const questProgress=q=>Math.max(0,(s[q.stat]||0)-(x.questBase[q.stat]||0));
+function drawQuests(){
+ const host=$('questRows');if(!host)return;host.innerHTML='';
+ QUESTS.forEach(q=>{
+  const progress=Math.min(q.goal,questProgress(q)),claimed=x.questClaimed.includes(q.id),row=el('div',{className:'quest-row'},host);
+  const label=el('span',{textContent:`${q.title} · ${progress}/${q.goal}`},row);
+  const action=el('button',{textContent:claimed?'Получено':progress>=q.goal?`Забрать +${q.reward}`:`+${q.reward}`,disabled:claimed||progress<q.goal},row);
+  const bar=el('progress',{max:q.goal,value:progress},row);
+  action.onclick=()=>{if(claimed||progress<q.goal)return;x.questClaimed.push(q.id);keep();ding();pay(q.reward);say(`Задание выполнено: +${q.reward} веритикоинов`);drawQuests()};
+ });
+}
+setInterval(drawQuests,1000);drawQuests();
+const milestoneRewards={10:100,25:250,50:500,100:1500,250:5000,500:12000};
+x.milestones=x.milestones||[];
+function checkMilestones(){
+ for(const [level,reward] of Object.entries(milestoneRewards)){
+  const n=Number(level);if(s.lvl>=n&&!x.milestones.includes(n)){x.milestones.push(n);keep();pay(reward);say(`🎉 Рубеж ${n} уровня! Бонус +${reward} веритикоинов!`)}
+ }
+}
+setInterval(checkMilestones,1500);checkMilestones();
+// Персонаж иногда обращается к игроку
+const speech=el('div',{id:'speech',textContent:'Привет! Давай прокачаемся!'});
+$('stage').after(speech);
+const phrases=['Не забудь заглянуть в задания дня!','Интересно, какой аксессуар мне подойдёт?','Каждый клик приближает нас к новой цели!','Поймай золотую монетку, если увидишь её!','У меня сегодня отличное настроение!','Спасибо за игру! ⭐'];
+setInterval(()=>{if(!document.hidden&&Math.random()<.22)speech.textContent=phrases[Math.random()*phrases.length|0]},9000);
 function overlay(){const o=el('div',{className:'ov'},document.body);return o}
 btn('🍩 Мини-игра «Лови еду»',()=>{
  const wait=Math.ceil((x.played+120000-Date.now())/1000);
