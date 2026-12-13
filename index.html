@@ -109,6 +109,9 @@ main{padding:16px 14px 28px}
 @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
 #face svg{animation:floaty 3s ease-in-out infinite}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#fatProgress{margin-top:7px}
+#foodMenu .item{border:1px solid #e8337a33}
+#foodMenu .item button{min-width:94px}
 </style>
 
 </head>
@@ -178,8 +181,12 @@ main{padding:16px 14px 28px}
 <span>Упитанность: <strong id="fatVal">0</strong></span>
 <span id="biteInfo">+1 к сытости за порцию</span>
 </div>
-<div class="fat-note" id="feedHint">Нажми на персонажа, чтобы покормить его. Монеты зарабатываются только на локации «Кликер»!</div>
+<div class="fat-note" id="fatStage">Стадия: Голодный</div>
+<progress id="fatProgress" max="25" value="0" aria-label="Прогресс упитанности"></progress>
+<div class="fat-note" id="feedHint">Нажми на персонажа для обычного перекуса или выбери блюдо ниже. Монеты зарабатываются в локации «Кликер».</div>
 </div>
+<h2>🍽️ Меню Верити</h2>
+<div id="foodMenu"></div>
 <button id="openAchsFeed" type="button" class="nav">🏆 Достижения</button>
 <h2>Улучшения кормления</h2><div id="feedUps"></div>
 </section>
@@ -464,8 +471,22 @@ const cd=()=>(isRush()||devZeroCd||isMaxLightHand())?0:Math.max(0.5,5-s.lvUp[1]*
 const price=i=>Math.ceil(UPS[i].cost*1.6**s.lvUp[i]);
 const feedPrice=i=>Math.ceil(FEED_UPS[i].cost*1.55**s.feedLv[i]);
 const fatGain=()=>1+s.feedLv[0];
-const fatScaleX=()=>1+Math.min(0.65,s.fat*(0.008+s.feedLv[1]*0.002));
-const fatScaleY=()=>1+Math.min(0.28,s.fat*0.003);
+const fatScaleX=()=>1+Math.min(0.55,s.fat*0.0018+s.feedLv[1]*0.01);
+const fatScaleY=()=>1+Math.min(0.24,s.fat*0.0008+s.feedLv[1]*0.004);
+const FAT_STAGES=[
+ {name:'Голодный',min:0,next:25,emoji:'🥺',desc:'Верити только начинает подкрепляться.'},
+ {name:'Сытый',min:25,next:75,emoji:'😊',desc:'Верити доволен и энергичен.'},
+ {name:'Упитанный',min:75,next:150,emoji:'😋',desc:'Появилась округлая форма!'},
+ {name:'Пухляш',min:150,next:300,emoji:'🥰',desc:'Верити заметно округлился.'},
+ {name:'Мега-пухляш',min:300,next:300,emoji:'👑',desc:'Максимальная форма открыта!'}
+];
+const fatStage=()=>FAT_STAGES.slice().reverse().find(v=>s.fat>=v.min)||FAT_STAGES[0];
+const FOODS=[
+ {id:'snack',name:'🍎 Яблочный перекус',cost:0,fat:2,xp:1,info:'Бесплатно · +2 упитанности'},
+ {id:'cake',name:'🍰 Кусочек торта',cost:50,fat:10,xp:2,info:'50 монет · +10 упитанности'},
+ {id:'burger',name:'🍔 Бургер',cost:120,fat:20,xp:3,info:'120 монет · +20 упитанности'},
+ {id:'pizza',name:'🍕 Пицца',cost:250,fat:35,xp:5,info:'250 монет · +35 упитанности'}
+];
 
 function showToast(text){
  const t=$('toast');
@@ -550,7 +571,13 @@ function applyBodyShape(){
  const sy=fatScaleY().toFixed(3);
  $('bodyWrap').style.transform=`scale(${sx}, ${sy})`;
  $('fatVal').textContent=s.fat;
- $('biteInfo').textContent=`+${fatGain()} к сытости за порцию`;
+ $('biteInfo').textContent=`+${fatGain()} к упитанности за обычный перекус`;
+ const stage=fatStage();
+ const idx=FAT_STAGES.indexOf(stage);
+ $('fatStage').textContent=`${stage.emoji} Стадия: ${stage.name} — ${stage.desc}`;
+ const floor=stage.min,goal=stage.next;
+ $('fatProgress').max=Math.max(1,goal-floor);
+ $('fatProgress').value=idx===FAT_STAGES.length-1?1:Math.max(0,s.fat-floor);
 }
 
 function row(box,title,info,label,off,fn){
@@ -624,6 +651,24 @@ function draw(){
  applyBodyShape();
  syncLocButtons();
  $('ups').innerHTML=$('feedUps').innerHTML=$('acc').innerHTML='';
+ const foodHost=$('foodMenu');
+ if(foodHost){
+  foodHost.innerHTML='';
+  FOODS.forEach(food=>{
+   const full=s.fat>=300;
+   row(foodHost,food.name,food.info,food.cost===0?'Бесплатно':food.cost+' <i class="coin"></i>',full||s.c<food.cost,()=>{
+    if(s.fat>=300){showToast('Верити уже достиг максимальной стадии!');return}
+    if(s.c<food.cost)return;
+    s.c-=food.cost;
+    const gain=Math.min(food.fat,300-s.fat);
+    s.fat+=gain;s.feeds++;addXp(food.xp);
+    feedSound();checkAchs();applyBodyShape();
+    popGain(`+${gain} упитанности`,false,.5);
+    save();draw();tick();
+    showToast(`${food.name}: +${gain} к упитанности!`);
+   });
+  });
+ }
 
  UPS.forEach((u,i)=>{
   const full=s.lvUp[i]>=u.max;
@@ -667,12 +712,13 @@ function handleSingleHit(xRatio){
   }
   feedSound();
   $('eyes').animate([{transform:'scaleY(1)'},{transform:'scaleY(.12)',offset:.5},{transform:'scaleY(1)'}],240);
-  const plusFat=fatGain();
+  const plusFat=Math.min(fatGain(),Math.max(0,300-s.fat));
+  if(plusFat<=0){showToast('Верити уже достиг максимальной стадии!');return}
   s.fat+=plusFat;
   s.feeds++;
   addXp(1+s.feedLv[2]);
   applyBodyShape();
-  popGain(`+${plusFat} к сытости`,false,xRatio);
+  popGain(`+${plusFat} к упитанности`,false,xRatio);
   $('face').animate([
    {transform:'scale(1)'},
    {transform:'scale(1.12, 0.92)'},
@@ -751,7 +797,7 @@ function tick(){
  if(mode==='feed'){
   $('face').disabled=!feedUnlocked();
   $('wait').textContent=feedUnlocked()
-   ? `${s.name} готов к еде! Упитанность: ${s.fat}`
+   ? `${s.name} готов к перекусу! ${fatStage().emoji} ${fatStage().name}: ${Math.min(s.fat,300)}/300`
    : `Откроется на ${FEED_UNLOCK_LVL} уровне`;
   return;
  }
