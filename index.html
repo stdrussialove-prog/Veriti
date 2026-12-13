@@ -51,6 +51,18 @@ body.shop #face{position:sticky;top:env(safe-area-inset-top,0px);z-index:1;width
 .ach-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:800}
 .ach-status{font-size:.82rem;color:var(--acc)}
 .fat-note{margin-top:6px;font-size:.9rem}
+.dev-footer{margin-top:18px;display:flex;justify-content:center}
+#devToggle{font-size:.72rem;padding:4px 10px;border-radius:999px;background:var(--card);border:1px solid var(--acc);opacity:.55}
+#devToggle:hover,#devToggle.active{opacity:1}
+#devPanel{margin-top:12px;background:var(--card);border:2px dashed var(--acc);border-radius:16px;padding:12px;text-align:left}
+#devPanel h3{margin:0 0 10px;font-size:1rem;text-align:center;color:var(--acc)}
+.dev-row{display:flex;gap:6px;align-items:center;margin-bottom:8px}
+.dev-row input{flex:1;min-width:0;font:inherit;font-size:.9rem;padding:6px 10px;border-radius:10px;border:1.5px solid var(--acc);background:var(--bg);color:var(--ink)}
+.dev-row button{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:7px 12px;font-size:.85rem;font-weight:700;white-space:nowrap}
+.dev-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dev-grid button{background:var(--acc);color:#fff;border:0;border-radius:12px;padding:8px 10px;font-size:.84rem;font-weight:700}
+.dev-grid button.alt{background:none;color:var(--ink);border:1.5px solid var(--acc)}
+.dev-grid button.danger{background:#c62828;color:#fff}
 </style>
 </head>
 <body>
@@ -129,12 +141,41 @@ body.shop #face{position:sticky;top:env(safe-area-inset-top,0px);z-index:1;width
 <h2>Достижения</h2>
 <div id="achsList" class="ach-list"></div>
 </section>
+
+<section id="devPanel" hidden>
+<h3>🛠 Режим разработчика</h3>
+<div class="dev-row">
+<input id="devGiveCoinsInput" type="number" min="1" step="1" placeholder="Сколько монет выдать">
+<button id="devGiveCoinsBtn" type="button">Выдать монеты</button>
+</div>
+<div class="dev-row">
+<input id="devSetLvlInput" type="number" min="1" max="999" step="1" placeholder="Какой уровень задать">
+<button id="devSetLvlBtn" type="button">Задать ур.</button>
+</div>
+<div class="dev-grid">
+<button id="devCoins1k" type="button">+1 000 монет</button>
+<button id="devLvl1" type="button">+1 уровень</button>
+<button id="devLvl25" type="button">Установить 25 ур.</button>
+<button id="devRush" type="button">Запустить x2 (30с)</button>
+<button id="devNoCd" class="alt" type="button">Пауза 0с: ВЫКЛ</button>
+<button id="devFat10" type="button">+10 упитанности</button>
+<button id="devAllAcc" type="button">Все аксессуары</button>
+<button id="devAllAchs" type="button">Все достижения</button>
+<button id="devHide" class="alt" type="button">Свернуть окно</button>
+<button id="devDisable" class="danger" type="button">Отключить режим</button>
+</div>
+</section>
+
+<div class="dev-footer">
+<button id="devToggle" type="button" title="Панель разработчика">DEV</button>
+</div>
 </main>
 
 <script>
 const $=id=>document.getElementById(id);
 const RUSH_MS=30000;
 const FEED_UNLOCK_LVL=25;
+const DEV_PASS='BLUEE';
 
 const UPS=[
  {name:'Тяжёлый клик',info:'+1 веритикоин за нажатие',cost:5,max:50},
@@ -182,7 +223,13 @@ const fresh=()=>({
 });
 
 let s=fresh();
-try{s={...s,...JSON.parse(localStorage.getItem('chmok'))}}catch(e){}
+try{
+ const saved=JSON.parse(localStorage.getItem('chmok'));
+ if(saved){
+  s={...s,...saved};
+  if(Array.isArray(saved.lv)&&!Array.isArray(saved.lvUp))s.lvUp=saved.lv;
+ }
+}catch(e){}
 if(!Array.isArray(s.lvUp))s.lvUp=[0,0,0,0];
 if(!Array.isArray(s.feedLv))s.feedLv=[0,0,0];
 if(!s.lvl||s.lvl<1)s.lvl=1;
@@ -193,15 +240,17 @@ if(typeof s.charge!=='number')s.charge=0;
 if(typeof s.rushUntil!=='number')s.rushUntil=0;
 if(typeof s.rushes!=='number')s.rushes=0;
 
-let mode='click'; // 'click' | 'feed' | 'shop' | 'achs'
+let mode='click';
 let prevMode='click';
 let trying=null;
+let devUnlocked=false;
+let devZeroCd=false;
 
 const save=()=>{s.lastTick=Date.now();try{localStorage.setItem('chmok',JSON.stringify(s))}catch(e){}};
 const isRush=()=>Date.now()<s.rushUntil;
 const feedUnlocked=()=>s.lvl>=FEED_UNLOCK_LVL;
 const xpNeed=lvl=>Math.round(10*1.45**(lvl-1));
-const cd=()=>isRush()?0:Math.max(1,5-s.lvUp[1]*.5);
+const cd=()=>(isRush()||devZeroCd)?0:Math.max(1,5-s.lvUp[1]*.5);
 const price=i=>Math.ceil(UPS[i].cost*1.6**s.lvUp[i]);
 const feedPrice=i=>Math.ceil(FEED_UPS[i].cost*1.55**s.feedLv[i]);
 const fatGain=()=>1+s.feedLv[0];
@@ -421,7 +470,7 @@ $('face').onclick=()=>{
   return;
  }
 
- if(!isRush()&&Date.now()<s.ready)return;
+ if(!isRush()&&!devZeroCd&&Date.now()<s.ready)return;
  tapSound();
  $('eyes').animate([{transform:'scaleY(1)'},{transform:'scaleY(.08)',offset:.5},{transform:'scaleY(1)'}],250);
 
@@ -495,6 +544,86 @@ function tick(){
  $('face').disabled=left>0;
  $('wait').textContent=left>0?`Следующий клик через ${left.toFixed(1)} с`:`${s.name} готов к клику!`;
 }
+
+// Режим разработчика
+$('devToggle').onclick=()=>{
+ if(devUnlocked){
+  const willShow=$('devPanel').hidden;
+  $('devPanel').hidden=!willShow;
+  $('devToggle').classList.toggle('active',willShow);
+  return;
+ }
+ const pass=prompt('Введите пароль разработчика:');
+ if(pass===null)return;
+ if(pass.trim()===DEV_PASS){
+  devUnlocked=true;
+  $('devPanel').hidden=false;
+  $('devToggle').classList.add('active');
+  ding();
+  showToast('Режим разработчика активирован!');
+ }else{
+  showToast('Неверный пароль!');
+ }
+};
+
+$('devGiveCoinsBtn').onclick=()=>{
+ const val=Math.floor(Number($('devGiveCoinsInput').value));
+ if(!val||val<1){showToast('Введите число больше 0');return}
+ s.c+=val;
+ s.total+=val;
+ checkAchs();
+ save();
+ draw();
+ showToast(`Выдано +${val} веритикоинов`);
+};
+
+$('devSetLvlBtn').onclick=()=>{
+ const target=Math.floor(Number($('devSetLvlInput').value));
+ if(!target||target<1){showToast('Введите уровень от 1 и выше');return}
+ s.lvl=target;
+ s.xp=0;
+ checkAchs();
+ save();
+ draw();
+ tick();
+ showToast(`Установлен ${s.lvl} уровень`);
+};
+
+$('devHide').onclick=()=>{
+ $('devPanel').hidden=true;
+ $('devToggle').classList.remove('active');
+};
+
+$('devDisable').onclick=()=>{
+ devUnlocked=false;
+ devZeroCd=false;
+ $('devNoCd').textContent='Пауза 0с: ВЫКЛ';
+ $('devPanel').hidden=true;
+ $('devToggle').classList.remove('active');
+ draw();
+ tick();
+ showToast('Режим разработчика отключён. Для повторного входа снова понадобится пароль.');
+};
+
+$('devCoins1k').onclick=()=>{s.c+=1000;s.total+=1000;checkAchs();save();draw()};
+$('devLvl1').onclick=()=>{s.lvl++;s.xp=0;checkAchs();save();draw();tick()};
+$('devLvl25').onclick=()=>{s.lvl=Math.max(s.lvl,25);checkAchs();save();draw();tick();showToast('Установлен 25 уровень!')};
+$('devRush').onclick=()=>{s.charge=0;s.rushUntil=Date.now()+RUSH_MS;s.rushes++;s.ready=0;rushSound();checkAchs();save();draw();tick()};
+$('devNoCd').onclick=e=>{
+ devZeroCd=!devZeroCd;
+ if(devZeroCd)s.ready=0;
+ e.target.textContent=`Пауза 0с: ${devZeroCd?'ВКЛ':'ВЫКЛ'}`;
+ draw();tick();
+};
+$('devFat10').onclick=()=>{s.fat+=10;checkAchs();save();draw();tick()};
+$('devAllAcc').onclick=()=>{
+ ACC.forEach(([id])=>{if(!s.own.includes(id))s.own.push(id)});
+ checkAchs();save();draw();showToast('Все аксессуары разблокированы!');
+};
+$('devAllAchs').onclick=()=>{
+ ACHS.forEach(a=>{if(!s.achs.includes(a.id))s.achs.push(a.id)});
+ renderAchs();save();showToast('Все достижения открыты!');
+};
 
 setInterval(tick,100);
 setInterval(()=>{
