@@ -131,8 +131,12 @@ main{padding:16px 14px 28px}
 .gym-shop-item button:disabled{opacity:.45}
 </style>
 
+<style>#gymRoomArt{display:none}body:has(#gymView:not([hidden])) #stage{position:sticky;top:env(safe-area-inset-top,0px);z-index:3}</style>
 </head>
 <body>
+<div id="loader" role="status"><div class="lf">😊</div><b>Верити-кликер</b><div class="lb"><i></i></div></div>
+<style>#loader{position:fixed;inset:0;z-index:999;background:#ffdbe8;color:#3a1735;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-size:1.5rem;transition:opacity .4s}.lf{font-size:96px;animation:lj .7s infinite alternate ease-in-out}@keyframes lj{to{transform:translateY(-22px) rotate(8deg)}}.lb{width:180px;height:10px;border-radius:5px;background:#fff;overflow:hidden}.lb i{display:block;height:100%;background:#e8337a;animation:lw 1.8s forwards}@keyframes lw{from{width:0}to{width:100%}}</style>
+<script>setTimeout(()=>{const l=document.getElementById('loader');l.style.opacity=0;setTimeout(()=>l.remove(),400)},1900)</script>
 <main>
 <div id="toast" hidden></div>
 <div class="top-meta">
@@ -171,6 +175,7 @@ main{padding:16px 14px 28px}
 <path id="tie" d="M108 228h24l-6 12l10 16l-16 4l-16-4l10-16z" fill="#2e7d32" stroke="#14461a" stroke-width="3"/>
 <g id="party"><path d="M82 58L120 2l38 56q-38-18-76 0z" fill="#ab47bc"/><circle cx="120" cy="8" r="9" fill="#ffeb3b"/></g>
 <g id="ears" fill="#fff" stroke="#999" stroke-width="3"><ellipse cx="80" cy="35" rx="19" ry="34" transform="rotate(-15 80 35)"/><ellipse cx="160" cy="35" rx="19" ry="34" transform="rotate(15 160 35)"/></g>
+<path id="ribbon" d="M165 62l-30-20v40zM165 62l30-20v40z" fill="#ff4f8b"/><rect id="band" x="32" y="72" width="176" height="16" fill="#e53935"/><g id="hearts" font-size="56" fill="#e8337a"><text x="60" y="138">♥</text><text x="126" y="138">♥</text></g><path id="chain" d="M55 210q65 60 130 0" fill="none" stroke="#ffc400" stroke-width="9"/><g id="medal"><path d="M90 215l30 30l30-30" fill="none" stroke="#1e88e5" stroke-width="8"/><circle cx="120" cy="246" r="13" fill="#ffc400"/></g><g id="viking" fill="#9e9e9e"><path d="M55 74q5-60 65-60t65 60z"/><path d="M58 60Q10 50 22 5q10 35 48 33zM182 60q48-10 36-55q-10 35-48 33z" fill="#fff3d6"/></g>
 <g id="wizard" fill="#283593"><path d="M70 62L128 0l42 62z"/><ellipse cx="120" cy="62" rx="78" ry="11"/><circle cx="118" cy="38" r="6" fill="#ffd54f"/><circle cx="136" cy="50" r="4" fill="#ffd54f"/></g>
 </g>
 </svg>
@@ -214,8 +219,8 @@ main{padding:16px 14px 28px}
  <div class="gym-room" id="gymRoomArt"><div class="gym-sign">VERITY GYM</div><div class="gym-equipment" id="gymEquipment">🏃　🚴　🏋️　🥊</div><div class="gym-level" id="gymRoomLevel">Зал новичка</div></div>
  <div class="gym-stats"><span>💪 Спортуровень: <b id="gymLevel">1</b></span><span>⭐ Опыт: <b id="gymXp">0</b></span><span>🪙 Жетоны: <b id="gymTokens">0</b></span></div>
 </div>
-<h2>🏋️ Тренажёры</h2><div id="gymMachines"></div>
-<div class="gym-game" id="gymGame"><p>Выбери тренажёр, чтобы начать тренировочную мини-игру.</p></div>
+<div class="gym-game" id="gymGame"><p>Выбери тренажёр, чтобы начать тренировочную мини-игру.</p></div><h2>🏋️ Тренажёры</h2><div id="gymMachines"></div>
+
 <h2>🎯 Задание тренера</h2><div id="gymTrainer" class="gym-panel"></div>
 <h2>🏆 Личный рекорд</h2><div id="gymRecord" class="gym-panel"></div>
 <h2>🎽 Спортивный магазин</h2><div id="gymShop"></div>
@@ -260,7 +265,7 @@ main{padding:16px 14px 28px}
 <button id="devLvl25" type="button">Установить 25 ур.</button>
 <button id="devRush" type="button">Запустить x2 (30с)</button>
 <button id="devNoCd" class="alt" type="button">Пауза 0с: ВЫКЛ</button>
-<button id="devFat10" type="button">+10 упитанности</button>
+<button id="devFat10" type="button">+10 упитанности</button><button id="devFat5000" type="button">Упитанность 1000</button>
 <button id="devAllAcc" type="button">Все аксессуары</button>
 <button id="devAllAchs" type="button">Все достижения</button>
 <button id="devHide" class="alt" type="button">Свернуть окно</button>
@@ -294,6 +299,7 @@ const FEED_UPS=[
 
 const ACC=[['bow','Бабочка',25],['glasses','Очки',60],['mustache','Усы',120],['hat','Цилиндр',250],['crown','Корона',1000],
  ['flower','Цветочек',40],['scarf','Шарф',90],['shades','Тёмные очки',150],['cap','Кепка',180],['phones','Наушники',400],['halo','Нимб',700],
+ ['band','Спортивная повязка',100],['ribbon','Розовый бантик',160],['hearts','Очки-сердечки',260],['chain','Золотая цепь',350],['medal','Медаль чемпиона',450],['viking','Шлем викинга',900],
  ['party','Колпак',130],['monocle','Монокль',200],['patch','Пиратская повязка',220],['tie','Галстук',300],['ears','Заячьи ушки',500],['wizard','Шляпа волшебника',1500]];
 const BGS=[null,['#cfe8ff','#fff','#16324f'],['#d8f5d0','#fff','#1d3b16'],['#e8dcff','#fff','#2d1b4e'],['#ffe5c2','#fff','#4a2a08'],['#14163a','#2a2e66','#f1f0ff']];
 const SKINS=[['#ffd530','#8a5a00'],['#ff9ec4','#a8336a'],['#8fd3ff','#1d5f91'],['#a8e66a','#3f7a14'],['#c9a7ff','#5b3a99'],['#ffab66','#99480f']];
@@ -311,7 +317,7 @@ function applyColors(){
   });
  });
 }
-const SLOTS=[['hat','crown','cap','party','ears','wizard'],['glasses','shades','monocle','patch'],['bow','scarf','tie']];
+const SLOTS=[['hat','crown','cap','party','ears','wizard','viking','band'],['glasses','shades','monocle','patch','hearts'],['bow','scarf','tie','chain','medal']];
 
 const ACHS=[
  {id:'first',title:'⚡ Первый клик',desc:'Сделайте свой первый клик по персонажу',check:s=>s.clicks>=1},
@@ -495,6 +501,7 @@ function verifyIntegrity(){
 }
 const isRush=()=>Date.now()<s.rushUntil;
 const feedUnlocked=()=>s.lvl>=FEED_UNLOCK_LVL;
+function mustTrain(){try{return localStorage.getItem('verity_must')!==null}catch(e){return false}}
 const xpNeed=lvl=>Math.round(15+(lvl-1)*20+(1.12**(lvl-1))*5);
 const isMaxLightHand=()=>s.lvUp[1]>=UPS[1].max;
 const chargeGoal=()=>isMaxLightHand()?500:100;
@@ -642,6 +649,8 @@ function syncLocButtons(){
  $('locClickBtn').classList.toggle('active',mode==='click'||(mode!=='feed'&&prevMode==='click'));
  $('locFeedBtn').classList.toggle('active',mode==='feed'||(mode!=='click'&&prevMode==='feed'));
  $('locGymBtn').classList.toggle('active',mode==='gym');
+ $('locGymBtn').disabled=!unlocked;
+ $('locGymBtn').textContent=unlocked?'🏋️ Gym':'🏋️ Gym (25 ур.)';
  document.body.classList.toggle('shop',mode==='shop');
  $('locClickView').hidden=mode!=='click';
  $('locFeedView').hidden=mode!=='feed';
@@ -651,6 +660,8 @@ function syncLocButtons(){
 }
 
 function setMode(next){
+ if(mustTrain()&&(next==='click'||next==='feed')){showToast('Сначала спортзал! Нужно похудеть до 800.');return}
+ if(next==='gym'&&!feedUnlocked()){showToast(`Спортзал откроется на ${FEED_UNLOCK_LVL} уровне!`);return}
  if(next==='feed'&&!feedUnlocked()){
   showToast(`Локация «Кормление» откроется на ${FEED_UNLOCK_LVL} уровне!`);
   return;
@@ -689,12 +700,12 @@ function draw(){
  if(foodHost){
   foodHost.innerHTML='';
   FOODS.forEach(food=>{
-   const full=s.fat>=300;
+   const full=s.fat>=1000;
    row(foodHost,food.name,food.info,food.cost===0?'Бесплатно':food.cost+' <i class="coin"></i>',full||s.c<food.cost,()=>{
-    if(s.fat>=300){showToast('Верити уже достиг максимальной стадии!');return}
+    if(s.fat>=1000){showToast('Верити уже достиг максимальной стадии!');return}
     if(s.c<food.cost)return;
     s.c-=food.cost;
-    const gain=Math.min(food.fat,300-s.fat);
+    const gain=Math.min(food.fat,1000-s.fat);
     s.fat+=gain;s.feeds++;addXp(food.xp);
     feedSound();checkAchs();applyBodyShape();
     popGain(`+${gain} упитанности`,false,.5);
@@ -746,7 +757,7 @@ function handleSingleHit(xRatio){
   }
   feedSound();
   $('eyes').animate([{transform:'scaleY(1)'},{transform:'scaleY(.12)',offset:.5},{transform:'scaleY(1)'}],240);
-  const plusFat=Math.min(fatGain(),Math.max(0,300-s.fat));
+  const plusFat=Math.min(fatGain(),Math.max(0,1000-s.fat));
   if(plusFat<=0){showToast('Верити уже достиг максимальной стадии!');return}
   s.fat+=plusFat;
   s.feeds++;
@@ -831,7 +842,7 @@ function tick(){
  if(mode==='feed'){
   $('face').disabled=!feedUnlocked();
   $('wait').textContent=feedUnlocked()
-   ? `${s.name} готов к перекусу! ${fatStage().emoji} ${fatStage().name}: ${Math.min(s.fat,300)}/300`
+   ? `${s.name} готов к перекусу! ${fatStage().emoji} ${fatStage().name}: ${Math.min(s.fat,1000)}/1000`
    : `Откроется на ${FEED_UNLOCK_LVL} уровне`;
   return;
  }
@@ -959,6 +970,7 @@ $('devNoCd').addEventListener('click',e=>{
  e.target.textContent=`Пауза 0с: ${devZeroCd?'ВКЛ':'ВЫКЛ'}`;
  draw();tick();
 });
+$('devFat5000').addEventListener('click',()=>{s.fat=1000;checkAchs();save();draw();tick()});
 $('devFat10').addEventListener('click',()=>{s.fat+=10;checkAchs();save();draw();tick();showToast('+10 к упитанности')});
 $('devAllAcc').addEventListener('click',()=>{
  ACC.forEach(([id])=>{if(!s.own.includes(id))s.own.push(id)});
@@ -1049,6 +1061,7 @@ function gymReward(machine,score){
  if(x.gymTaskDay!==today){x.gymTaskDay=today;x.gymTaskCount=0;x.gymTaskClaimed=false}
  x.gymTaskCount++;
  if(x.gymTaskCount===3&&!x.gymTaskClaimed){x.gymTaskClaimed=true;x.gymTokens+=15;say('Задание тренера выполнено! Бонус +15 жетонов!')}
+ const burn=Math.min(s.fat,mustTrain()?40+score:5+Math.floor(score/5));if(burn>0){s.fat-=burn;save();draw();setTimeout(()=>say(`Сожжено ${burn} ед. упитанности 🔥`),1600)}
  keep();ding();
  say(`Тренировка завершена! +${xp} спорт. опыта и +${tokens} жетонов`);
  renderGym();
@@ -1062,10 +1075,10 @@ function renderGym(){
  $('gymRoomArt').style.background=themes[tier];
  $('gymEquipment').textContent=tier===0?'🏃　🚴':tier===1?'🏃　🚴　🏋️':tier===2?'🏃　🚴　🏋️　🥊':tier===3?'🏃　🚴　🏋️　🥊　🏆':'🏃　🚴　🏋️　🥊　👑';
  const machines=[
-  ['tread','🏃 Беговая дорожка','Реакция: нажимай «Старт», когда загорится сигнал.'],
-  ['bike','🚴 Велотренажёр','Ритм: сделай серию ровных нажатий.'],
-  ['weights','🏋️ Гантели','Память: повтори последовательность символов.'],
-  ['bag','🥊 Боксёрская груша','Меткость: нажимай только указанную мишень.']
+  ['tread','🏃 Беговая дорожка','Бег с препятствиями: вовремя прыгайте.'],
+  ['bike','🚴 Велотренажёр','Темп: удерживайте скорость в зоне.'],
+  ['weights','🏋️ Штанга','Точность: поймайте момент для рывка.'],
+  ['bag','🥊 Боксёрская груша','Реакция: бейте цели и не троньте бомбы.']
  ];
  $('gymMachines').innerHTML='';
  machines.forEach(([id,title,desc])=>{
@@ -1094,49 +1107,90 @@ function renderGym(){
 }
 let gymRun=null;
 function startGymGame(id){
- if(gymRun&&gymRun.stop)gymRun.stop();
+ if(gymRun)gymRun.stop();
  const host=$('gymGame');host.innerHTML='';
- const names={tread:'🏃 Беговая дорожка',bike:'🚴 Велотренажёр',weights:'🏋️ Гантели',bag:'🥊 Боксёрская груша'};
- el('h3',{textContent:names[id]},host);
- let score=0,ended=false,steps=0,sequence=[],pos=0;
- const finish=()=>{if(ended)return;ended=true;gymRun=null;host.innerHTML=`<h3>Тренировка завершена!</h3><p>Результат: ${score} очков</p>`;el('button',{textContent:'Ещё раз',onclick:()=>startGymGame(id)},host);gymReward(id,score)};
- const stop=()=>{ended=true;gymRun=null;host.innerHTML='<p>Тренировка отменена.</p>'};
- gymRun={stop};
- if(id==='tread'){
-  el('p',{textContent:'Подожди, пока появится зелёный сигнал, затем быстро нажми кнопку! Сделай 5 раундов.'},host);
-  const b=el('button',{textContent:'Жду сигнал…',disabled:true},host);
-  let ready=false,timer,round=0;
-  const next=()=>{ready=false;b.disabled=true;b.textContent='Жди…';timer=setTimeout(()=>{ready=true;b.disabled=false;b.textContent='⚡ ЖМИ!';if(x.gymSound)ding()},700+Math.random()*1300)};
-  b.onclick=()=>{if(!ready)return;ready=false;clearTimeout(timer);score+=10;round++;b.textContent='Отлично!';if(round>=5)finish();else setTimeout(next,450)};
-  next();gymRun.stop=()=>{clearTimeout(timer);stop()};
+ el('h3',{textContent:{tread:'🏃 Беговая дорожка',bike:'🚴 Велотренажёр',weights:'🏋️ Штанга',bag:'🥊 Боксёрская груша'}[id]},host);
+ const info=el('p',{},host),stat=el('b',{},host),area=el('div',{},host);
+ const fx=window.gymFx={id,jump:0,lift:0,spin:0,hit:-1e9,obs:[]};
+ let score=0,on=true,raf,prev=performance.now(),t=0,update=()=>{};
+ const close=()=>{on=false;cancelAnimationFrame(raf);gymRun=null;window.gymFx=null};
+ const finish=()=>{close();host.innerHTML=`<h3>Готово!</h3><p>Результат: ${score} очков</p>`;el('button',{textContent:'Ещё раз',onclick:()=>startGymGame(id)},host);gymReward(id,score)};
+ gymRun={stop:()=>{close();host.innerHTML='<p>Тренировка отменена.</p>'}};
+ const bar=()=>{const b=el('div',{},area);b.style.cssText='position:relative;height:26px;border-radius:13px;background:#8884;margin:10px 0;overflow:hidden';const zone=el('i',{},b),mark=el('i',{},b);zone.style.cssText='position:absolute;top:0;bottom:0;background:#43a047';mark.style.cssText='position:absolute;top:0;bottom:0;width:6px;margin-left:-3px;background:var(--ink)';return{zone,mark}};
+ const big=(text)=>{const b=el('button',{type:'button',textContent:text},area);b.style.cssText='width:100%;padding:16px;font-size:1.1rem;touch-action:none';return b};
+ if(id==='weights'){
+  info.textContent='Жмите, когда чёрточка в зелёной зоне. 8 подходов, зона сужается.';
+  const m=bar(),b=big('💪 Поднять!');let rep=0,pos=0,width=30,start=35;
+  b.onclick=()=>{const ok=pos>=start&&pos<=start+width;if(ok){score+=10;fx.lift=1;feedSound()}rep++;width=Math.max(9,width-3);start=10+Math.random()*(80-width);info.textContent=ok?'Есть! Вес взят':'Мимо, штанга не поддалась';if(rep>=8)finish()};
+  update=dt=>{pos=Math.abs((t*(60+rep*9))%200-100);m.zone.style.left=start+'%';m.zone.style.width=width+'%';m.mark.style.left=pos+'%';fx.lift=Math.max(0,fx.lift-dt*1.6);stat.textContent=`Подход ${rep+1}/8 · ${score} очков`};
+ }else if(id==='tread'){
+  info.textContent='Перепрыгивайте кубики. Три столкновения — конец.';
+  const b=big('⬆️ Прыжок');let v=0,lives=3,next=1;
+  b.onpointerdown=()=>{if(fx.jump===0){v=8;tone(300,600,0,.12)}};
+  update=dt=>{
+   v-=22*dt;fx.jump=Math.max(0,fx.jump+v*dt);if(fx.jump===0)v=0;
+   next-=dt;if(next<0){fx.obs.push({x:5,done:false});next=1.2+Math.random()}
+   fx.obs.forEach(o=>{o.x-=(3.6+t*.08)*dt;if(!o.done&&o.x<.7){o.done=true;if(fx.jump<.7){lives--;fx.hit=performance.now();tone(200,90,0,.2)}else score+=5}});
+   fx.obs=fx.obs.filter(o=>o.x>-5);
+   stat.textContent=`${'❤️'.repeat(Math.max(0,lives))} · ${score} очков · ${Math.max(0,Math.ceil(30-t))} с`;
+   if(lives<=0||t>=30)finish();
+  };
  }else if(id==='bike'){
-  el('p',{textContent:'Нажимай кнопку в ровном ритме. Нужно сделать 12 нажатий.'},host);
-  const b=el('button',{textContent:'🚴 Крутить!',onclick:()=>{steps++;score+=Math.max(1,8-Math.abs((Date.now()-lastBikeTap)-650)/180|0);lastBikeTap=Date.now();b.textContent=`Обороты: ${steps}/12`;if(x.gymSound)tone(440,660,0,.07);if(steps>=12)finish()}},host);
-  let lastBikeTap=Date.now();
- }else if(id==='weights'){
-  sequence=Array.from({length:5},()=>['⬅️','⬆️','➡️'][Math.random()*3|0]);
-  el('p',{textContent:`Запомни комбинацию: ${sequence.join(' ')}`},host);
-  const controls=el('div',{className:'gym-choice'},host);
-  ['⬅️','⬆️','➡️'].forEach(sym=>el('button',{textContent:sym,onclick:()=>{
-   if(ended)return;
-   if(sym===sequence[pos]){score+=10;pos++;if(pos===sequence.length)finish();else $('gymGame').querySelector('p').textContent=`Верно! Осталось ${sequence.length-pos} символов.`}
-   else{score=Math.max(0,score-5);pos=0;$('gymGame').querySelector('p').textContent='Ошибка! Начни последовательность сначала: '+sequence.join(' ')}
-  }},controls));
+  info.textContent='Держите кнопку, чтобы крутить, отпускайте, чтобы сбавить. Оставайтесь в зелёной зоне.';
+  const m=bar(),b=big('🚴 Держать — крутить');let speed=0,held=false,good=0;
+  b.onpointerdown=()=>held=true;b.onpointerup=b.onpointerleave=b.onpointercancel=()=>held=false;b.oncontextmenu=e=>e.preventDefault();
+  update=dt=>{
+   speed=Math.max(0,Math.min(100,speed+(held?48:-40)*dt));const mid=50+Math.sin(t*.7)*28;
+   if(Math.abs(speed-mid)<13)good+=dt;score=Math.round(good*4);fx.spin+=speed*dt*.2;
+   m.zone.style.left=mid-13+'%';m.zone.style.width='26%';m.mark.style.left=speed+'%';
+   stat.textContent=`${score} очков · ${Math.max(0,Math.ceil(20-t))} с`;if(t>=20)finish();
+  };
  }else{
-  const targets=['🔴','🔵','🟡'];let target=targets[Math.random()*3|0];
-  const p=el('p',{textContent:`Попади по мишени ${target}. Всего 8 попаданий.`},host);
-  const controls=el('div',{className:'gym-choice'},host);
-  targets.forEach(sym=>el('button',{textContent:sym,onclick:()=>{
-   if(ended)return;
-   if(sym===target){score+=10;steps++;target=targets[Math.random()*3|0];p.textContent=`Точно! Следующая мишень: ${target} · ${steps}/8`;if(x.gymSound)tone(500,800,0,.08);if(steps>=8)finish()}
-   else{score=Math.max(0,score-2);p.textContent=`Мимо! Ищи ${target} · ${steps}/8`}
-  }},controls));
+  info.textContent='Бейте по 🎯, пока не исчезли. 💣 не трогать!';
+  area.style.cssText='position:relative;height:220px;border:2px dashed var(--acc);border-radius:14px;touch-action:none';
+  let next=0,target;
+  update=dt=>{
+   next-=dt;
+   if(next<=0){
+    if(target)target.remove();
+    const bomb=Math.random()<.22;
+    target=el('button',{type:'button',textContent:bomb?'💣':'🎯'},area);
+    target.style.cssText=`position:absolute;left:${Math.random()*78}%;top:${Math.random()*70}%;font-size:2rem;background:none;box-shadow:none`;
+    target.onpointerdown=e=>{e.preventDefault();score=Math.max(0,score+(bomb?-10:5));fx.hit=performance.now();bomb?tone(200,80,0,.25):tone(180,90,0,.09);target.remove();next=Math.min(next,.2)};
+    next=Math.max(.6,1.2-t*.025);
+   }
+   stat.textContent=`${score} очков · ${Math.max(0,Math.ceil(25-t))} с`;if(t>=25)finish();
+  };
  }
+ (function loop(now){
+  if(!on)return;
+  if($('gymView').hidden)return gymRun.stop();
+  const dt=Math.min(.05,Math.max(0,(now-prev)/1000));prev=now;t+=dt;update(dt);
+  if(on)raf=requestAnimationFrame(loop);
+ })(prev);
+ host.style.scrollMarginTop=$('stage').offsetHeight+8+'px';host.scrollIntoView({behavior:'smooth'});
 }
 $('gymSound').onclick=()=>{x.gymSound=!x.gymSound;keep();renderGym()};
 
 const mood=el('div',{id:'mood'}),room=el('div',{id:'room'});$('stage').after(mood,room);
 $('locGymBtn').addEventListener('click',()=>renderGym());
+const note=el('div',{id:'mustNote'});note.style.cssText='margin:8px 0;padding:10px;border-radius:14px;background:var(--acc);color:#fff;font-weight:800';$('gymView').prepend(note);
+$('face').addEventListener('click',e=>{if(mustTrain())e.stopImmediatePropagation()},true);
+function mustCheck(){
+ let start=null;try{start=localStorage.getItem('verity_must')}catch(e){return}
+ if(start===null&&s.fat>=1000){start=String(gymLevel());localStorage.setItem('verity_must',start);say('Верити наелся! Срочно в спортзал 🏋️')}
+ if(start!==null&&s.fat<=800){
+  localStorage.removeItem('verity_must');const buff=gymLevel()>+start,prize=buff?1000:300;s.c+=prize;save();draw();
+  say(buff?`Похудел и накачался! +${prize} 💪`:`Похудел! +${prize}`);start=null;
+ }
+ note.hidden=start===null;
+ if(start!==null){
+  note.textContent=`Обязательная тренировка: упитанность ${s.fat}, нужно 800 или меньше. Поднимите спорт-уровень для большой награды!`;
+  if(mode==='click'||mode==='feed'){setMode('gym');renderGym()}
+ }
+ syncLocButtons();
+}
+setInterval(mustCheck,700);
 let last=Date.now();
 renderGym();
 function feel(){
@@ -1342,7 +1396,7 @@ let burst=-1e9;
 $('face').addEventListener('pointerdown',()=>{if(!$('face').disabled)burst=performance.now()});
 const eyes=[-.38,.38].map(x=>ball(hero,.12,'#2b2100',x,.3,1.12));
 [-.7,.7].forEach(x=>ball(hero,.16,'#ff7b72',x,-.13,.97).scale.z=.3);
-add(hero,new T.TubeGeometry(new T.QuadraticBezierCurve3(new T.Vector3(-.55,-.2,1.09),new T.Vector3(0,-.72,1.18),new T.Vector3(.55,-.2,1.09)),24,.055,8),'#2b2100');
+const smile=add(hero,new T.TubeGeometry(new T.QuadraticBezierCurve3(new T.Vector3(-.55,-.2,1.09),new T.Vector3(0,-.72,1.18),new T.Vector3(.55,-.2,1.09)),24,.055,8),'#2b2100');
 const A={};const acc=id=>A[id]=G(hero);let g;
 g=acc('bow');[-1,1].forEach(k=>add(g,new T.ConeGeometry(.22,.45,16),'#2979ff',k*.22,-.95,.9).rotation.z=k*Math.PI/2);
 g=acc('glasses');[-.38,.38].forEach(x=>ring(g,.27,.04,'#111111',x,.3,1.28));box(g,.22,.05,.05,'#111111',0,.34,1.28);
@@ -1360,6 +1414,68 @@ g=acc('monocle');ring(g,.29,.04,'#b8860b',.38,.3,1.29);box(g,.025,.8,.025,'#b886
 g=acc('patch');ball(g,.25,'#111111',-.38,.3,1.12).scale.z=.5;ring(g,1.22,.025,'#111111',0,.3,0).rotation.x=1.4;
 g=acc('tie');add(g,new T.ConeGeometry(.2,.65,4),'#2e7d32',0,-1,1).rotation.x=Math.PI;
 g=acc('ears');[-.45,.45].forEach(x=>{const m=ball(g,.25,'#ffffff',x,1.55,0);m.scale.set(.8,2,.5);m.rotation.z=-x*.5});
+g=acc('ribbon');[-1,1].forEach(k=>add(g,new T.ConeGeometry(.2,.4,12),'#ff4f8b',.55+k*.2,1.12,.65).rotation.z=k*Math.PI/2);ball(g,.09,'#ff4f8b',.55,1.12,.7);
+g=acc('band');ring(g,1.0,.09,'#e53935',0,.68,0).rotation.x=Math.PI/2;
+const heart=(p,c,x,y,z,k)=>{const h=new T.Shape();h.moveTo(0,-1);h.bezierCurveTo(-1.6,0,-.8,1.3,0,.45);h.bezierCurveTo(.8,1.3,1.6,0,0,-1);const m=add(p,new T.ShapeGeometry(h),c,x,y,z);m.scale.setScalar(k);return m};
+g=acc('hearts');[-.38,.38].forEach(x=>heart(g,'#e8337a',x,.32,1.31,.27));box(g,.25,.05,.05,'#e8337a',0,.36,1.29);
+g=acc('chain');ring(g,.93,.06,'#ffc400',0,-.75,.04).rotation.x=1.75;
+g=acc('medal');[-1,1].forEach(k=>box(g,.08,.6,.05,'#1e88e5',k*.2,-.72,1.1).rotation.z=k*.7);cyl(g,.2,.2,.08,'#ffc400',0,-1,1.05).rotation.x=Math.PI/2;
+g=acc('viking');add(g,new T.SphereGeometry(1.23,32,16,0,7,0,.9),'#9e9e9e');[-1,1].forEach(k=>add(g,new T.ConeGeometry(.22,.9,16),'#fff3d6',k*1.12,1.15,0).rotation.z=-k*.75);
+// эмоции
+const curve=(pts,y)=>add(hero,new T.TubeGeometry(new T.QuadraticBezierCurve3(...pts.map(p=>new T.Vector3(...p))),24,.055,8),'#2b2100');
+const M={sad:curve([[-.45,-.62,1.05],[0,-.15,1.2],[.45,-.62,1.05]]),flat:curve([[-.4,-.45,1.11],[0,-.45,1.2],[.4,-.45,1.11]])};
+M.open=ball(hero,.25,'#6b1d1d',0,-.48,1.04);M.open.scale.set(1,1.1,.45);
+M.laugh=ball(hero,.42,'#6b1d1d',0,-.42,.98);M.laugh.scale.set(1.1,.65,.45);
+M.tongue=ball(hero,.2,'#ff5f7a',.12,-.6,1.08);M.tongue.scale.set(1,1.2,.5);
+const love=[-.38,.38].map(x=>heart(hero,'#e8337a',x,.3,1.22,.2));
+const wink=box(hero,.3,.07,.06,'#2b2100',.38,.3,1.16);
+const brows=[-1,1].map(k=>{const m=box(hero,.4,.08,.08,'#2b2100',k*.4,.6,1.02);m.rotation.z=k*.42;return m});
+const EMO={auto:'✨',joy:'😊',laugh:'😆',wow:'😮',love:'😍',wink:'😉',tongue:'😛',angry:'😠',sad:'😢'};
+let emo='auto';try{emo=localStorage.getItem('verity_emo')||'auto'}catch(e){}
+if(!EMO[emo])emo='auto';
+const bar=document.createElement('div');bar.style.cssText='display:flex;flex-wrap:wrap;justify-content:center;gap:3px;margin:6px 0';bar.setAttribute('aria-label','Эмоции');
+Object.entries(EMO).forEach(([k,v])=>{const b=document.createElement('button');b.type='button';b.textContent=v;b.title=k;b.style.cssText='font-size:1.15rem;width:34px;height:34px;padding:0;border-radius:50%;background:var(--card);border:2px solid '+(k===emo?'var(--acc)':'transparent');
+ b.onclick=()=>{emo=k;try{localStorage.setItem('verity_emo',k)}catch(e){}[...bar.children].forEach(c=>c.style.borderColor=c===b?'var(--acc)':'transparent')};bar.append(b)});
+$('stage').after(bar);
+let joyUntil=0;$('face').addEventListener('pointerdown',()=>joyUntil=performance.now()+900);
+function face3d(){
+ let e=emo;
+ if(e==='auto'){const t=($('mood')||{}).textContent||'';e=performance.now()<joyUntil?'laugh':t.includes('Скучает')?'sad':'joy'}
+ const fx=window.gymFx;if(fx)e=performance.now()-fx.hit<350?'wow':'angry';
+ smile.visible=['joy','love','wink','tongue'].includes(e);
+ M.sad.visible=e==='sad';M.flat.visible=e==='angry';M.open.visible=e==='wow';M.laugh.visible=e==='laugh';M.tongue.visible=e==='tongue';
+ love.forEach(m=>m.visible=e==='love');brows.forEach(m=>m.visible=e==='angry');wink.visible=e==='wink';
+ eyes.forEach((m,i)=>m.visible=e!=='love'&&!(e==='wink'&&i===1));
+}
+// упитанность и мышцы
+function soft(pts,rad){
+ const c=new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p))),geo=new T.TubeGeometry(c,48,1,24,false),pos=geo.attributes.position,v=new T.Vector3();
+ for(let i=0;i<=48;i++){const o=c.getPointAt(i/48),r=rad(i/48);for(let j=0;j<=24;j++){const k=i*25+j;v.fromBufferAttribute(pos,k).sub(o).multiplyScalar(r).add(o);pos.setXYZ(k,v.x,v.y,v.z)}}
+ geo.computeVertexNormals();return geo;
+}
+const bump=(t,at,w)=>Math.exp(-(((t-at)/w)**2));
+const chins=[[-.77,.17,1.15],[-.97,.15,1],[-1.11,.12,.82]].map(([y,th,span])=>{
+ const rr=Math.sqrt(1.44-y*y)+.04,pts=[...Array(9)].map((_,i)=>{const q=i/8*2-1,an=q*span;return[Math.sin(an)*rr,y-.09*(1-q*q),Math.cos(an)*rr]});
+ return add(hero,soft(pts,t=>.012+th*Math.pow(Math.sin(Math.PI*t),.6)),'#ffd530')});
+chins.forEach(m=>m.material=body.material);
+const arms=[-1,1].map(k=>{const a=G(hero);a.position.set(k*1.05,-.25,0);
+ const limb=add(a,new T.BufferGeometry(),'#ffd530');
+ const fist=G(a);fist.position.set(k*.74,.82,.02);
+ ball(fist,.17,'#ffd530',0,0,0).scale.set(.95,1.05,.85);
+ [-.105,-.035,.035,.105].forEach(dx=>ball(fist,.052,'#ffd530',dx,.11,.11).scale.set(.9,1.5,1.1));
+ const th=ball(fist,.065,'#ffd530',-k*.09,-.02,.14);th.scale.set(1.7,.9,1);th.rotation.z=k*.5;
+ fist.children.forEach(m=>m.material=body.material);limb.material=body.material;a.userData={limb,k,lv:0};return a});
+function armGeo(k,lv){
+ const p=Math.min(1,lv/12);
+ return soft([[0,0,0],[k*.38,-.02,.02],[k*.75,0,.04],[k*.82,.38,.03],[k*.74,.76,.02]],
+  t=>.13+.07*p+(.08+.06*p)*bump(t,0,.14)+(.05+.17*p)*bump(t,.27,.12)+(.03+.07*p)*bump(t,.68,.13)-.045*bump(t,.96,.1));
+}
+function shape(){
+ const fat=+($('fatVal')||{}).textContent||0,lv=Math.min(50,1+Math.floor((room.gymXp||0)/100));
+ chins.forEach((m,i)=>m.visible=fat>=[100,350,700][i]);
+ arms.forEach(a=>{const u=a.userData;a.visible=lv>=2;if(a.visible&&u.lv!==lv){u.lv=lv;u.limb.geometry.dispose();u.limb.geometry=armGeo(u.k,lv)}
+  a.scale.setScalar(Math.min(1.25,.9+lv*.025));a.rotation.z=u.k*Math.sin(performance.now()/500)*.04});
+}
 g=acc('wizard');add(g,new T.ConeGeometry(.7,1.4,24),'#283593',0,1.7,0);cyl(g,1,1,.07,'#283593',0,1.02,0);ball(g,.08,'#ffd54f',0,1.6,.45);
 const F={};const item=k=>F[k]=G();
 g=item('🪴');cyl(g,.35,.25,.55,'#c4623a',-2.7,.28,-1);[-.25,0,.25].forEach(x=>ball(g,.25,'#3f9142',-2.7+x,.95,-1).scale.y=2);
@@ -1375,6 +1491,31 @@ g=item('✨');for(let i=0;i<13;i++)ball(g,.11,i%2?'#e8337a':'#ffd530',-4.2+i*.7,
 g=item('📚');box(g,1.3,.1,.45,'#8a5a2b',3.7,1.9,-3.25);['#e53935','#1e88e5','#43a047','#fbc02d'].forEach((c,i)=>box(g,.2,.6-i%2*.15,.3,c,3.3+i*.26,2.25-i%2*.07,-3.25));
 g=item('🎸');ball(g,.42,'#d9822b',-3.5,.5,-.4).scale.z=.3;ball(g,.3,'#d9822b',-3.5,1.02,-.4).scale.z=.3;ball(g,.1,'#3a1d08',-3.5,.65,-.26);box(g,.12,1.2,.08,'#6d3f1c',-3.5,1.8,-.4);
 g=item('🐠');box(g,1.1,.7,.6,'#7fd0ff',-1.9,.38,1.7);ball(g,.14,'#ff8a3d',-2,.45,2.03).scale.x=1.5;add(g,new T.ConeGeometry(.12,.2,4),'#ff8a3d',-1.72,.45,2.03).rotation.z=Math.PI/2;
+const GY=G();
+box(GY,11.6,6,.1,'#34406e',0,3,-3.2);box(GY,11.6,.35,.12,'#ff6a3d',0,3.3,-3.14);
+const gs=document.createElement('canvas');gs.width=512;gs.height=96;const gc=gs.getContext('2d');gc.fillStyle='#fff';gc.font='bold 68px sans-serif';gc.textAlign='center';gc.fillText('VERITY GYM',256,72);
+const sign=new T.Mesh(new T.PlaneGeometry(4.6,.86),new T.MeshBasicMaterial({map:new T.CanvasTexture(gs),transparent:true}));sign.position.set(0,4.3,-3.1);GY.add(sign);
+box(GY,11.8,.06,6,'#3b3b46',0,.06,-.2);
+const gear={};['tread','bike','weights','bag'].forEach(k=>gear[k]=G(GY));
+box(gear.tread,4.6,.18,1.6,'#15151a',0,.1,.3);[-2.3,2.3].forEach(x=>cyl(gear.tread,.18,.18,1.7,'#999999',x,.1,.3).rotation.x=Math.PI/2);
+const cubes=[0,1,2,3,4,5].map(()=>box(gear.tread,.45,.5,.6,'#ffb300',0,.45,.3));
+const wheels=[-1.7,1.7].map(x=>{const w=G(gear.bike);w.position.set(x,.75,.3);ring(w,.65,.09,'#111111',0,0,0);[0,1,2].forEach(i=>box(w,1.25,.05,.05,'#bbbbbb',0,0,0).rotation.z=i*Math.PI/3);return w});
+box(gear.bike,3.4,.12,.12,'#e53935',0,.75,-.1);
+const barbell=G(gear.weights);cyl(barbell,.07,.07,4.6,'#cccccc',0,0,0).rotation.z=Math.PI/2;[-2,2].forEach(x=>{cyl(barbell,.6,.6,.22,'#1c1c22',x,0,0).rotation.z=Math.PI/2;cyl(barbell,.45,.45,.2,'#e53935',x*1.13,0,0).rotation.z=Math.PI/2});
+const bag=G(gear.bag);bag.position.set(2.5,5,0);box(bag,.05,2,.05,'#aaaaaa',0,-1,0);cyl(bag,.6,.6,2.2,'#c62828',0,-3,0);cyl(bag,.62,.62,.3,'#222222',0,-2.4,0);
+function gymFrame(ms,on){
+ GY.visible=on;if(!on)return;
+ for(const k in F)F[k].visible=false;
+ const fx=window.gymFx,id=fx&&fx.id,shake=fx?Math.max(0,1-(performance.now()-fx.hit)/350):0;
+ for(const k in gear)gear[k].visible=!id||(k===id);
+ if(!id){gear.tread.visible=gear.bike.visible=false}
+ barbell.position.set(0,.6+(id==='weights'?fx.lift*2.4:0),id?1.35:1.6);
+ bag.rotation.z=Math.sin(ms/70)*shake*.35+Math.sin(ms/900)*.03;
+ hero.position.y=1.35+(id==='tread'?fx.jump+.15:id==='bike'?.5+Math.abs(Math.sin(fx.spin*2))*.1:id==='weights'?fx.lift*.3:0);
+ hero.position.x=id==='bag'?-.6+shake*1.3:id==='tread'?0:0;
+ wheels.forEach(w=>w.rotation.z=id==='bike'?-fx.spin:0);
+ cubes.forEach((m,i)=>{const o=id==='tread'&&fx.obs[i];m.visible=!!o;if(o)m.position.x=o.x});
+}
 const floorMesh=S.children[2];
 const FC=['#b9824f','#5b78c7','#6fae4f','#d9d9e3','#6b4030'];
 const W=[['#ffd9e6','#ffbfd4','|'],['#d6ecff','#ffffff','●'],['#fff0d6','#e8337a','♥'],['#232659','#ffe27a','★'],['#c9694f','#f1d3c4','▬'],['#dcf3d2','#7fbf6a','❦']];
@@ -1402,6 +1543,10 @@ function frame(ms){
  stars.forEach((m,i)=>{m.visible=q>=0&&q<1;const a=i*.35,r=1.2+q*2;m.position.set(Math.cos(a)*r,1.35+Math.sin(a)*r,1);m.rotation.y=q*6;m.scale.setScalar(Math.max(.01,1-q))});
  const blink=mx('eyes')[3];eyes.forEach(e=>e.scale.y=1.5*blink);
  cam.position.set(Math.sin(ms/2600)*.5,3+Math.sin(ms/3700)*.15,9.6);cam.lookAt(0,1.9,-.5);
+ hero.position.set(0,1.35,.3);
+ gymFrame(ms,!$('gymView').hidden);
+ face3d();
+ shape();
  R.render(S,cam);
 }
 R.setAnimationLoop(frame);
