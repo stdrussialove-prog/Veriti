@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Верити-кликер</title>
-<meta name="claude:search" content="Игра-кликер с жёлтым улыбающимся кругом: нажимайте на него, копите веритикоины, покупайте улучшения и аксессуары. Прогресс сохраняется в браузере.">
+<meta name="description" content="Игра-кликер с жёлтым улыбающимся кругом: нажимайте на него, копите веритикоины, покупайте улучшения и аксессуары. Прогресс сохраняется в браузере.">
 <style>
 :root{color-scheme:light;--bg:#ffdbe8;--card:#fff;--ink:#3a1735;--acc:#e8337a;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#2b1430;--card:#46224c;--ink:#ffeaf4;--acc:#ff6aa4}}
@@ -12,13 +12,17 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:600 16px ui-rounded,"Nunito",system-ui,sans-serif}
 main{max-width:440px;margin:auto;padding:14px;text-align:center}
 #coins{font-size:2rem;color:var(--acc)}
+.stage{position:relative;display:inline-block}
 #face{display:block;width:min(70vw,280px);margin:auto;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
 #face svg{width:100%}
 #face:disabled{cursor:wait;filter:saturate(.5)}
+.pop{position:absolute;left:50%;top:35%;transform:translate(-50%,0);font-size:1.3rem;font-weight:800;color:var(--acc);pointer-events:none;text-shadow:0 2px 0 var(--card)}
+.pop.crit{color:#ffb300;font-size:1.6rem}
 progress{width:100%;height:12px;accent-color:var(--acc)}
 h2{margin:18px 0 8px;font-size:1.15rem}
 .item{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--card);border-radius:14px;padding:10px 12px;margin-bottom:8px;text-align:left}
-button{font:inherit;color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+button:disabled{cursor:default}
 .item button,#reset{background:var(--acc);color:#fff;border:0;border-radius:20px;padding:8px 14px;white-space:nowrap}
 .item button:disabled{opacity:.4}
 small{display:block;font-weight:400}
@@ -28,13 +32,19 @@ body.shop #face{position:sticky;top:env(safe-area-inset-top,0px);z-index:1;width
 .coin{display:inline-block;width:.9em;height:.9em;vertical-align:-.1em;border-radius:50%;background:#ffd530;border:.12em solid #c98a00;box-shadow:inset 0 0 0 .1em #fff3a0;box-sizing:border-box}
 #name{font:inherit;font-size:1.6rem;font-weight:800;color:inherit;background:none;border:0;border-bottom:2px dashed var(--acc);width:11ch;text-align:center}
 #reset{margin-top:12px;background:none;color:var(--ink);border:2px solid var(--ink)}
+#toast{background:var(--card);border:2px solid var(--acc);border-radius:12px;padding:8px 12px;margin-bottom:10px;font-size:.9rem}
+.ach{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:6px}
+.badge{background:var(--card);border-radius:12px;padding:6px 10px;font-size:.82rem;opacity:.45}
+.badge.done{opacity:1;border:1.5px solid var(--acc)}
 </style>
 </head>
 <body>
 <main>
+<div id="toast" hidden></div>
 <label>✏️ <input id="name" maxlength="14" enterkeyhint="done" aria-label="Имя персонажа"></label>
 <div id="coins" aria-live="polite"></div>
 <small id="stats"></small>
+<div class="stage" id="stage">
 <button id="face" aria-label="Чмокнуть Верити">
 <svg viewBox="0 0 240 260">
 <circle cx="120" cy="145" r="100" fill="#ffd530" stroke="#8a5a00" stroke-width="4"/>
@@ -54,11 +64,13 @@ body.shop #face{position:sticky;top:env(safe-area-inset-top,0px);z-index:1;width
 <ellipse id="halo" cx="120" cy="24" rx="55" ry="13" fill="none" stroke="#ffc400" stroke-width="9"/>
 </svg>
 </button>
+</div>
 <progress id="bar" max="1" value="1" aria-label="Перезарядка"></progress>
 <div id="wait"></div>
 <section id="home">
 <button id="open" class="nav">🛍 Магазин аксессуаров</button>
 <h2>Улучшения</h2><div id="ups"></div>
+<h2>Достижения</h2><div id="achs" class="ach"></div>
 <button id="reset">Начать заново</button>
 </section>
 <section id="shop" hidden>
@@ -75,12 +87,75 @@ const UPS=[
  {name:'Двойной чмок',info:'+10% шанс получить вдвое больше',cost:60,max:5}];
 const ACC=[['bow','Бабочка',25],['glasses','Очки',60],['mustache','Усы',120],['hat','Цилиндр',250],['crown','Корона',1000],
  ['flower','Цветочек',40],['scarf','Шарф',90],['shades','Тёмные очки',150],['cap','Кепка',180],['phones','Наушники',400],['halo','Нимб',700]];
-const SLOTS=[['hat','crown','cap','phones','halo'],['glasses','shades'],['bow','scarf']];
-const fresh=()=>({name:'Верити',c:0,lv:[0,0,0,0],own:[],on:[],ready:0});
+const SLOTS=[['hat','crown','cap'],['glasses','shades'],['bow','scarf']];
+const ACHS=[
+ {id:'first',title:'💋 Первый чмок',check:s=>s.clicks>=1},
+ {id:'rich100',title:'💰 100 монет',check:s=>s.total>=100},
+ {id:'style',title:'🎀 Первый образ',check:s=>s.own.length>=1},
+ {id:'renamed',title:'✏️ Новое имя',check:s=>s.name!=='Верити'},
+ {id:'king',title:'👑 Королевский лук',check:s=>s.own.includes('crown')}
+];
+const fresh=()=>({name:'Верити',c:0,total:0,clicks:0,lv:[0,0,0,0],own:[],on:[],achs:[],ready:0,lastTick:Date.now()});
 let s=fresh();
 try{s={...s,...JSON.parse(localStorage.getItem('chmok'))}}catch(e){}
-const save=()=>{try{localStorage.setItem('chmok',JSON.stringify(s))}catch(e){}};
-const cd=()=>5-s.lv[1]*.5, price=i=>Math.ceil(UPS[i].cost*1.6**s.lv[i]);
+const save=()=>{s.lastTick=Date.now();try{localStorage.setItem('chmok',JSON.stringify(s))}catch(e){}};
+const cd=()=>Math.max(1,5-s.lv[1]*.5), price=i=>Math.ceil(UPS[i].cost*1.6**s.lv[i]);
+
+function showToast(text){
+ const t=$('toast');
+ t.textContent=text;
+ t.hidden=false;
+ clearTimeout(showToast.timer);
+ showToast.timer=setTimeout(()=>{t.hidden=true},4500);
+}
+
+function applyOffline(){
+ if(!s.lv[2]||!s.lastTick)return;
+ const elapsed=Math.floor((Date.now()-s.lastTick)/1000);
+ const ticks=Math.min(Math.floor(elapsed/5),720);
+ if(ticks>0){
+  const gained=ticks*s.lv[2];
+  s.c+=gained;
+  s.total+=gained;
+  showToast(`Пока тебя не было, воздушные поцелуи принесли +${gained} веритикоинов!`);
+ }
+}
+
+function popGain(amount,crit){
+ const el=document.createElement('div');
+ el.className='pop'+(crit?' crit':'');
+ el.textContent=(crit?'x2! ':'')+'+'+amount;
+ el.style.left=(40+Math.random()*20)+'%';
+ $('stage').append(el);
+ el.animate([
+  {transform:'translate(-50%,0) scale(.8)',opacity:1},
+  {transform:'translate(-50%,-48px) scale(1.1)',opacity:0}
+ ],{duration:750,easing:'ease-out'}).onfinish=()=>el.remove();
+}
+
+function checkAchs(){
+ let unlocked=false;
+ ACHS.forEach(a=>{
+  if(!s.achs.includes(a.id)&&a.check(s)){
+   s.achs.push(a.id);
+   unlocked=true;
+   showToast(`Достижение получено: ${a.title}`);
+  }
+ });
+ if(unlocked)renderAchs();
+}
+
+function renderAchs(){
+ const box=$('achs');
+ box.innerHTML='';
+ ACHS.forEach(a=>{
+  const b=document.createElement('span');
+  b.className='badge'+(s.achs.includes(a.id)?' done':'');
+  b.textContent=a.title;
+  box.append(b);
+ });
+}
+
 function row(box,title,info,label,off,fn){
  const d=document.createElement('div');d.className='item';
  d.innerHTML=`<div>${title}<small>${info}</small></div>`;
@@ -101,7 +176,12 @@ const kiss=()=>{tone(350,900,0,.09);tone(1400,500,.09,.1)};
 const ding=()=>{tone(880,880,0,.15,'triangle');tone(1320,1320,.11,.3,'triangle')};
 let trying=null;
 const slotOf=id=>SLOTS.find(g=>g.includes(id))||[];
-function coins(){$('coins').innerHTML=s.c+' <i class="coin"></i>';$('stats').textContent=`веритикоинов · ${1+s.lv[0]} за нажатие · пауза ${cd()} с`}
+function coins(){
+ $('coins').innerHTML=s.c+' <i class="coin"></i>';
+ const critText=s.lv[3]?` · шанс x2: ${s.lv[3]*10}%`:'';
+ const passiveText=s.lv[2]?` · +${s.lv[2]}/5с`:'';
+ $('stats').textContent=`веритикоинов · ${1+s.lv[0]} за нажатие · пауза ${cd()} с${critText}${passiveText}`;
+}
 function draw(){
  coins();
  $('ups').innerHTML=$('acc').innerHTML='';
@@ -117,6 +197,7 @@ function draw(){
    if(on)s.on=s.on.filter(x=>x!==id);
    else{s.on=s.on.filter(x=>!slotOf(id).includes(x));s.on.push(id)}
    trying=null;
+   checkAchs();
    save();draw();
   });
   if(!own){
@@ -131,9 +212,16 @@ $('face').onclick=()=>{
  if(Date.now()<s.ready)return;
  kiss();
  $('eyes').animate([{transform:'scaleY(1)'},{transform:'scaleY(.08)',offset:.5},{transform:'scaleY(1)'}],250);
- let g=1+s.lv[0];if(Math.random()<s.lv[3]*.1)g*=2;
- s.c+=g;s.ready=Date.now()+cd()*1000;
+ let g=1+s.lv[0];
+ const crit=Math.random()<s.lv[3]*.1;
+ if(crit)g*=2;
+ s.c+=g;
+ s.total+=g;
+ s.clicks++;
+ s.ready=Date.now()+cd()*1000;
+ popGain(g,crit);
  $('face').animate([{transform:'scale(1)'},{transform:'scale(.85)'},{transform:'scale(1.08)'},{transform:'scale(1)'}],350);
+ checkAchs();
  save();draw();tick();
 };
 function tick(){
@@ -143,19 +231,32 @@ function tick(){
  $('wait').textContent=left>0?`Следующий чмок через ${left.toFixed(1)} с`:`${s.name} ждёт чмок!`;
 }
 setInterval(tick,100);
-setInterval(()=>{if(s.lv[2]){s.c+=s.lv[2];save();draw()}},5000);
+setInterval(()=>{
+ if(s.lv[2]){
+  s.c+=s.lv[2];
+  s.total+=s.lv[2];
+  checkAchs();
+  save();draw();
+ }
+},5000);
 let sure=false;
 $('reset').onclick=e=>{
  if(!sure){sure=true;e.target.textContent='Точно стереть всё? Нажмите ещё раз';setTimeout(()=>{sure=false;e.target.textContent='Начать заново'},3000);return}
- s=fresh();sure=false;$('name').value=s.name;e.target.textContent='Начать заново';save();draw();tick();
+ s=fresh();sure=false;$('name').value=s.name;e.target.textContent='Начать заново';renderAchs();save();draw();tick();
 };
 const go=shop=>{document.body.classList.toggle('shop',shop);trying=null;draw();$('shop').hidden=!shop;$('home').hidden=shop;scrollTo(0,0)};
 $('open').onclick=()=>go(true);
 $('back').onclick=()=>go(false);
 const named=()=>{$('name').value=s.name;$('face').setAttribute('aria-label','Чмокнуть: '+s.name)};
-$('name').onchange=()=>{s.name=$('name').value.trim()||'Верити';save();named();tick()};
+$('name').onchange=()=>{s.name=$('name').value.trim()||'Верити';checkAchs();save();named();tick()};
 $('name').onkeydown=e=>{if(e.key==='Enter')$('name').blur()};
-named();draw();tick();
+
+applyOffline();
+named();
+renderAchs();
+draw();
+tick();
+checkAchs();
 </script>
 </body>
 </html>
