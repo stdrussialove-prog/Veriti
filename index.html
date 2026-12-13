@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Верити-кликер</title>
-<meta name="description" content="Игра-кликер с жёлтым улыбающимся кругом: нажимайте на него, копите веритикоины, повышайте уровень, запускайте режим x2 и открывайте аксессуары.">
+<meta name="description" content="Игра-кликер с жёлтым улыбающимся кругом: копите веритикоины, повышайте уровень, открывайте локацию кормления и аксессуары.">
 <style>
 :root{color-scheme:light;--bg:#ffdbe8;--card:#fff;--ink:#3a1735;--acc:#e8337a;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#2b1430;--card:#46224c;--ink:#ffeaf4;--acc:#ff6aa4}}
@@ -13,6 +13,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font:600 16px ui-rounded,"Nu
 main{max-width:440px;margin:auto;padding:14px;text-align:center}
 .top-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;font-size:.95rem}
 .lvl-pill{background:var(--card);border:2px solid var(--acc);border-radius:999px;padding:4px 12px;font-weight:800}
+.loc-bar{display:flex;gap:8px;margin-bottom:10px}
+.loc-btn{flex:1;background:var(--card);border:2px solid var(--acc);border-radius:16px;padding:8px 10px;font-size:.9rem;font-weight:700}
+.loc-btn.active{background:var(--acc);color:#fff}
+.loc-btn:disabled{opacity:.45;cursor:default}
 #coins{font-size:2rem;color:var(--acc)}
 .stage{position:relative;display:inline-block}
 #face{display:block;width:min(70vw,280px);margin:auto;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
@@ -33,17 +37,20 @@ button{font:inherit;color:inherit;cursor:pointer}
 button:disabled{cursor:default}
 .item button,#reset{background:var(--acc);color:#fff;border:0;border-radius:20px;padding:8px 14px;white-space:nowrap}
 .item button:disabled{opacity:.4}
-small{display:block;font-weight:400}
-.nav{margin-top:12px;width:100%;background:var(--card);border:2px solid var(--acc);border-radius:20px;padding:10px}
+small{display:block;font-weight:400;opacity:.88}
+.nav{margin-top:10px;width:100%;background:var(--card);border:2px solid var(--acc);border-radius:20px;padding:10px}
 body.shop #face{position:sticky;top:env(safe-area-inset-top,0px);z-index:1;width:160px;background:var(--bg);filter:none}
 .btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .coin{display:inline-block;width:.9em;height:.9em;vertical-align:-.1em;border-radius:50%;background:#ffd530;border:.12em solid #c98a00;box-shadow:inset 0 0 0 .1em #fff3a0;box-sizing:border-box}
 #name{font:inherit;font-size:1.6rem;font-weight:800;color:inherit;background:none;border:0;border-bottom:2px dashed var(--acc);width:11ch;text-align:center}
 #reset{margin-top:12px;background:none;color:var(--ink);border:2px solid var(--ink)}
 #toast{background:var(--card);border:2px solid var(--acc);border-radius:12px;padding:8px 12px;margin-bottom:10px;font-size:.9rem}
-.ach{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:6px}
-.badge{background:var(--card);border-radius:12px;padding:6px 10px;font-size:.82rem;opacity:.45}
-.badge.done{opacity:1;border:1.5px solid var(--acc)}
+.ach-list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.ach-card{background:var(--card);border-radius:14px;padding:10px 12px;text-align:left;opacity:.55;border:1.5px solid transparent}
+.ach-card.done{opacity:1;border-color:var(--acc)}
+.ach-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:800}
+.ach-status{font-size:.82rem;color:var(--acc)}
+.fat-note{margin-top:6px;font-size:.9rem}
 </style>
 </head>
 <body>
@@ -53,12 +60,17 @@ body.shop #face{position:sticky;top:env(safe-area-inset-top,0px);z-index:1;width
 <span class="lvl-pill" id="lvlBadge">Уровень 1</span>
 <span id="xpInfo">Опыт: 0 / 10</span>
 </div>
+<div class="loc-bar">
+<button id="locClickBtn" class="loc-btn active">⚡ Кликер</button>
+<button id="locFeedBtn" class="loc-btn" disabled>🍔 Кормление (25 ур.)</button>
+</div>
 <label>✏️ <input id="name" maxlength="14" enterkeyhint="done" aria-label="Имя персонажа"></label>
 <div id="coins" aria-live="polite"></div>
 <small id="stats"></small>
 <div class="stage" id="stage">
 <button id="face" aria-label="Нажать на Верити">
-<svg viewBox="0 0 240 260">
+<svg id="veritySvg" viewBox="0 0 240 260">
+<g id="bodyWrap" style="transform-origin:120px 145px">
 <circle cx="120" cy="145" r="100" fill="#ffd530" stroke="#8a5a00" stroke-width="4"/>
 <g id="eyes" fill="#2b2100" style="transform-origin:120px 118px"><ellipse cx="87" cy="118" rx="10" ry="16"/><ellipse cx="153" cy="118" rx="10" ry="16"/></g>
 <g fill="#ff7b72" opacity=".6"><circle cx="62" cy="160" r="14"/><circle cx="178" cy="160" r="14"/></g>
@@ -74,9 +86,12 @@ body.shop #face{position:sticky;top:env(safe-area-inset-top,0px);z-index:1;width
 <g id="cap" fill="#1e88e5"><path d="M55 74q5-58 65-58t65 58z"/><path d="M150 62q60-4 75 20q-40 0-75-8z"/><circle cx="120" cy="17" r="7"/></g>
 <g id="phones"><path d="M22 140C10 5 230 5 218 140" fill="none" stroke="#444" stroke-width="12"/><g fill="#8e44ec"><rect x="6" y="118" width="30" height="56" rx="14"/><rect x="204" y="118" width="30" height="56" rx="14"/></g></g>
 <ellipse id="halo" cx="120" cy="24" rx="55" ry="13" fill="none" stroke="#ffc400" stroke-width="9"/>
+</g>
 </svg>
 </button>
 </div>
+
+<section id="locClickView">
 <div class="meter-box">
 <div class="meter-head" id="chargeHead">
 <span id="chargeLabel">Шкала заряда: 0 / 100</span>
@@ -86,66 +101,112 @@ body.shop #face{position:sticky;top:env(safe-area-inset-top,0px);z-index:1;width
 </div>
 <progress id="bar" max="1" value="1" aria-label="Перезарядка"></progress>
 <div id="wait"></div>
-<section id="home">
-<button id="open" class="nav">🛍 Магазин аксессуаров</button>
-<h2>Улучшения</h2><div id="ups"></div>
-<h2>Достижения</h2><div id="achs" class="ach"></div>
+<button id="openShop" class="nav">🛍 Магазин аксессуаров</button>
+<button id="openAchs" class="nav">🏆 Достижения</button>
+<h2>Улучшения клика</h2><div id="ups"></div>
 <button id="reset">Начать заново</button>
 </section>
-<section id="shop" hidden>
-<button id="back" class="nav">← Назад к игре</button>
+
+<section id="locFeedView" hidden>
+<div class="meter-box">
+<div class="meter-head">
+<span>Упитанность: <strong id="fatVal">0</strong></span>
+<span id="biteInfo">+1 к сытости за порцию</span>
+</div>
+<div class="fat-note" id="feedHint">Нажми на персонажа, чтобы покормить его. Монеты зарабатываются только на локации «Кликер»!</div>
+</div>
+<button id="openAchsFeed" class="nav">🏆 Достижения</button>
+<h2>Улучшения кормления</h2><div id="feedUps"></div>
+</section>
+
+<section id="shopView" hidden>
+<button id="backFromShop" class="nav">← Назад</button>
 <h2>Магазин аксессуаров</h2><div id="acc"></div>
 </section>
+
+<section id="achsView" hidden>
+<button id="backFromAchs" class="nav">← Назад</button>
+<h2>Достижения</h2>
+<div id="achsList" class="ach-list"></div>
+</section>
 </main>
+
 <script>
 const $=id=>document.getElementById(id);
 const RUSH_MS=30000;
+const FEED_UNLOCK_LVL=25;
+
 const UPS=[
  {name:'Тяжёлый клик',info:'+1 веритикоин за нажатие',cost:5,max:50},
  {name:'Лёгкая рука',info:'пауза короче на 0,5 с',cost:15,max:8},
  {name:'Автопоток',info:'+1 веритикоин каждые 5 с сам',cost:40,max:30},
  {name:'Всплеск удачи',info:'+10% шанс получить вдвое больше',cost:60,max:5}];
+
+const FEED_UPS=[
+ {name:'Двойная порция',info:'+1 прибавка упитанности за кормление',cost:30,max:25},
+ {name:'Калорийный соус',info:'усиливает рост ширины персонажа',cost:50,max:20},
+ {name:'Сытный перекус',info:'+2 опыта за каждое кормление',cost:45,max:20}];
+
 const ACC=[['bow','Бабочка',25],['glasses','Очки',60],['mustache','Усы',120],['hat','Цилиндр',250],['crown','Корона',1000],
  ['flower','Цветочек',40],['scarf','Шарф',90],['shades','Тёмные очки',150],['cap','Кепка',180],['phones','Наушники',400],['halo','Нимб',700]];
 const SLOTS=[['hat','crown','cap'],['glasses','shades'],['bow','scarf']];
+
 const ACHS=[
- {id:'first',title:'⚡ Первый клик',check:s=>s.clicks>=1},
- {id:'rich100',title:'💰 100 монет',check:s=>s.total>=100},
- {id:'lvl3',title:'📈 3 уровень',check:s=>s.lvl>=3},
- {id:'rush1',title:'🔥 Режим x2',check:s=>s.rushes>=1},
- {id:'king',title:'👑 Королевский лук',check:s=>s.own.includes('crown')}
+ {id:'first',title:'⚡ Первый клик',desc:'Сделайте свой первый клик по персонажу',check:s=>s.clicks>=1},
+ {id:'rich100',title:'💰 100 монет',desc:'Накопите в сумме 100 веритикоинов за всё время',check:s=>s.total>=100},
+ {id:'lvl25',title:'🍽️ 25 уровень',desc:'Достигните 25 уровня и откройте локацию кормления',check:s=>s.lvl>=FEED_UNLOCK_LVL},
+ {id:'rush1',title:'🔥 Режим x2',desc:'Зарядите шкалу до 100 и активируйте режим x2 на 30 секунд',check:s=>s.rushes>=1},
+ {id:'chubby',title:'🍔 Пухляш',desc:'Покормите персонажа до 25 ед. упитанности',check:s=>s.fat>=25},
+ {id:'king',title:'👑 Королевский лук',desc:'Купите аксессуар «Корона» в магазине',check:s=>s.own.includes('crown')}
 ];
+
 const fresh=()=>({
  name:'Верити',
  c:0,
  total:0,
  clicks:0,
+ feeds:0,
+ fat:0,
  lvl:1,
  xp:0,
  charge:0,
  rushUntil:0,
  rushes:0,
  lvUp:[0,0,0,0],
+ feedLv:[0,0,0],
  own:[],
  on:[],
  achs:[],
  ready:0,
  lastTick:Date.now()
 });
+
 let s=fresh();
 try{s={...s,...JSON.parse(localStorage.getItem('chmok'))}}catch(e){}
 if(!Array.isArray(s.lvUp))s.lvUp=[0,0,0,0];
+if(!Array.isArray(s.feedLv))s.feedLv=[0,0,0];
 if(!s.lvl||s.lvl<1)s.lvl=1;
 if(typeof s.xp!=='number')s.xp=0;
+if(typeof s.fat!=='number')s.fat=0;
+if(typeof s.feeds!=='number')s.feeds=0;
 if(typeof s.charge!=='number')s.charge=0;
 if(typeof s.rushUntil!=='number')s.rushUntil=0;
 if(typeof s.rushes!=='number')s.rushes=0;
 
+let mode='click'; // 'click' | 'feed' | 'shop' | 'achs'
+let prevMode='click';
+let trying=null;
+
 const save=()=>{s.lastTick=Date.now();try{localStorage.setItem('chmok',JSON.stringify(s))}catch(e){}};
 const isRush=()=>Date.now()<s.rushUntil;
+const feedUnlocked=()=>s.lvl>=FEED_UNLOCK_LVL;
 const xpNeed=lvl=>Math.round(10*1.45**(lvl-1));
 const cd=()=>isRush()?0:Math.max(1,5-s.lvUp[1]*.5);
 const price=i=>Math.ceil(UPS[i].cost*1.6**s.lvUp[i]);
+const feedPrice=i=>Math.ceil(FEED_UPS[i].cost*1.55**s.feedLv[i]);
+const fatGain=()=>1+s.feedLv[0];
+const fatScaleX=()=>1+Math.min(0.65,s.fat*(0.008+s.feedLv[1]*0.002));
+const fatScaleY=()=>1+Math.min(0.28,s.fat*0.003);
 
 function showToast(text){
  const t=$('toast');
@@ -165,7 +226,11 @@ function addXp(amount){
  }
  if(leveled){
   ding();
-  showToast(`Новый уровень! Теперь у тебя ${s.lvl} уровень`);
+  if(s.lvl>=FEED_UNLOCK_LVL){
+   showToast(`Уровень ${s.lvl}! Открыта новая локация: «Кормление»!`);
+  }else{
+   showToast(`Новый уровень! Теперь у тебя ${s.lvl} уровень`);
+  }
  }
 }
 
@@ -182,10 +247,10 @@ function applyOffline(){
  }
 }
 
-function popGain(amount,isDouble){
+function popGain(text,isDouble){
  const el=document.createElement('div');
  el.className='pop'+(isDouble?' crit':'');
- el.textContent=(isDouble?'x2! ':'')+'+'+amount;
+ el.textContent=text;
  el.style.left=(40+Math.random()*20)+'%';
  $('stage').append(el);
  el.animate([
@@ -203,18 +268,27 @@ function checkAchs(){
    showToast(`Достижение получено: ${a.title}`);
   }
  });
- if(unlocked)renderAchs();
+ if(unlocked||mode==='achs')renderAchs();
 }
 
 function renderAchs(){
- const box=$('achs');
+ const box=$('achsList');
  box.innerHTML='';
  ACHS.forEach(a=>{
-  const b=document.createElement('span');
-  b.className='badge'+(s.achs.includes(a.id)?' done':'');
-  b.textContent=a.title;
-  box.append(b);
+  const done=s.achs.includes(a.id);
+  const card=document.createElement('div');
+  card.className='ach-card'+(done?' done':'');
+  card.innerHTML=`<div class="ach-top"><span>${a.title}</span><span class="ach-status">${done?'Открыто':'Закрыто'}</span></div><small>${a.desc}</small>`;
+  box.append(card);
  });
+}
+
+function applyBodyShape(){
+ const sx=fatScaleX().toFixed(3);
+ const sy=fatScaleY().toFixed(3);
+ $('bodyWrap').style.transform=`scale(${sx}, ${sy})`;
+ $('fatVal').textContent=s.fat;
+ $('biteInfo').textContent=`+${fatGain()} к сытости за порцию`;
 }
 
 function row(box,title,info,label,off,fn){
@@ -223,6 +297,7 @@ function row(box,title,info,label,off,fn){
  const b=document.createElement('button');b.innerHTML=label;b.disabled=off;b.onclick=fn;
  d.append(b);box.append(d);
 }
+
 let ac;
 function tone(from,to,delay,len,type='sine'){
  try{
@@ -234,10 +309,37 @@ function tone(from,to,delay,len,type='sine'){
  }catch(e){}
 }
 const tapSound=()=>{tone(350,900,0,.09);tone(1400,500,.09,.1)};
+const feedSound=()=>{tone(240,420,0,.11,'triangle');tone(420,290,.11,.12,'sine')};
 const ding=()=>{tone(880,880,0,.15,'triangle');tone(1320,1320,.11,.3,'triangle')};
 const rushSound=()=>{tone(523,784,0,.12,'triangle');tone(784,1046,.12,.18,'triangle')};
-let trying=null;
+
 const slotOf=id=>SLOTS.find(g=>g.includes(id))||[];
+
+function syncLocButtons(){
+ const unlocked=feedUnlocked();
+ $('locFeedBtn').disabled=!unlocked;
+ $('locFeedBtn').textContent=unlocked?'🍔 Кормление':'🍔 Кормление (25 ур.)';
+ $('locClickBtn').classList.toggle('active',mode==='click'||(mode!=='feed'&&prevMode==='click'));
+ $('locFeedBtn').classList.toggle('active',mode==='feed'||(mode!=='click'&&prevMode==='feed'));
+ document.body.classList.toggle('shop',mode==='shop');
+ $('locClickView').hidden=mode!=='click';
+ $('locFeedView').hidden=mode!=='feed';
+ $('shopView').hidden=mode!=='shop';
+ $('achsView').hidden=mode!=='achs';
+}
+
+function setMode(next){
+ if(next==='feed'&&!feedUnlocked()){
+  showToast(`Локация «Кормление» откроется на ${FEED_UNLOCK_LVL} уровне!`);
+  return;
+ }
+ if(next==='click'||next==='feed')prevMode=next;
+ trying=null;
+ mode=next;
+ syncLocButtons();
+ draw();
+ tick();
+}
 
 function coins(){
  $('coins').innerHTML=s.c+' <i class="coin"></i>';
@@ -247,16 +349,33 @@ function coins(){
  const critText=s.lvUp[3]?` · шанс x2: ${s.lvUp[3]*10}%`:'';
  const passiveText=s.lvUp[2]?` · +${s.lvUp[2]}/5с`:'';
  const rushText=isRush()?' · АКТИВЕН x2 БЕЗ ПАУЗЫ!':'';
- $('stats').textContent=`веритикоинов · ${baseClick} за клик · пауза ${cd()} с${critText}${passiveText}${rushText}`;
+ if(mode==='feed'){
+  $('stats').textContent=`веритикоинов · монеты копятся только в локации «Кликер»`;
+ }else{
+  $('stats').textContent=`веритикоинов · ${baseClick} за клик · пауза ${cd()} с${critText}${passiveText}${rushText}`;
+ }
 }
 
 function draw(){
  coins();
- $('ups').innerHTML=$('acc').innerHTML='';
+ applyBodyShape();
+ syncLocButtons();
+ $('ups').innerHTML=$('feedUps').innerHTML=$('acc').innerHTML='';
+
  UPS.forEach((u,i)=>{
   const full=s.lvUp[i]>=u.max;
-  row($('ups'),`${u.name} (ур. ${s.lvUp[i]})`,u.info,full?'Максимум':price(i)+' <i class="coin"></i>',full||s.c<price(i),()=>{ding();s.c-=price(i);s.lvUp[i]++;save();draw()});
+  row($('ups'),`${u.name} (ур. ${s.lvUp[i]})`,u.info,full?'Максимум':price(i)+' <i class="coin"></i>',full||s.c<price(i),()=>{
+   ding();s.c-=price(i);s.lvUp[i]++;save();draw();
+  });
  });
+
+ FEED_UPS.forEach((u,i)=>{
+  const full=s.feedLv[i]>=u.max;
+  row($('feedUps'),`${u.name} (ур. ${s.feedLv[i]})`,u.info,full?'Максимум':feedPrice(i)+' <i class="coin"></i>',full||s.c<feedPrice(i),()=>{
+   ding();s.c-=feedPrice(i);s.feedLv[i]++;save();draw();
+  });
+ });
+
  [...ACC].sort((a,b)=>a[2]-b[2]).forEach(([id,name,cost])=>{
   const own=s.own.includes(id),on=s.on.includes(id);
   $(id).style.display=trying===id||(on&&!(trying&&slotOf(trying).includes(id)))?'':'none';
@@ -278,6 +397,30 @@ function draw(){
 }
 
 $('face').onclick=()=>{
+ if(mode==='feed'){
+  if(!feedUnlocked()){
+   showToast(`Кормление откроется на ${FEED_UNLOCK_LVL} уровне!`);
+   return;
+  }
+  feedSound();
+  $('eyes').animate([{transform:'scaleY(1)'},{transform:'scaleY(.12)',offset:.5},{transform:'scaleY(1)'}],240);
+  const plusFat=fatGain();
+  s.fat+=plusFat;
+  s.feeds++;
+  addXp(1+s.feedLv[2]);
+  applyBodyShape();
+  popGain(`+${plusFat} к сытости`,false);
+  $('face').animate([
+   {transform:'scale(1)'},
+   {transform:'scale(1.12, 0.92)'},
+   {transform:'scale(.96, 1.04)'},
+   {transform:'scale(1)'}
+  ],280);
+  checkAchs();
+  save();draw();
+  return;
+ }
+
  if(!isRush()&&Date.now()<s.ready)return;
  tapSound();
  $('eyes').animate([{transform:'scaleY(1)'},{transform:'scaleY(.08)',offset:.5},{transform:'scaleY(1)'}],250);
@@ -309,13 +452,21 @@ $('face').onclick=()=>{
   s.ready=0;
  }
 
- popGain(g,rushActive||crit);
+ popGain((rushActive||crit?'x2! ':'')+'+'+g,rushActive||crit);
  $('face').animate([{transform:'scale(1)'},{transform:'scale(.88)'},{transform:'scale(1.06)'},{transform:'scale(1)'}],rushActive?180:350);
  checkAchs();
  save();draw();tick();
 };
 
 function tick(){
+ if(mode==='feed'){
+  $('face').disabled=!feedUnlocked();
+  $('wait').textContent=feedUnlocked()
+   ? `${s.name} готов к еде! Упитанность: ${s.fat}`
+   : `Откроется на ${FEED_UNLOCK_LVL} уровне`;
+  return;
+ }
+
  const rushActive=isRush();
  if(rushActive){
   const secLeft=Math.max(0,(s.rushUntil-Date.now())/1000);
@@ -361,18 +512,27 @@ setInterval(()=>{
 let sure=false;
 $('reset').onclick=e=>{
  if(!sure){sure=true;e.target.textContent='Точно стереть всё? Нажмите ещё раз';setTimeout(()=>{sure=false;e.target.textContent='Начать заново'},3000);return}
- s=fresh();sure=false;$('name').value=s.name;e.target.textContent='Начать заново';renderAchs();save();draw();tick();
+ s=fresh();sure=false;$('name').value=s.name;e.target.textContent='Начать заново';
+ setMode('click');
+ renderAchs();save();draw();tick();
 };
-const go=shop=>{document.body.classList.toggle('shop',shop);trying=null;draw();$('shop').hidden=!shop;$('home').hidden=shop;scrollTo(0,0)};
-$('open').onclick=()=>go(true);
-$('back').onclick=()=>go(false);
-const named=()=>{$('name').value=s.name;$('face').setAttribute('aria-label','Нажать на: '+s.name)};
+
+$('locClickBtn').onclick=()=>setMode('click');
+$('locFeedBtn').onclick=()=>setMode('feed');
+$('openShop').onclick=()=>setMode('shop');
+$('openAchs').onclick=()=>setMode('achs');
+$('openAchsFeed').onclick=()=>setMode('achs');
+$('backFromShop').onclick=()=>setMode(prevMode);
+$('backFromAchs').onclick=()=>setMode(prevMode);
+
+const named=()=>{$('name').value=s.name;$('face').setAttribute('aria-label',mode==='feed'?'Покормить: '+s.name:'Нажать на: '+s.name)};
 $('name').onchange=()=>{s.name=$('name').value.trim()||'Верити';checkAchs();save();named();tick()};
 $('name').onkeydown=e=>{if(e.key==='Enter')$('name').blur()};
 
 applyOffline();
 named();
 renderAchs();
+setMode('click');
 draw();
 tick();
 checkAchs();
