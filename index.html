@@ -272,7 +272,7 @@ function sanitizeState(raw){
  const now=Date.now();
  out.rushUntil=(typeof raw.rushUntil==='number'&&Number.isFinite(raw.rushUntil)&&raw.rushUntil>now)?Math.min(now+RUSH_MS,Math.floor(raw.rushUntil)):0;
  out.ready=(typeof raw.ready==='number'&&Number.isFinite(raw.ready)&&raw.ready>now)?Math.min(now+10000,Math.floor(raw.ready)):0;
- out.lastTick=(typeof raw.lastTick==='number'&&Number.isFinite(raw.lastTick)&&raw.lastTick>0&&raw.lastTick<=now+5000)?Math.floor(raw.lastTick):now;
+ out.lastTick=(typeof raw.lastTick==='number'&&Number.isFinite(raw.lastTick)&&raw.lastTick>0&&raw.lastTick<=now+86400000)?Math.floor(raw.lastTick):now;
  const validIds=new Set(ACC.map(a=>a[0]));
  const rawOwn=Array.isArray(raw.own)?raw.own.filter(id=>typeof id==='string'&&validIds.has(id)):[];
  out.own=[...new Set(rawOwn)];
@@ -291,10 +291,11 @@ function sanitizeState(raw){
 }
 
 function hashState(st){
+ const clean=sanitizeState(st);
  const payload=JSON.stringify({
-  name:st.name,c:st.c,total:st.total,clicks:st.clicks,feeds:st.feeds,fat:st.fat,
-  lvl:st.lvl,xp:st.xp,charge:st.charge,rushes:st.rushes,
-  lvUp:st.lvUp,feedLv:st.feedLv,own:st.own,on:st.on,achs:st.achs
+  name:clean.name,c:clean.c,total:clean.total,clicks:clean.clicks,feeds:clean.feeds,fat:clean.fat,
+  lvl:clean.lvl,xp:clean.xp,charge:clean.charge,rushes:clean.rushes,
+  lvUp:clean.lvUp,feedLv:clean.feedLv,own:clean.own,on:clean.on,achs:clean.achs
  });
  let h1=0x811c9dc5;
  let h2=0x01000193;
@@ -313,18 +314,23 @@ function hashState(st){
 function loadEnvelope(){
  try{
   const rawStr=localStorage.getItem(STORAGE_KEY);
-  if(!rawStr)return{state:fresh(),tampered:false};
+  if(!rawStr)return{state:fresh(),migrated:false};
   const parsed=JSON.parse(rawStr);
   if(parsed&&typeof parsed==='object'&&'data' in parsed&&'sig' in parsed){
    const clean=sanitizeState(parsed.data);
-   if(parsed.sig!==hashState(clean)){
-    return{state:fresh(),tampered:true};
+   if(parsed.sig===hashState(clean)){
+    return{state:clean,migrated:false};
    }
-   return{state:clean,tampered:false};
+   // Если подпись не совпала (например, после обновления формул или ручной правки), спасаем валидные поля без потери прогресса
+   return{state:clean,migrated:true};
   }
-  return{state:fresh(),tampered:true};
+  // Плавный перенос старого сохранения без подписи вместо полного сброса
+  if(parsed&&typeof parsed==='object'){
+   return{state:sanitizeState(parsed),migrated:true};
+  }
+  return{state:fresh(),migrated:false};
  }catch(e){
-  return{state:fresh(),tampered:true};
+  return{state:fresh(),migrated:false};
  }
 }
 
@@ -359,21 +365,22 @@ function verifyIntegrity(){
   const rawStr=localStorage.getItem(STORAGE_KEY);
   if(!rawStr)return;
   const parsed=JSON.parse(rawStr);
-  if(!parsed||parsed.sig!==lastSig||hashState(s)!==lastSig){
-   s=fresh();
-   trying=null;
-   devUnlocked=false;
-   devZeroCd=false;
-   $('devPanel').hidden=true;
-   $('devAuthBox').hidden=true;
-   $('devToggle').classList.remove('active');
-   $('name').value=s.name;
+  if(!parsed||typeof parsed!=='object'||!('data' in parsed)){
    writeEnvelope();
+   return;
+  }
+  const clean=sanitizeState(parsed.data);
+  const expectedSig=hashState(clean);
+  if(parsed.sig!==expectedSig){
+   // Переподписываем очищенное состояние, чтобы не сбрасывать прогресс в ноль
+   s=clean;
+   writeEnvelope();
+   $('name').value=s.name;
    renderAchs();
-   setMode('click');
    draw();
    tick();
-   showToast('Обнаружено вмешательство в сохранение — прогресс сброшен.');
+  }else if(hashState(s)!==lastSig){
+   lastSig=expectedSig;
   }
  }catch(e){}
 }
@@ -850,8 +857,8 @@ setMode('click');
 draw();
 tick();
 checkAchs();
-if(loaded.tampered){
- showToast('Сохранение не прошло проверку целостности и было сброшено.');
+if(loaded.migrated){
+ showToast('Сохранение восстановлено и обновлено под текущую версию игры!');
 }
 setInterval(verifyIntegrity,1500);
 })();
