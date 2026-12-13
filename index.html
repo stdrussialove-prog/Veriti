@@ -378,7 +378,7 @@ function sanitizeState(raw){
  out.feeds=clampInt(raw.feeds,0,MAX_SAFE_NUM,0);
  out.bg=clampInt(raw.bg,0,5,0);
  out.skin=clampInt(raw.skin,0,5,0);
- out.fat=clampInt(raw.fat,0,1000000,0);
+ out.fat=clampInt(raw.fat,0,1000,0);
  out.rushes=clampInt(raw.rushes,0,MAX_SAFE_NUM,0);
  out.c=clampInt(raw.c,0,MAX_SAFE_NUM,0);
  out.total=clampInt(raw.total,out.c,MAX_SAFE_NUM,out.c);
@@ -460,7 +460,15 @@ let devUnlocked=false;
 let devZeroCd=false;
 let lastHitAt=0;
 
+const MAX_FAT=1000;
+function enforceFatCap(){
+ const clamped=clampInt(s.fat,0,MAX_FAT,0);
+ const wasOver=typeof s.fat==='number'&&Number.isFinite(s.fat)&&s.fat>MAX_FAT;
+ s.fat=clamped;
+ return wasOver;
+}
 function writeEnvelope(){
+ enforceFatCap();
  const clean=sanitizeState(s);
  s=clean;
  const sig=hashState(s);
@@ -605,6 +613,7 @@ function renderAchs(){
 }
 
 function applyBodyShape(){
+ enforceFatCap();
  const sx=fatScaleX().toFixed(3);
  const sy=fatScaleY().toFixed(3);
  $('bodyWrap').style.transform=`scale(${sx}, ${sy})`;
@@ -971,7 +980,7 @@ $('devNoCd').addEventListener('click',e=>{
  draw();tick();
 });
 $('devFat5000').addEventListener('click',()=>{s.fat=1000;checkAchs();save();draw();tick()});
-$('devFat10').addEventListener('click',()=>{s.fat+=10;checkAchs();save();draw();tick();showToast('+10 к упитанности')});
+$('devFat10').addEventListener('click',()=>{if(s.fat>=MAX_FAT){s.fat=MAX_FAT;checkAchs();save();draw();tick();showToast('Максимум упитанности — 1000');return}s.fat=Math.min(MAX_FAT,s.fat+10);checkAchs();save();draw();tick();showToast('+10 к упитанности')});
 $('devAllAcc').addEventListener('click',()=>{
  ACC.forEach(([id])=>{if(!s.own.includes(id))s.own.push(id)});
  checkAchs();save();draw();showToast('Все аксессуары разблокированы!');
@@ -1029,6 +1038,15 @@ checkAchs();
 if(loaded.migrated){
  showToast('Сохранение восстановлено и обновлено под текущую версию игры!');
 }
+setInterval(()=>{
+ if(enforceFatCap()){
+  save();
+  applyBodyShape();
+  draw();
+  tick();
+  showToast('Упитанность сброшена до максимума 1000!');
+ }
+},400);
 setInterval(verifyIntegrity,1500);
 (()=>{
 let x={day:'',streak:0,room:[],played:0,sec:[],wall:0,floor:0,off:[],gymXp:0,gymTokens:0,gymBest:{},gymOwned:[],gymTaskDay:'',gymTaskCount:0,gymTaskClaimed:false,gymSound:true};
