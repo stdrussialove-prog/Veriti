@@ -67,6 +67,25 @@ body.shop #face{position:sticky;top:env(safe-area-inset-top,0px);z-index:1;width
 .dev-grid button.alt{background:none;color:var(--ink);border:1.5px solid var(--acc)}
 .dev-grid button.danger{background:#c62828;color:#fff}
 </style>
+<style>.swatches{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}.swatch{width:42px;height:42px;border-radius:50%;border:2px solid var(--ink);padding:0}.swatch.sel{outline:4px solid var(--acc);outline-offset:2px}</style>
+<style>
+#mood{font-size:.9rem;min-height:1.3em}
+#room{display:flex;justify-content:center;gap:10px;font-size:2rem;border-bottom:5px solid var(--acc);min-height:2.4rem;margin-bottom:8px}
+.ov{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;text-align:center}
+#gold{position:fixed;z-index:40;width:56px;height:56px;border-radius:50%;background:#ffd530;border:5px solid #c98a00;padding:0}
+#field{position:relative;width:100%;max-width:420px;height:65vh;overflow:hidden;border:3px solid var(--acc);border-radius:16px;touch-action:none}
+#field svg{position:absolute;bottom:0;width:80px}
+#field b{position:absolute;font-size:34px}
+.go{background:var(--acc);color:#fff;border:0;border-radius:20px;padding:10px 18px}
+</style>
+<style>.dev-footer,#devAuthBox,#devPanel{display:none!important}</style>
+<style>
+body #stage{display:block;position:relative;width:100%;margin:6px auto}
+body #stage #face{position:absolute;left:30.55%;top:44.4%;width:38.9%;margin:0;background:none}
+body.shop #stage{position:sticky;top:env(safe-area-inset-top,0px);z-index:2;max-width:250px}
+#room{display:none}
+</style>
+<style>button:not(#face):not(#gold){transition:transform .08s,filter .08s,box-shadow .08s;box-shadow:0 4px 0 #0003}button:not(#face):not(#gold):not(:disabled):active{transform:translateY(4px) scale(.96);filter:brightness(.85);box-shadow:0 0 0 #0003}</style>
 </head>
 <body>
 <main>
@@ -86,7 +105,7 @@ body.shop #face{position:sticky;top:env(safe-area-inset-top,0px);z-index:1;width
 <button id="face" type="button" aria-label="Нажать на Верити">
 <svg id="veritySvg" viewBox="0 0 240 260">
 <g id="bodyWrap" style="transform-origin:120px 145px">
-<circle cx="120" cy="145" r="100" fill="#ffd530" stroke="#8a5a00" stroke-width="4"/>
+<circle id="skin" cx="120" cy="145" r="100" fill="#ffd530" stroke="#8a5a00" stroke-width="4"/>
 <g id="eyes" fill="#2b2100" style="transform-origin:120px 118px"><ellipse cx="87" cy="118" rx="10" ry="16"/><ellipse cx="153" cy="118" rx="10" ry="16"/></g>
 <g fill="#ff7b72" opacity=".6"><circle cx="62" cy="160" r="14"/><circle cx="178" cy="160" r="14"/></g>
 <path d="M70 170Q120 225 170 170" fill="none" stroke="#2b2100" stroke-width="7" stroke-linecap="round"/>
@@ -101,6 +120,12 @@ body.shop #face{position:sticky;top:env(safe-area-inset-top,0px);z-index:1;width
 <g id="cap" fill="#1e88e5"><path d="M55 74q5-58 65-58t65 58z"/><path d="M150 62q60-4 75 20q-40 0-75-8z"/><circle cx="120" cy="17" r="7"/></g>
 <g id="phones"><path d="M22 140C10 5 230 5 218 140" fill="none" stroke="#444" stroke-width="12"/><g fill="#8e44ec"><rect x="6" y="118" width="30" height="56" rx="14"/><rect x="204" y="118" width="30" height="56" rx="14"/></g></g>
 <ellipse id="halo" cx="120" cy="24" rx="55" ry="13" fill="none" stroke="#ffc400" stroke-width="9"/>
+<g id="monocle" fill="#bde3ff55" stroke="#b8860b" stroke-width="5"><circle cx="153" cy="118" r="26"/><path d="M172 137q18 35 4 80" fill="none" stroke-width="2"/></g>
+<g id="patch" fill="#111" stroke="#111"><ellipse cx="87" cy="118" rx="24" ry="22"/><path d="M28 92L212 132" stroke-width="5"/></g>
+<path id="tie" d="M108 228h24l-6 12l10 16l-16 4l-16-4l10-16z" fill="#2e7d32" stroke="#14461a" stroke-width="3"/>
+<g id="party"><path d="M82 58L120 2l38 56q-38-18-76 0z" fill="#ab47bc"/><circle cx="120" cy="8" r="9" fill="#ffeb3b"/></g>
+<g id="ears" fill="#fff" stroke="#999" stroke-width="3"><ellipse cx="80" cy="35" rx="19" ry="34" transform="rotate(-15 80 35)"/><ellipse cx="160" cy="35" rx="19" ry="34" transform="rotate(15 160 35)"/></g>
+<g id="wizard" fill="#283593"><path d="M70 62L128 0l42 62z"/><ellipse cx="120" cy="62" rx="78" ry="11"/><circle cx="118" cy="38" r="6" fill="#ffd54f"/><circle cx="136" cy="50" r="4" fill="#ffd54f"/></g>
 </g>
 </svg>
 </button>
@@ -136,6 +161,8 @@ body.shop #face{position:sticky;top:env(safe-area-inset-top,0px);z-index:1;width
 
 <section id="shopView" hidden>
 <button id="backFromShop" type="button" class="nav">← Назад</button>
+<h2>Цвет фона</h2><div id="bgPick" class="swatches"></div>
+<h2>Цвет персонажа</h2><div id="skinPick" class="swatches"></div>
 <h2>Магазин аксессуаров</h2><div id="acc"></div>
 </section>
 
@@ -203,8 +230,25 @@ const FEED_UPS=[
  {name:'Сытный перекус',info:'+2 опыта за каждое кормление',cost:45,max:20}];
 
 const ACC=[['bow','Бабочка',25],['glasses','Очки',60],['mustache','Усы',120],['hat','Цилиндр',250],['crown','Корона',1000],
- ['flower','Цветочек',40],['scarf','Шарф',90],['shades','Тёмные очки',150],['cap','Кепка',180],['phones','Наушники',400],['halo','Нимб',700]];
-const SLOTS=[['hat','crown','cap'],['glasses','shades'],['bow','scarf']];
+ ['flower','Цветочек',40],['scarf','Шарф',90],['shades','Тёмные очки',150],['cap','Кепка',180],['phones','Наушники',400],['halo','Нимб',700],
+ ['party','Колпак',130],['monocle','Монокль',200],['patch','Пиратская повязка',220],['tie','Галстук',300],['ears','Заячьи ушки',500],['wizard','Шляпа волшебника',1500]];
+const BGS=[null,['#cfe8ff','#fff','#16324f'],['#d8f5d0','#fff','#1d3b16'],['#e8dcff','#fff','#2d1b4e'],['#ffe5c2','#fff','#4a2a08'],['#14163a','#2a2e66','#f1f0ff']];
+const SKINS=[['#ffd530','#8a5a00'],['#ff9ec4','#a8336a'],['#8fd3ff','#1d5f91'],['#a8e66a','#3f7a14'],['#c9a7ff','#5b3a99'],['#ffab66','#99480f']];
+function applyColors(){
+ const r=document.documentElement.style,b=BGS[s.bg];
+ ['--bg','--card','--ink'].forEach((v,i)=>b?r.setProperty(v,b[i]):r.removeProperty(v));
+ $('skin').setAttribute('fill',SKINS[s.skin][0]);$('skin').setAttribute('stroke',SKINS[s.skin][1]);
+ [['bgPick','bg',BGS,'Фон'],['skinPick','skin',SKINS,'Цвет']].forEach(([box,key,list,label])=>{
+  $(box).innerHTML='';
+  list.forEach((c,i)=>{
+   const b=document.createElement('button');b.type='button';b.className='swatch'+(s[key]===i?' sel':'');
+   b.style.background=c?c[0]:'#ffdbe8';b.setAttribute('aria-label',label+' '+(i+1));
+   b.onclick=()=>{s[key]=i;save();applyColors()};
+   $(box).append(b);
+  });
+ });
+}
+const SLOTS=[['hat','crown','cap','party','ears','wizard'],['glasses','shades','monocle','patch'],['bow','scarf','tie']];
 
 const ACHS=[
  {id:'first',title:'⚡ Первый клик',desc:'Сделайте свой первый клик по персонажу',check:s=>s.clicks>=1},
@@ -220,7 +264,7 @@ const MAX_SAFE_NUM=1e15;
 const MAX_LVL=9999;
 
 const fresh=()=>({
- name:'Верити',
+ name:'Верити',bg:0,skin:0,
  c:0,
  total:0,
  clicks:0,
@@ -263,6 +307,8 @@ function sanitizeState(raw){
  out.xp=clampInt(raw.xp,0,Math.max(0,need-1),0);
  out.clicks=clampInt(raw.clicks,0,MAX_SAFE_NUM,0);
  out.feeds=clampInt(raw.feeds,0,MAX_SAFE_NUM,0);
+ out.bg=clampInt(raw.bg,0,5,0);
+ out.skin=clampInt(raw.skin,0,5,0);
  out.fat=clampInt(raw.fat,0,1000000,0);
  out.rushes=clampInt(raw.rushes,0,MAX_SAFE_NUM,0);
  out.c=clampInt(raw.c,0,MAX_SAFE_NUM,0);
@@ -546,6 +592,7 @@ function coins(){
 }
 
 function draw(){
+ applyColors();
  coins();
  applyBodyShape();
  syncLocButtons();
@@ -861,6 +908,222 @@ if(loaded.migrated){
  showToast('Сохранение восстановлено и обновлено под текущую версию игры!');
 }
 setInterval(verifyIntegrity,1500);
+(()=>{
+let x={day:'',streak:0,room:[],played:0,sec:[],wall:0,floor:0,off:[]};
+try{x={...x,...JSON.parse(localStorage.getItem('verity_extra'))}}catch(e){}
+const keep=()=>{try{localStorage.setItem('verity_extra',JSON.stringify(x))}catch(e){}};
+const el=(tag,props={},parent)=>{const n=Object.assign(document.createElement(tag),props);if(parent)parent.append(n);return n};
+const pay=n=>{s.c+=n;save();draw()};
+const clone=()=>{const c=$('veritySvg').cloneNode(true);c.removeAttribute('id');return c};
+const say=t=>showToast(t);
+const mood=el('div',{id:'mood'}),room=el('div',{id:'room'});$('stage').after(mood,room);
+let last=Date.now();
+function feel(){
+ const idle=(Date.now()-last)/1000,sleep=idle>30;
+ mood.textContent=sleep?'😴 Спит… разбудите нажатием':idle>12?'🥱 Скучает':'😊 Доволен';
+ $('eyes').style.transform=sleep?'scaleY(.1)':'';
+}
+$('face').addEventListener('pointerdown',()=>{last=Date.now();feel()});
+setInterval(()=>{feel();secrets()},1000);
+function secrets(){
+ const found=(id,n,t)=>{if(!x.sec.includes(id)){x.sec.push(id);keep();pay(n);say(`Секрет: ${t} +${n}`)}};
+ if(s.name.toLowerCase()==='король')found('king',100,'Ваше величество!');
+ if(['hat','monocle','mustache'].every(i=>s.on.includes(i)))found('gent',300,'Настоящий джентльмен!');
+}
+function golden(){
+ setTimeout(golden,40000+Math.random()*50000);
+ if(document.hidden||document.querySelector('.ov'))return;
+ const g=el('button',{id:'gold',ariaLabel:'Золотая монетка'},document.body);
+ g.style.top=20+Math.random()*60+'%';
+ g.animate([{left:'-60px'},{left:'100%'}],{duration:5000,fill:'forwards'}).onfinish=()=>g.remove();
+ g.onpointerdown=()=>{const n=20+s.lvl*5;g.remove();ding();pay(n);say('Золотая монетка: +'+n)};
+}
+setTimeout(golden,15000);
+const nav=$('openShop'),btn=(text,fn)=>{const b=el('button',{type:'button',className:'nav',textContent:text,onclick:fn});nav.before(b);return b};
+const today=new Date().toDateString();
+if(x.day!==today){
+ const b=btn('🎁 Ежедневная награда',()=>{
+  x.streak=x.day===new Date(Date.now()-864e5).toDateString()?x.streak+1:1;x.day=today;keep();
+  const n=25*Math.min(x.streak,7);ding();pay(n);say(`День ${x.streak} подряд: +${n}`);b.remove();
+ });
+}
+function overlay(){const o=el('div',{className:'ov'},document.body);return o}
+btn('🍩 Мини-игра «Лови еду»',()=>{
+ const wait=Math.ceil((x.played+120000-Date.now())/1000);
+ if(wait>0)return say(`Отдых ещё ${wait} с`);
+ const o=overlay(),info=el('div',{},o),field=el('div',{id:'field'},o),hero=clone();
+ field.append(hero);
+ let score=0,px=.5,time=0,prev=performance.now(),next=0,run=true,items=[];
+ field.onpointerdown=field.onpointermove=e=>{const r=field.getBoundingClientRect();px=(e.clientX-r.left)/r.width};
+ const end=()=>{run=false;o.remove()};
+ const quit=el('button',{type:'button',className:'go',textContent:'Выйти без награды',onclick:end},o);
+ (function step(now){
+  if(!run)return;
+  const dt=Math.min(.05,Math.max(0,(now-prev)/1000)),w=field.clientWidth,h=field.clientHeight;prev=now;time+=dt;next-=dt;
+  const hx=Math.max(0,Math.min(w-80,px*w-40));hero.style.left=hx+'px';
+  if(next<0){next=.7;const f=['🍩','🍕','🍔','🥦'][Math.random()*4|0];items.push({f,y:-40,x:Math.random()*(w-40),n:el('b',{textContent:f},field)})}
+  items=items.filter(i=>{
+   i.y+=h*.38*dt;i.n.style.top=i.y+'px';i.n.style.left=i.x+'px';
+   if(i.y>h-100&&i.y<h-40&&Math.abs(i.x+20-hx-40)<45){
+    if(i.f==='🥦'){score=Math.max(0,score-3);say('Фу, брокколи! 🤢')}else{score+=2;feedSound()}
+    i.n.remove();return false;
+   }
+   if(i.y>h){i.n.remove();return false}
+   return true;
+  });
+  info.textContent=`Очки: ${score} · осталось ${Math.max(0,30-time|0)} с`;
+  if(time<30)return requestAnimationFrame(step);
+  run=false;x.played=Date.now();keep();pay(score);
+  info.textContent=`Готово! Награда: ${score} веритикоинов`;quit.textContent='Забрать и выйти';
+ })(prev);
+});
+const ROOM=[['🪴',100,'Цветок','<path d="M22 262h34l-6 34H28z" fill="#c4623a"/><g fill="#3f9142"><ellipse cx="39" cy="235" rx="10" ry="30"/><ellipse cx="25" cy="245" rx="9" ry="24" transform="rotate(-35 25 245)"/><ellipse cx="53" cy="245" rx="9" ry="24" transform="rotate(35 53 245)"/></g>'],
+['🖼️',200,'Картина','<rect x="34" y="50" width="76" height="60" fill="#bfe6ff" stroke="#8a5a2b" stroke-width="7"/><path d="M38 106l26-32 16 18 12-10 14 24z" fill="#5a9e4b"/><circle cx="92" cy="66" r="7" fill="#ffd530"/>'],
+['💡',300,'Лампа','<path d="M322 272V150" stroke="#555" stroke-width="6"/><ellipse cx="322" cy="272" rx="20" ry="6" fill="#555"/><path d="M302 115h40l14 42h-68z" fill="#ffe27a" stroke="#c98a00" stroke-width="3"/>'],
+['🛋️',500,'Диван','<g fill="#7a5cc4" stroke="#4a3484" stroke-width="3"><rect x="70" y="160" width="220" height="70" rx="20"/><rect x="55" y="195" width="40" height="60" rx="14"/><rect x="265" y="195" width="40" height="60" rx="14"/><rect x="85" y="215" width="190" height="38" rx="10"/></g>'],
+['🐈',1000,'Котик','<g fill="#f29a3f"><ellipse cx="292" cy="285" rx="28" ry="20"/><circle cx="270" cy="265" r="18"/><path d="M255 258l1-24 15 13zM285 258l-1-24-15 13z"/><path d="M315 285q28-5 16-38" fill="none" stroke="#f29a3f" stroke-width="8" stroke-linecap="round"/></g><circle cx="263" cy="264" r="3"/><circle cx="277" cy="264" r="3"/>'],
+['📺',1500,'Телевизор','<rect x="230" y="55" width="105" height="65" rx="6" fill="#222"/><rect x="236" y="61" width="93" height="53" fill="#4fc3f7"/><path d="M270 78l24 10-24 12z" fill="#fff"/>']
+,['🕰️',150,'Часы','<circle cx="180" cy="135" r="19" fill="#fff" stroke="#8a5a2b" stroke-width="5"/><path d="M180 123v12l9 6" fill="none" stroke="#222" stroke-width="3"/>'],
+['🎈',120,'Шарики','<path d="M16 60l8 80M38 50l-14 90" stroke="#777" fill="none"/><ellipse cx="16" cy="42" rx="13" ry="17" fill="#e53935"/><ellipse cx="38" cy="32" rx="13" ry="17" fill="#1e88e5"/>'],
+['✨',250,'Гирлянда','<path d="M0 6q90 30 180 0t180 0" fill="none" stroke="#444" stroke-width="2"/><g fill="#ffd530"><circle cx="45" cy="22" r="6"/><circle cx="135" cy="22" r="6"/><circle cx="225" cy="22" r="6"/><circle cx="315" cy="22" r="6"/></g><g fill="#e8337a"><circle cx="90" cy="15" r="6"/><circle cx="270" cy="15" r="6"/></g>'],
+['📚',350,'Книжная полка','<rect x="6" y="160" width="62" height="7" fill="#8a5a2b"/><path d="M12 130h10v30H12z" fill="#e53935"/><path d="M24 136h10v24H24z" fill="#1e88e5"/><path d="M36 127h10v33H36z" fill="#43a047"/><path d="M48 138h12v22H48z" fill="#fbc02d"/>'],
+['🎸',600,'Гитара','<path d="M343 165v75" stroke="#6d3f1c" stroke-width="7"/><ellipse cx="343" cy="240" rx="13" ry="14" fill="#d9822b"/><ellipse cx="343" cy="262" rx="17" ry="18" fill="#d9822b"/><circle cx="343" cy="253" r="6" fill="#3a1d08"/>'],
+['🐠',800,'Аквариум','<rect x="68" y="266" width="62" height="42" rx="5" fill="#7fd0ff" stroke="#355" stroke-width="4"/><g fill="#ff8a3d"><ellipse cx="92" cy="287" rx="10" ry="6"/><path d="M100 287l10-7v14z"/></g>']];
+const FLOORS=[['Паркет','#b9824f'],['Синий ковёр','#5b78c7'],['Травка','#6fae4f'],['Мрамор','#d9d9e3'],['Шоколад','#6b4030']];
+const WALLS=[['Полоски','#ffd9e6','<rect width="14" height="40" fill="#ffbfd4"/>'],['Горошек','#d6ecff','<circle cx="20" cy="20" r="8" fill="#fff"/>'],['Сердечки','#fff0d6','<text x="8" y="30" font-size="22" fill="#e8337a">♥</text>'],['Звёздная ночь','#232659','<text x="8" y="28" font-size="18" fill="#ffe27a">★</text>'],['Кирпич','#c9694f','<path d="M0 1h40M0 21h40M10 0v20M30 20v20" stroke="#f1d3c4" stroke-width="3"/>'],['Листики','#dcf3d2','<ellipse cx="20" cy="20" rx="6" ry="13" fill="#7fbf6a" transform="rotate(40 20 20)"/>']];
+function scene(withHero=true){
+ const w=WALLS[x.wall]||WALLS[0],d=document.createElement('div');
+ d.innerHTML=`<svg viewBox="0 0 360 320" style="width:100%;border-radius:18px;display:block"><defs><pattern id="wp" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="${w[1]}"/>${w[2]}</pattern></defs><rect width="360" height="240" fill="url(#wp)"/><rect y="240" width="360" height="80" fill="${(FLOORS[x.floor]||FLOORS[0])[1]}"/><path d="M0 240h360" stroke="#fff" stroke-width="8"/><path d="M0 268h360M0 295h360" stroke="#00000033" stroke-width="2"/><rect x="140" y="28" width="80" height="80" fill="#9ed8ff" stroke="#fff" stroke-width="8"/><path d="M180 28v80M140 68h80" stroke="#fff" stroke-width="5"/><ellipse cx="180" cy="290" rx="100" ry="22" fill="#e8337a" opacity=".6"/>${ROOM.filter(r=>x.room.includes(r[0])&&!x.off.includes(r[0])).map(r=>r[3]).join('')}</svg>`;
+ const room=d.firstChild,hero=clone();
+ Object.entries({x:110,y:142,width:140,height:152}).forEach(([k,v])=>hero.setAttribute(k,v));
+ hero.style.cssText='';
+ if(withHero)room.append(hero);
+ return room;
+}
+const bg=el('div',{id:'roomBg'});$('stage').prepend(bg);
+const paint=()=>bg.replaceChildren(scene(false));
+paint();
+btn('🏠 Комната',function open(){
+ const o=overlay();o.style.cssText='justify-content:flex-start;overflow-y:auto';
+ const box=el('div',{},o);box.style.cssText='width:100%;max-width:420px;display:flex;flex-direction:column;gap:8px';
+ el('h2',{textContent:'Комната: '+s.name},box).style.margin='0';
+ const view=el('div',{},box),redraw=()=>{view.replaceChildren(window.snap3d?snap3d():scene());paint()};redraw();
+ el('b',{textContent:'Обои'},box);
+ const walls=el('div',{className:'swatches'},box);
+ WALLS.forEach((w,i)=>el('button',{type:'button',className:'go',textContent:w[0],onclick:()=>{x.wall=i;keep();redraw()}},walls));
+ el('b',{textContent:'Пол'},box);
+ const floors=el('div',{className:'swatches'},box);
+ FLOORS.forEach((f,i)=>el('button',{type:'button',className:'go',textContent:f[0],onclick:()=>{x.floor=i;keep();redraw()}},floors));
+ el('b',{textContent:`Мебель · у вас ${s.c} веритикоинов`},box);
+ ROOM.forEach(([icon,cost,name])=>{
+  const own=x.room.includes(icon);
+  const b=el('button',{type:'button',className:'go',textContent:`${icon} ${name} — ${own?(x.off.includes(icon)?'поставить':'убрать'):cost}`,disabled:!own&&s.c<cost},box);
+  b.style.opacity=b.disabled?.5:1;
+  b.onclick=()=>{if(own){x.off=x.off.includes(icon)?x.off.filter(i=>i!==icon):[...x.off,icon];keep();redraw();b.textContent=`${icon} ${name} — ${x.off.includes(icon)?'поставить':'убрать'}`;return}if(s.c<cost)return;x.room.push(icon);keep();ding();pay(-cost);paint();o.remove();open()};
+ });
+ el('button',{type:'button',className:'nav',textContent:'← Назад',onclick:()=>o.remove()},box);
+});
+btn('📸 Фотокарточка',()=>{
+ const o=overlay(),box=el('div',{},o);box.style.cssText='width:100%;max-width:400px';
+ el('h2',{textContent:s.name},box);box.append(window.snap3d?snap3d():scene());
+ el('p',{textContent:`Уровень ${s.lvl} · сделайте скриншот и отправьте друзьям`},box);
+ el('button',{type:'button',className:'go',textContent:'Закрыть',onclick:()=>o.remove()},box);
+});
+feel();
+})();
+})();
+</script>
+<style>
+body #stage{aspect-ratio:360/320}
+#gl{position:absolute;inset:0;width:100%;height:100%;border-radius:18px;pointer-events:none}
+.on3d #roomBg{display:none}
+.on3d #stage #face{opacity:0;left:27%;top:30%;width:46%;z-index:2;filter:none}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(()=>{
+if(!window.THREE)return;
+const T=THREE,$=id=>document.getElementById(id);
+let R;try{R=new T.WebGLRenderer({antialias:true})}catch(e){return}
+document.body.classList.add('on3d');
+R.setSize(720,640,false);R.domElement.id='gl';$('stage').prepend(R.domElement);
+const S=new T.Scene(),cam=new T.PerspectiveCamera(40,360/320,.1,50);
+S.add(new T.HemisphereLight(0xffffff,0x776677,.8));const sun=new T.DirectionalLight(0xffffff,.5);sun.position.set(3,5,6);S.add(sun);
+const G=(p=S)=>{const g=new T.Group();p.add(g);return g};
+function add(p,geo,c,x=0,y=0,z=0){const m=new T.Mesh(geo,new T.MeshStandardMaterial({color:c,roughness:.6,side:T.DoubleSide}));m.position.set(x,y,z);p.add(m);return m}
+const box=(p,w,h,d,c,x,y,z)=>add(p,new T.BoxGeometry(w,h,d),c,x,y,z);
+const ball=(p,r,c,x,y,z)=>add(p,new T.SphereGeometry(r,32,24),c,x,y,z);
+const cyl=(p,a,b,h,c,x,y,z)=>add(p,new T.CylinderGeometry(a,b,h,32),c,x,y,z);
+const ring=(p,r,t,c,x,y,z,arc)=>add(p,new T.TorusGeometry(r,t,10,40,arc),c,x,y,z);
+box(S,12,.2,9,'#b9824f',0,-.1,0);
+const wall=box(S,12,8,.2,'#ffffff',0,4,-3.6);
+box(S,1.8,1.6,.1,'#ffffff',0,4,-3.45);box(S,1.55,1.35,.12,'#9ed8ff',0,4,-3.43);
+cyl(S,1.9,1.9,.04,'#e8337a',0,.03,0);
+const hero=G();hero.position.set(0,1.35,.3);
+const body=ball(hero,1.2,'#ffd530');
+const eyes=[-.38,.38].map(x=>ball(hero,.12,'#2b2100',x,.3,1.12));
+[-.7,.7].forEach(x=>ball(hero,.16,'#ff7b72',x,-.13,.97).scale.z=.3);
+add(hero,new T.TubeGeometry(new T.QuadraticBezierCurve3(new T.Vector3(-.55,-.2,1.09),new T.Vector3(0,-.72,1.18),new T.Vector3(.55,-.2,1.09)),24,.055,8),'#2b2100');
+const A={};const acc=id=>A[id]=G(hero);let g;
+g=acc('bow');[-1,1].forEach(k=>add(g,new T.ConeGeometry(.22,.45,16),'#2979ff',k*.22,-.95,.9).rotation.z=k*Math.PI/2);
+g=acc('glasses');[-.38,.38].forEach(x=>ring(g,.27,.04,'#111111',x,.3,1.28));box(g,.22,.05,.05,'#111111',0,.34,1.28);
+g=acc('shades');[-.38,.38].forEach(x=>cyl(g,.28,.28,.08,'#111111',x,.3,1.27).rotation.x=Math.PI/2);box(g,.3,.06,.06,'#111111',0,.34,1.28);
+g=acc('mustache');[-1,1].forEach(k=>{const m=ball(g,.2,'#5a3010',k*.19,-.18,1.2);m.scale.set(1.4,.55,.6);m.rotation.z=-k*.3});
+g=acc('hat');cyl(g,.95,.95,.08,'#222222',0,1.05,0);cyl(g,.6,.6,.8,'#222222',0,1.45,0);cyl(g,.62,.62,.15,'#e53935',0,1.2,0);
+g=acc('crown');cyl(g,.62,.55,.25,'#ffb300',0,1.18,0);for(let i=0;i<8;i++){const a=i*Math.PI/4;add(g,new T.ConeGeometry(.13,.4,8),'#ffb300',Math.sin(a)*.55,1.48,Math.cos(a)*.55)}
+g=acc('flower');for(let i=0;i<5;i++)ball(g,.14,'#ff5fa2',-.8+Math.cos(i*1.26)*.17,.75+Math.sin(i*1.26)*.17,.7);ball(g,.11,'#fff176',-.8,.75,.84);
+g=acc('scarf');ring(g,.92,.15,'#e53935',0,-.8,0).rotation.x=Math.PI/2;box(g,.3,.6,.14,'#e53935',.45,-1.05,.9);
+g=acc('cap');add(g,new T.SphereGeometry(1.23,32,16,0,7,0,.9),'#1e88e5');box(g,.9,.07,.7,'#1e88e5',0,.8,1.05);
+g=acc('phones');ring(g,1.28,.08,'#444444',0,0,0,Math.PI);[-1.25,1.25].forEach(x=>ball(g,.35,'#8e44ec',x,0,0).scale.x=.6);
+g=acc('halo');ring(g,.6,.07,'#ffc400',0,1.55,0).rotation.x=Math.PI/2;
+g=acc('party');add(g,new T.ConeGeometry(.55,1,24),'#ab47bc',0,1.55,0);ball(g,.12,'#ffeb3b',0,2.08,0);
+g=acc('monocle');ring(g,.29,.04,'#b8860b',.38,.3,1.29);box(g,.025,.8,.025,'#b8860b',.66,-.1,1.15);
+g=acc('patch');ball(g,.25,'#111111',-.38,.3,1.12).scale.z=.5;ring(g,1.22,.025,'#111111',0,.3,0).rotation.x=1.4;
+g=acc('tie');add(g,new T.ConeGeometry(.2,.65,4),'#2e7d32',0,-1,1).rotation.x=Math.PI;
+g=acc('ears');[-.45,.45].forEach(x=>{const m=ball(g,.25,'#ffffff',x,1.55,0);m.scale.set(.8,2,.5);m.rotation.z=-x*.5});
+g=acc('wizard');add(g,new T.ConeGeometry(.7,1.4,24),'#283593',0,1.7,0);cyl(g,1,1,.07,'#283593',0,1.02,0);ball(g,.08,'#ffd54f',0,1.6,.45);
+const F={};const item=k=>F[k]=G();
+g=item('🪴');cyl(g,.35,.25,.55,'#c4623a',-2.7,.28,-1);[-.25,0,.25].forEach(x=>ball(g,.25,'#3f9142',-2.7+x,.95,-1).scale.y=2);
+g=item('🖼️');box(g,1.3,1,.1,'#8a5a2b',-2,3.6,-3.45);box(g,1.1,.8,.12,'#bfe6ff',-2,3.6,-3.43);add(g,new T.ConeGeometry(.4,.5,3),'#5a9e4b',-2.1,3.45,-3.33);
+g=item('💡');cyl(g,.05,.05,2.6,'#555555',2.8,1.3,-2);add(g,new T.ConeGeometry(.6,.7,24),'#ffe27a',2.8,2.8,-2);
+g=item('🛋️');box(g,4,.7,1.1,'#7a5cc4',0,.5,-2.4);box(g,4,1.3,.35,'#6b4eb5',0,1.3,-3);[-2.1,2.1].forEach(x=>box(g,.45,1.1,1.2,'#6b4eb5',x,.65,-2.4));
+g=item('🐈');ball(g,.4,'#f29a3f',2.1,.4,.6).scale.x=1.3;ball(g,.27,'#f29a3f',1.7,.75,.9);[-.15,.15].forEach(x=>{add(g,new T.ConeGeometry(.09,.22,8),'#f29a3f',1.7+x,1.05,.9);ball(g,.035,'#222222',1.7+x*.6,.8,1.16)});
+g=item('📺');box(g,1.6,1,.12,'#222222',2.1,3.5,-3.4);box(g,1.4,.8,.14,'#4fc3f7',2.1,3.5,-3.38);
+
+g=item('🕰️');cyl(g,.45,.45,.1,'#8a5a2b',0,2.85,-3.4).rotation.x=Math.PI/2;cyl(g,.37,.37,.12,'#ffffff',0,2.85,-3.39).rotation.x=Math.PI/2;box(g,.05,.28,.02,'#222222',0,2.97,-3.31);box(g,.22,.05,.02,'#222222',.09,2.85,-3.31);
+g=item('🎈');[['#e53935',-3.9,3.7],['#1e88e5',-3.4,4.1]].forEach(([c,x,y])=>{ball(g,.34,c,x,y,-2.8).scale.y=1.25;box(g,.02,1.8,.02,'#777777',x,y-1.3,-2.8)});
+g=item('✨');for(let i=0;i<13;i++)ball(g,.11,i%2?'#e8337a':'#ffd530',-4.2+i*.7,5.1-Math.abs(Math.sin(i*.8))*.3,-3.35);
+g=item('📚');box(g,1.3,.1,.45,'#8a5a2b',3.7,1.9,-3.25);['#e53935','#1e88e5','#43a047','#fbc02d'].forEach((c,i)=>box(g,.2,.6-i%2*.15,.3,c,3.3+i*.26,2.25-i%2*.07,-3.25));
+g=item('🎸');ball(g,.42,'#d9822b',-3.5,.5,-.4).scale.z=.3;ball(g,.3,'#d9822b',-3.5,1.02,-.4).scale.z=.3;ball(g,.1,'#3a1d08',-3.5,.65,-.26);box(g,.12,1.2,.08,'#6d3f1c',-3.5,1.8,-.4);
+g=item('🐠');box(g,1.1,.7,.6,'#7fd0ff',-1.9,.38,1.7);ball(g,.14,'#ff8a3d',-2,.45,2.03).scale.x=1.5;add(g,new T.ConeGeometry(.12,.2,4),'#ff8a3d',-1.72,.45,2.03).rotation.z=Math.PI/2;
+const floorMesh=S.children[2];
+const FC=['#b9824f','#5b78c7','#6fae4f','#d9d9e3','#6b4030'];
+const W=[['#ffd9e6','#ffbfd4','|'],['#d6ecff','#ffffff','●'],['#fff0d6','#e8337a','♥'],['#232659','#ffe27a','★'],['#c9694f','#f1d3c4','▬'],['#dcf3d2','#7fbf6a','❦']];
+let shown=-1;
+function paper(i){
+ const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),w=W[i]||W[0];
+ x.fillStyle=w[0];x.fillRect(0,0,64,64);x.fillStyle=w[1];x.font='34px serif';x.textAlign='center';x.fillText(w[2],32,44);
+ const t=new T.CanvasTexture(c);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(12,8);
+ if(wall.material.map)wall.material.map.dispose();wall.material.map=t;wall.material.needsUpdate=true;shown=i;
+}
+const mx=id=>{const t=getComputedStyle($(id)).transform;return t==='none'?[1,0,0,1,0,0]:t.slice(t.indexOf('(')+1,-1).split(',').map(Number)};
+let room={room:[],wall:0},last=0;
+function frame(ms){
+ if(ms-last>400){last=ms;try{room={...room,...JSON.parse(localStorage.getItem('verity_extra'))}}catch(e){}}
+ if((room.wall||0)!==shown)paper(room.wall||0);
+ for(const k in F)F[k].visible=room.room.includes(k)&&!(room.off||[]).includes(k);
+ for(const k in A)A[k].visible=$(k)&&$(k).style.display!=='none';
+ floorMesh.material.color.set(FC[room.floor||0]);
+ body.material.color.set($('skin').getAttribute('fill'));
+ const b=mx('bodyWrap'),f=mx('face');
+ hero.scale.set(b[0]*f[0],b[3]*f[3],b[0]*f[0]);
+ hero.rotation.y=Math.sin(ms/1300)*.2;
+ const blink=mx('eyes')[3];eyes.forEach(e=>e.scale.y=1.5*blink);
+ cam.position.set(0,3,9.6);cam.lookAt(0,1.9,-.5);
+ R.render(S,cam);
+}
+R.setAnimationLoop(frame);
+window.snap3d=()=>{frame(performance.now());const i=new Image();i.src=R.domElement.toDataURL();i.style.cssText='width:100%;border-radius:18px';return i};
 })();
 </script>
 </body>
