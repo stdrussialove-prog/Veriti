@@ -510,7 +510,7 @@ function verifyIntegrity(){
 }
 const isRush=()=>Date.now()<s.rushUntil;
 const feedUnlocked=()=>s.lvl>=FEED_UNLOCK_LVL;
-function mustTrain(){try{return localStorage.getItem('verity_must')!==null}catch(e){return false}}
+function mustTrain(){try{if(s.lvl<FEED_UNLOCK_LVL||s.fat<=800){localStorage.removeItem('verity_must');return false}return localStorage.getItem('verity_must')!==null}catch(e){return false}}
 const xpNeed=lvl=>Math.round(15+(lvl-1)*20+(1.12**(lvl-1))*5);
 const isMaxLightHand=()=>s.lvUp[1]>=UPS[1].max;
 const chargeGoal=()=>isMaxLightHand()?500:100;
@@ -711,7 +711,8 @@ function draw(){
   foodHost.innerHTML='';
   FOODS.forEach(food=>{
    const full=s.fat>=1000;
-   row(foodHost,food.name,food.info,food.cost===0?'Бесплатно':food.cost+' <i class="coin"></i>',full||s.c<food.cost,()=>{
+   const infoText=full?'Максимум (1000) — пора в спортзал 🏋️':food.info;
+   row(foodHost,food.name,infoText,food.cost===0?'Бесплатно':food.cost+' <i class="coin"></i>',full||s.c<food.cost,()=>{
     if(s.fat>=1000){showToast('Верити уже достиг максимальной стадии!');return}
     if(s.c<food.cost)return;
     s.c-=food.cost;
@@ -760,6 +761,10 @@ function draw(){
 }
 
 function handleSingleHit(xRatio){
+ if(mode==='gym'){
+  showToast('Выбери тренажёр ниже, чтобы тренироваться!');
+  return;
+ }
  if(mode==='feed'){
   if(!feedUnlocked()){
    showToast(`Кормление откроется на ${FEED_UNLOCK_LVL} уровне!`);
@@ -882,6 +887,7 @@ function tick(){
  $('chargeSub').textContent=`${goal} кликов → x2 на 30 с`;
 
  const pause=cd();
+ if(s.ready>Date.now()+pause*1000)s.ready=Date.now()+pause*1000;
  const left=Math.max(0,(s.ready-Date.now())/1000);
  $('bar').value=pause>0?1-Math.min(1,left/pause):1;
  $('face').disabled=left>0;
@@ -1009,7 +1015,12 @@ $('reset').onclick=e=>{
  if(!sure){sure=true;e.target.textContent='Точно стереть всё? Нажмите ещё раз';setTimeout(()=>{sure=false;e.target.textContent='Начать заново'},3000);return}
  // Полный сброс обоих хранилищ: прогресс, задания, секреты, награды,
  // ежедневная серия, комната и состояние мини-игры.
- try{localStorage.removeItem(STORAGE_KEY);localStorage.removeItem('verity_extra')}catch(err){}
+ try{
+  localStorage.removeItem(STORAGE_KEY);
+  localStorage.removeItem('verity_extra');
+  localStorage.removeItem('verity_must');
+  localStorage.removeItem('verity_emo');
+ }catch(err){}
  s=fresh();sure=false;
  // Перезагрузка пересоздаёт ежедневные кнопки и все таймеры из чистого состояния.
  location.reload();
@@ -1609,8 +1620,11 @@ window.snap3d=()=>{last=-1e9;frame(performance.now());const i=new Image();i.src=
  const loadExtra=()=>{
   try{return JSON.parse(localStorage.getItem(EXTRA_KEY))||{}}catch(e){return{}}
  };
- const saveExtra=data=>{
-  try{localStorage.setItem(EXTRA_KEY,JSON.stringify(data))}catch(e){}
+ const saveExtra=patch=>{
+  try{
+   const freshData=JSON.parse(localStorage.getItem(EXTRA_KEY))||{};
+   localStorage.setItem(EXTRA_KEY,JSON.stringify({...freshData,...patch}));
+  }catch(e){}
  };
  const getGameState=()=>window.verityBridge?window.verityBridge.getState():null;
 
@@ -1642,8 +1656,7 @@ window.snap3d=()=>{last=-1e9;frame(performance.now());const i=new Image();i.src=
   const pick=pool[Math.floor(Math.random()*pool.length)];
   activeEvent={type:pick.type,until:Date.now()+pick.sec*1000,label:pick.label};
   const cur=loadExtra();
-  cur.eventsTriggered=(Number(cur.eventsTriggered)||0)+1;
-  saveExtra(cur);
+  saveExtra({eventsTriggered:(Number(cur.eventsTriggered)||0)+1});
   renderEventBanner();
  }
 
@@ -1665,8 +1678,7 @@ window.snap3d=()=>{last=-1e9;frame(performance.now());const i=new Image();i.src=
  setInterval(()=>{
   if(!document.hidden){
    const cur=loadExtra();
-   cur.playSeconds=(Number(cur.playSeconds)||0)+1;
-   saveExtra(cur);
+   saveExtra({playSeconds:(Number(cur.playSeconds)||0)+1});
   }
   renderEventBanner();
   renderStatsCard();
@@ -1678,8 +1690,7 @@ window.snap3d=()=>{last=-1e9;frame(performance.now());const i=new Image();i.src=
  document.addEventListener('pointerdown',e=>{
   if(e.target&&e.target.closest&&e.target.closest('#gold')){
    const cur=loadExtra();
-   cur.goldCaught=(Number(cur.goldCaught)||0)+1;
-   saveExtra(cur);
+   saveExtra({goldCaught:(Number(cur.goldCaught)||0)+1});
    renderStatsCard();
   }
   if(e.target&&e.target.closest&&e.target.closest('#face')){
@@ -1742,8 +1753,7 @@ window.snap3d=()=>{last=-1e9;frame(performance.now());const i=new Image();i.src=
    if(item.ink)root.style.setProperty('--ink',item.ink);
    if(item.acc)root.style.setProperty('--acc',item.acc);
   }
-  cur.activeTheme=item.id;
-  saveExtra(cur);
+  saveExtra({activeTheme:item.id});
  }
 
  window.applyActiveRareTheme=()=>{
@@ -1793,8 +1803,7 @@ window.snap3d=()=>{last=-1e9;frame(performance.now());const i=new Image();i.src=
     if(!list.includes(t.id)){
      if(!window.verityBridge||!window.verityBridge.spend(t.cost))return;
      list.push(t.id);
-     latest.unlockedThemes=list;
-     saveExtra(latest);
+     saveExtra({unlockedThemes:list});
     }
     applyRareTheme(t.id);
     renderRareThemesShop();
