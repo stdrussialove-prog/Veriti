@@ -19,6 +19,8 @@ jobs:
         run: |
           mkdir -p app/src/main/assets app/src/main/java/com/chmok/clicker
           cp index.html app/src/main/assets/
+          curl -fsSL https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js -o app/src/main/assets/three.min.js
+          sed -i 's#https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js#three.min.js#' app/src/main/assets/index.html
           mkdir -p app/src/main/res/drawable-nodpi
           cp icon.png app/src/main/res/drawable-nodpi/icon.png
           cat > settings.gradle <<'X'
