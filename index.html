@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Верити-кликер</title>
-<meta name="claude:search" content="Игра-кликер с жёлтым улыбающимся кругом: нажимайте на него, копите чмокоины, покупайте улучшения и аксессуары. Прогресс сохраняется в браузере.">
+<meta name="claude:search" content="Игра-кликер с жёлтым улыбающимся кругом: нажимайте на него, копите веритикоины, покупайте улучшения и аксессуары. Прогресс сохраняется в браузере.">
 <style>
 :root{color-scheme:light;--bg:#ffdbe8;--card:#fff;--ink:#3a1735;--acc:#e8337a;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#2b1430;--card:#46224c;--ink:#ffeaf4;--acc:#ff6aa4}}
@@ -22,6 +22,10 @@ button{font:inherit;color:inherit}
 .item button,#reset{background:var(--acc);color:#fff;border:0;border-radius:20px;padding:8px 14px;white-space:nowrap}
 .item button:disabled{opacity:.4}
 small{display:block;font-weight:400}
+.nav{margin-top:12px;width:100%;background:var(--card);border:2px solid var(--acc);border-radius:20px;padding:10px}
+body.shop #face{position:sticky;top:env(safe-area-inset-top,0px);z-index:1;width:160px;background:var(--bg);filter:none}
+.btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.coin{display:inline-block;width:.9em;height:.9em;vertical-align:-.1em;border-radius:50%;background:#ffd530;border:.12em solid #c98a00;box-shadow:inset 0 0 0 .1em #fff3a0;box-sizing:border-box}
 #reset{margin-top:12px;background:none;color:var(--ink);border:2px solid var(--ink)}
 </style>
 </head>
@@ -33,7 +37,7 @@ small{display:block;font-weight:400}
 <button id="face" aria-label="Чмокнуть Верити">
 <svg viewBox="0 0 240 260">
 <circle cx="120" cy="145" r="100" fill="#ffd530" stroke="#8a5a00" stroke-width="4"/>
-<g fill="#2b2100"><ellipse cx="87" cy="118" rx="10" ry="16"/><ellipse cx="153" cy="118" rx="10" ry="16"/></g>
+<g id="eyes" fill="#2b2100" style="transform-origin:120px 118px"><ellipse cx="87" cy="118" rx="10" ry="16"/><ellipse cx="153" cy="118" rx="10" ry="16"/></g>
 <g fill="#ff7b72" opacity=".6"><circle cx="62" cy="160" r="14"/><circle cx="178" cy="160" r="14"/></g>
 <path d="M70 170Q120 225 170 170" fill="none" stroke="#2b2100" stroke-width="7" stroke-linecap="round"/>
 <g id="glasses" fill="#111a" stroke="#111" stroke-width="5"><rect x="62" y="102" width="50" height="34" rx="12"/><rect x="128" y="102" width="50" height="34" rx="12"/><path d="M112 112h16"/></g>
@@ -41,22 +45,36 @@ small{display:block;font-weight:400}
 <path id="bow" d="M120 232l-38-20v40zM120 232l38-20v40z" fill="#2979ff" stroke="#0d47a1" stroke-width="4"/>
 <g id="hat" fill="#222"><rect x="80" y="8" width="80" height="52" rx="5"/><rect x="58" y="54" width="124" height="12" rx="6"/><path d="M80 42h80v10H80z" fill="#e53935"/></g>
 <path id="crown" d="M70 62L62 12l32 25l26-35l26 35l32-25l-8 50z" fill="#ffb300" stroke="#8a5a00" stroke-width="4"/>
+<g id="shades" fill="#111" stroke="#111" stroke-width="5"><path d="M60 104h52q-2 34-26 34t-26-34zM128 104h52q-2 34-26 34t-26-34zM112 108h16"/></g>
+<path id="scarf" d="M55 215q65 40 130 0l5 20q-30 18-52 20l6 4h-24l-3-3q-35-4-67-21z" fill="#e53935" stroke="#8e1b1b" stroke-width="3"/>
+<g id="flower" transform="translate(48 82)"><g fill="#ff5fa2"><circle cy="-15" r="12"/><circle cx="14" cy="-4" r="12"/><circle cx="9" cy="13" r="12"/><circle cx="-9" cy="13" r="12"/><circle cx="-14" cy="-4" r="12"/></g><circle r="9" fill="#fff176"/></g>
+<g id="cap" fill="#1e88e5"><path d="M55 74q5-58 65-58t65 58z"/><path d="M150 62q60-4 75 20q-40 0-75-8z"/><circle cx="120" cy="17" r="7"/></g>
+<g id="phones"><path d="M22 140C10 5 230 5 218 140" fill="none" stroke="#444" stroke-width="12"/><g fill="#8e44ec"><rect x="6" y="118" width="30" height="56" rx="14"/><rect x="204" y="118" width="30" height="56" rx="14"/></g></g>
+<ellipse id="halo" cx="120" cy="24" rx="55" ry="13" fill="none" stroke="#ffc400" stroke-width="9"/>
 </svg>
 </button>
 <progress id="bar" max="1" value="1" aria-label="Перезарядка"></progress>
 <div id="wait"></div>
+<section id="home">
+<button id="open" class="nav">🛍 Магазин аксессуаров</button>
 <h2>Улучшения</h2><div id="ups"></div>
-<h2>Аксессуары</h2><div id="acc"></div>
 <button id="reset">Начать заново</button>
+</section>
+<section id="shop" hidden>
+<button id="back" class="nav">← Назад к игре</button>
+<h2>Магазин аксессуаров</h2><div id="acc"></div>
+</section>
 </main>
 <script>
 const $=id=>document.getElementById(id);
 const UPS=[
- {name:'Сочный чмок',info:'+1 чмокоин за нажатие',cost:5,max:50},
+ {name:'Сочный чмок',info:'+1 веритикоин за нажатие',cost:5,max:50},
  {name:'Быстрые губки',info:'пауза короче на 0,5 с',cost:15,max:8},
- {name:'Воздушные поцелуи',info:'+1 чмокоин каждые 5 с сам',cost:40,max:30},
+ {name:'Воздушные поцелуи',info:'+1 веритикоин каждые 5 с сам',cost:40,max:30},
  {name:'Двойной чмок',info:'+10% шанс получить вдвое больше',cost:60,max:5}];
-const ACC=[['bow','Бабочка',25],['glasses','Очки',60],['mustache','Усы',120],['hat','Цилиндр',250],['crown','Корона',1000]];
+const ACC=[['bow','Бабочка',25],['glasses','Очки',60],['mustache','Усы',120],['hat','Цилиндр',250],['crown','Корона',1000],
+ ['flower','Цветочек',40],['scarf','Шарф',90],['shades','Тёмные очки',150],['cap','Кепка',180],['phones','Наушники',400],['halo','Нимб',700]];
+const SLOTS=[['hat','crown','cap','phones','halo'],['glasses','shades'],['bow','scarf']];
 const fresh=()=>({c:0,lv:[0,0,0,0],own:[],on:[],ready:0});
 let s=fresh();
 try{s={...s,...JSON.parse(localStorage.getItem('chmok'))}}catch(e){}
@@ -65,30 +83,53 @@ const cd=()=>5-s.lv[1]*.5, price=i=>Math.ceil(UPS[i].cost*1.6**s.lv[i]);
 function row(box,title,info,label,off,fn){
  const d=document.createElement('div');d.className='item';
  d.innerHTML=`<div>${title}<small>${info}</small></div>`;
- const b=document.createElement('button');b.textContent=label;b.disabled=off;b.onclick=fn;
+ const b=document.createElement('button');b.innerHTML=label;b.disabled=off;b.onclick=fn;
  d.append(b);box.append(d);
 }
-function coins(){$('coins').textContent=s.c+' 💋';$('stats').textContent=`чмокоинов · ${1+s.lv[0]} за нажатие · пауза ${cd()} с`}
+let ac;
+function tone(from,to,delay,len,type='sine'){
+ try{
+  ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
+  const t=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();
+  o.type=type;o.frequency.setValueAtTime(from,t);o.frequency.exponentialRampToValueAtTime(to,t+len);
+  g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.25,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+len);
+  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len);
+ }catch(e){}
+}
+const kiss=()=>{tone(350,900,0,.09);tone(1400,500,.09,.1)};
+const ding=()=>{tone(880,880,0,.15,'triangle');tone(1320,1320,.11,.3,'triangle')};
+let trying=null;
+const slotOf=id=>SLOTS.find(g=>g.includes(id))||[];
+function coins(){$('coins').innerHTML=s.c+' <i class="coin"></i>';$('stats').textContent=`веритикоинов · ${1+s.lv[0]} за нажатие · пауза ${cd()} с`}
 function draw(){
  coins();
  $('ups').innerHTML=$('acc').innerHTML='';
  UPS.forEach((u,i)=>{
   const full=s.lv[i]>=u.max;
-  row($('ups'),`${u.name} (ур. ${s.lv[i]})`,u.info,full?'Максимум':price(i)+' 💋',full||s.c<price(i),()=>{s.c-=price(i);s.lv[i]++;save();draw()});
+  row($('ups'),`${u.name} (ур. ${s.lv[i]})`,u.info,full?'Максимум':price(i)+' <i class="coin"></i>',full||s.c<price(i),()=>{ding();s.c-=price(i);s.lv[i]++;save();draw()});
  });
- ACC.forEach(([id,name,cost])=>{
+ [...ACC].sort((a,b)=>a[2]-b[2]).forEach(([id,name,cost])=>{
   const own=s.own.includes(id),on=s.on.includes(id);
-  $(id).style.display=on?'':'none';
-  row($('acc'),name,own?(on?'надето':'в шкафу'):'',own?(on?'Снять':'Надеть'):cost+' 💋',!own&&s.c<cost,()=>{
-   if(!own){s.c-=cost;s.own.push(id)}
+  $(id).style.display=trying===id||(on&&!(trying&&slotOf(trying).includes(id)))?'':'none';
+  row($('acc'),name,own?(on?'надето':'в шкафу'):'',own?(on?'Снять':'Надеть'):cost+' <i class="coin"></i>',!own&&s.c<cost,()=>{
+   if(!own){ding();s.c-=cost;s.own.push(id)}
    if(on)s.on=s.on.filter(x=>x!==id);
-   else{if(id==='hat'||id==='crown')s.on=s.on.filter(x=>x!=='hat'&&x!=='crown');s.on.push(id)}
+   else{s.on=s.on.filter(x=>!slotOf(id).includes(x));s.on.push(id)}
+   trying=null;
    save();draw();
   });
+  if(!own){
+   const d=$('acc').lastChild,box=document.createElement('div'),t=document.createElement('button');
+   box.className='btns';t.textContent=trying===id?'Убрать':'Примерить';
+   t.onclick=()=>{trying=trying===id?null:id;draw()};
+   box.append(t,d.lastChild);d.append(box);
+  }
  });
 }
 $('face').onclick=()=>{
  if(Date.now()<s.ready)return;
+ kiss();
+ $('eyes').animate([{transform:'scaleY(1)'},{transform:'scaleY(.08)',offset:.5},{transform:'scaleY(1)'}],250);
  let g=1+s.lv[0];if(Math.random()<s.lv[3]*.1)g*=2;
  s.c+=g;s.ready=Date.now()+cd()*1000;
  $('face').animate([{transform:'scale(1)'},{transform:'scale(.85)'},{transform:'scale(1.08)'},{transform:'scale(1)'}],350);
@@ -107,6 +148,9 @@ $('reset').onclick=e=>{
  if(!sure){sure=true;e.target.textContent='Точно стереть всё? Нажмите ещё раз';setTimeout(()=>{sure=false;e.target.textContent='Начать заново'},3000);return}
  s=fresh();sure=false;e.target.textContent='Начать заново';save();draw();tick();
 };
+const go=shop=>{document.body.classList.toggle('shop',shop);trying=null;draw();$('shop').hidden=!shop;$('home').hidden=shop;scrollTo(0,0)};
+$('open').onclick=()=>go(true);
+$('back').onclick=()=>go(false);
 draw();tick();
 </script>
 </body>
