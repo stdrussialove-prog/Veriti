@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Верити-кликер</title>
-<meta name="description" content="Игра-кликер с жёлтым улыбающимся кругом: копите веритикоины, повышайте уровень, открывайте локацию кормления и аксессуары.">
+<meta name="description" content="Игра-кликер с жёлтым улыбающимся кругом: копите веритикоины, повышайте уровень, открывайте локации кормления и спортзал, собирайте аксессуары.">
 <style>
 :root{color-scheme:light;--bg:#ffdbe8;--card:#fff;--ink:#3a1735;--acc:#e8337a;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#2b1430;--card:#46224c;--ink:#ffeaf4;--acc:#ff6aa4}}
@@ -112,6 +112,23 @@ main{padding:16px 14px 28px}
 #fatProgress{margin-top:7px}
 #foodMenu .item{border:1px solid #e8337a33}
 #foodMenu .item button{min-width:94px}
+.loc-bar{flex-wrap:wrap}
+.loc-bar .loc-btn{min-width:28%}
+.gym-hero,.gym-panel,.gym-game{background:var(--card);border-radius:16px;padding:12px;margin:10px 0}
+.gym-room{min-height:145px;border-radius:14px;padding:14px;color:#fff;background:linear-gradient(145deg,#283b63,#6d4ca0);display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.gym-sign{font-weight:1000;letter-spacing:3px;font-size:1.15rem;text-shadow:0 2px 5px #111}
+.gym-equipment{font-size:2.2rem;padding:10px 0}
+.gym-level{font-size:.85rem;text-align:right}
+.gym-stats{display:flex;flex-wrap:wrap;justify-content:space-around;gap:8px;margin-top:10px;font-size:.88rem}
+.gym-game{border:2px solid var(--acc);min-height:100px}
+.gym-game button,.gym-panel button{background:var(--acc);color:white;border:0;border-radius:18px;padding:9px 14px;margin:4px}
+.gym-choice{display:flex;justify-content:center;flex-wrap:wrap;gap:7px;margin:10px 0}
+.gym-choice button{min-width:52px;font-size:1.2rem}
+.gym-progress{height:12px;border-radius:9px;background:#8883;overflow:hidden}
+.gym-progress>i{display:block;height:100%;background:var(--acc);width:0}
+.gym-shop-item{display:flex;justify-content:space-between;gap:8px;align-items:center;background:var(--card);padding:10px;border-radius:12px;margin:7px 0;text-align:left}
+.gym-shop-item button{background:var(--acc);color:white;border:0;border-radius:15px;padding:7px 10px}
+.gym-shop-item button:disabled{opacity:.45}
 </style>
 
 </head>
@@ -125,6 +142,7 @@ main{padding:16px 14px 28px}
 <div class="loc-bar">
 <button id="locClickBtn" type="button" class="loc-btn active">⚡ Кликер</button>
 <button id="locFeedBtn" type="button" class="loc-btn" disabled>🍔 Кормление (25 ур.)</button>
+<button id="locGymBtn" type="button" class="loc-btn">🏋️ Gym</button>
 </div>
 <label>✏️ <input id="name" maxlength="14" enterkeyhint="done" aria-label="Имя персонажа"></label>
 <div id="coins" aria-live="polite"></div>
@@ -189,6 +207,19 @@ main{padding:16px 14px 28px}
 <div id="foodMenu"></div>
 <button id="openAchsFeed" type="button" class="nav">🏆 Достижения</button>
 <h2>Улучшения кормления</h2><div id="feedUps"></div>
+</section>
+
+<section id="gymView" hidden>
+<div class="gym-hero">
+ <div class="gym-room" id="gymRoomArt"><div class="gym-sign">VERITY GYM</div><div class="gym-equipment" id="gymEquipment">🏃　🚴　🏋️　🥊</div><div class="gym-level" id="gymRoomLevel">Зал новичка</div></div>
+ <div class="gym-stats"><span>💪 Спортуровень: <b id="gymLevel">1</b></span><span>⭐ Опыт: <b id="gymXp">0</b></span><span>🪙 Жетоны: <b id="gymTokens">0</b></span></div>
+</div>
+<h2>🏋️ Тренажёры</h2><div id="gymMachines"></div>
+<div class="gym-game" id="gymGame"><p>Выбери тренажёр, чтобы начать тренировочную мини-игру.</p></div>
+<h2>🎯 Задание тренера</h2><div id="gymTrainer" class="gym-panel"></div>
+<h2>🏆 Личный рекорд</h2><div id="gymRecord" class="gym-panel"></div>
+<h2>🎽 Спортивный магазин</h2><div id="gymShop"></div>
+<h2>🎵 Ритм-режим</h2><div class="gym-panel"><p>Включи звуковые сигналы для ритмических мини-игр.</p><button id="gymSound" type="button" class="nav">🔊 Звуки: ВКЛ</button></div>
 </section>
 
 <section id="shopView" hidden>
@@ -610,9 +641,11 @@ function syncLocButtons(){
  $('locFeedBtn').textContent=unlocked?'🍔 Кормление':'🍔 Кормление (25 ур.)';
  $('locClickBtn').classList.toggle('active',mode==='click'||(mode!=='feed'&&prevMode==='click'));
  $('locFeedBtn').classList.toggle('active',mode==='feed'||(mode!=='click'&&prevMode==='feed'));
+ $('locGymBtn').classList.toggle('active',mode==='gym');
  document.body.classList.toggle('shop',mode==='shop');
  $('locClickView').hidden=mode!=='click';
  $('locFeedView').hidden=mode!=='feed';
+ $('gymView').hidden=mode!=='gym';
  $('shopView').hidden=mode!=='shop';
  $('achsView').hidden=mode!=='achs';
 }
@@ -623,6 +656,7 @@ function setMode(next){
   return;
  }
  if(next==='click'||next==='feed')prevMode=next;
+ if(next==='gym')prevMode='gym';
  trying=null;
  mode=next;
  syncLocButtons();
@@ -961,6 +995,7 @@ $('reset').onclick=e=>{
 
 $('locClickBtn').onclick=()=>setMode('click');
 $('locFeedBtn').onclick=()=>setMode('feed');
+$('locGymBtn').onclick=()=>setMode('gym');
 $('openShop').onclick=()=>setMode('shop');
 $('openAchs').onclick=()=>setMode('achs');
 $('openAchsFeed').onclick=()=>setMode('achs');
@@ -984,15 +1019,126 @@ if(loaded.migrated){
 }
 setInterval(verifyIntegrity,1500);
 (()=>{
-let x={day:'',streak:0,room:[],played:0,sec:[],wall:0,floor:0,off:[]};
+let x={day:'',streak:0,room:[],played:0,sec:[],wall:0,floor:0,off:[],gymXp:0,gymTokens:0,gymBest:{},gymOwned:[],gymTaskDay:'',gymTaskCount:0,gymTaskClaimed:false,gymSound:true};
 try{x={...x,...JSON.parse(localStorage.getItem('verity_extra'))}}catch(e){}
 const keep=()=>{try{localStorage.setItem('verity_extra',JSON.stringify(x))}catch(e){}};
 const el=(tag,props={},parent)=>{const n=Object.assign(document.createElement(tag),props);if(parent)parent.append(n);return n};
 const pay=n=>{s.c+=n;save();draw()};
 const clone=()=>{const c=$('veritySvg').cloneNode(true);c.removeAttribute('id');return c};
+
 const say=t=>showToast(t);
+// Отдельная система спортивного прогресса хранится в verity_extra
+x.gymXp=Math.max(0,Number(x.gymXp)||0);
+x.gymTokens=Math.max(0,Number(x.gymTokens)||0);
+x.gymBest=x.gymBest||{};x.gymOwned=x.gymOwned||[];
+const gymItems=[
+ {id:'band',name:'Повязка',emoji:'🎽',cost:12},
+ {id:'medal',name:'Медаль',emoji:'🥇',cost:25},
+ {id:'neon',name:'Неоновая вывеска',emoji:'💡',cost:40},
+ {id:'locker',name:'Раздевалка',emoji:'🚪',cost:60},
+ {id:'trophy',name:'Золотой кубок',emoji:'🏆',cost:90}
+];
+const gymLevel=()=>Math.min(50,1+Math.floor(x.gymXp/100));
+const gymNames=['Зал новичка','Небольшой фитнес-клуб','Спортивный центр','Премиум-арена','Легендарный VERITY GYM'];
+const gymTier=()=>Math.min(4,Math.floor((gymLevel()-1)/10));
+function gymReward(machine,score){
+ const xp=Math.max(5,Math.round(score*2)),tokens=Math.max(1,Math.floor(score/3)+2);
+ x.gymXp+=xp;x.gymTokens+=tokens;
+ x.gymBest[machine]=Math.max(x.gymBest[machine]||0,score);
+ const today=new Date().toDateString();
+ if(x.gymTaskDay!==today){x.gymTaskDay=today;x.gymTaskCount=0;x.gymTaskClaimed=false}
+ x.gymTaskCount++;
+ if(x.gymTaskCount===3&&!x.gymTaskClaimed){x.gymTaskClaimed=true;x.gymTokens+=15;say('Задание тренера выполнено! Бонус +15 жетонов!')}
+ keep();ding();
+ say(`Тренировка завершена! +${xp} спорт. опыта и +${tokens} жетонов`);
+ renderGym();
+}
+function renderGym(){
+ if(!$('gymMachines'))return;
+ const lvl=gymLevel(),tier=gymTier();
+ $('gymLevel').textContent=lvl;$('gymXp').textContent=x.gymXp;$('gymTokens').textContent=x.gymTokens;
+ $('gymRoomLevel').textContent=gymNames[tier];
+ const themes=['linear-gradient(145deg,#283b63,#6d4ca0)','linear-gradient(145deg,#246b70,#42a68b)','linear-gradient(145deg,#553b78,#b16ba8)','linear-gradient(145deg,#293b53,#d08b42)','linear-gradient(145deg,#1d2348,#e0a52e)'];
+ $('gymRoomArt').style.background=themes[tier];
+ $('gymEquipment').textContent=tier===0?'🏃　🚴':tier===1?'🏃　🚴　🏋️':tier===2?'🏃　🚴　🏋️　🥊':tier===3?'🏃　🚴　🏋️　🥊　🏆':'🏃　🚴　🏋️　🥊　👑';
+ const machines=[
+  ['tread','🏃 Беговая дорожка','Реакция: нажимай «Старт», когда загорится сигнал.'],
+  ['bike','🚴 Велотренажёр','Ритм: сделай серию ровных нажатий.'],
+  ['weights','🏋️ Гантели','Память: повтори последовательность символов.'],
+  ['bag','🥊 Боксёрская груша','Меткость: нажимай только указанную мишень.']
+ ];
+ $('gymMachines').innerHTML='';
+ machines.forEach(([id,title,desc])=>{
+  const d=el('div',{className:'gym-shop-item'},$('gymMachines'));
+  el('div',{innerHTML:`<b>${title}</b><small>${desc}</small>`},d);
+  el('button',{textContent:'Тренироваться',onclick:()=>startGymGame(id)},d);
+ });
+ $('gymTrainer').innerHTML='';
+ const day=new Date().toDateString();
+ if(x.gymTaskDay!==day){x.gymTaskDay=day;x.gymTaskCount=0;x.gymTaskClaimed=false;keep()}
+ const taskDone=x.gymTaskCount>=3;
+ el('p',{textContent:`Задание дня: заверши 3 любые тренировки. Прогресс: ${Math.min(3,x.gymTaskCount)}/3.`},$('gymTrainer'));
+ if(taskDone)el('b',{textContent:'✅ Задание выполнено! Получено +15 жетонов.'},$('gymTrainer'));
+ else el('small',{textContent:'За каждую тренировку получаешь спорт-опыт и жетоны.'},$('gymTrainer'));
+ $('gymRecord').textContent=Object.keys(x.gymBest).length?Object.entries(x.gymBest).map(([k,v])=>`${({tread:'Дорожка',bike:'Велотренажёр',weights:'Гантели',bag:'Груша'})[k]}: ${v}`).join(' · '):'Пока рекордов нет — сыграй первую тренировку!';
+ $('gymShop').innerHTML='';
+ gymItems.forEach(it=>{
+  const owned=x.gymOwned.includes(it.id),d=el('div',{className:'gym-shop-item'},$('gymShop'));
+  el('div',{innerHTML:`<b>${it.emoji} ${it.name}</b><small>${owned?'Уже открыто':it.cost+' жетонов'}</small>`},d);
+  el('button',{textContent:owned?'Открыто':'Купить',disabled:owned||x.gymTokens<it.cost,onclick:()=>{
+   if(owned||x.gymTokens<it.cost)return;
+   x.gymTokens-=it.cost;x.gymOwned.push(it.id);keep();renderGym();say(`Открыто: ${it.name}!`);
+  }},d);
+ });
+ $('gymSound').textContent=x.gymSound?'🔊 Звуки: ВКЛ':'🔇 Звуки: ВЫКЛ';
+}
+let gymRun=null;
+function startGymGame(id){
+ if(gymRun&&gymRun.stop)gymRun.stop();
+ const host=$('gymGame');host.innerHTML='';
+ const names={tread:'🏃 Беговая дорожка',bike:'🚴 Велотренажёр',weights:'🏋️ Гантели',bag:'🥊 Боксёрская груша'};
+ el('h3',{textContent:names[id]},host);
+ let score=0,ended=false,steps=0,sequence=[],pos=0;
+ const finish=()=>{if(ended)return;ended=true;gymRun=null;host.innerHTML=`<h3>Тренировка завершена!</h3><p>Результат: ${score} очков</p>`;el('button',{textContent:'Ещё раз',onclick:()=>startGymGame(id)},host);gymReward(id,score)};
+ const stop=()=>{ended=true;gymRun=null;host.innerHTML='<p>Тренировка отменена.</p>'};
+ gymRun={stop};
+ if(id==='tread'){
+  el('p',{textContent:'Подожди, пока появится зелёный сигнал, затем быстро нажми кнопку! Сделай 5 раундов.'},host);
+  const b=el('button',{textContent:'Жду сигнал…',disabled:true},host);
+  let ready=false,timer,round=0;
+  const next=()=>{ready=false;b.disabled=true;b.textContent='Жди…';timer=setTimeout(()=>{ready=true;b.disabled=false;b.textContent='⚡ ЖМИ!';if(x.gymSound)ding()},700+Math.random()*1300)};
+  b.onclick=()=>{if(!ready)return;ready=false;clearTimeout(timer);score+=10;round++;b.textContent='Отлично!';if(round>=5)finish();else setTimeout(next,450)};
+  next();gymRun.stop=()=>{clearTimeout(timer);stop()};
+ }else if(id==='bike'){
+  el('p',{textContent:'Нажимай кнопку в ровном ритме. Нужно сделать 12 нажатий.'},host);
+  const b=el('button',{textContent:'🚴 Крутить!',onclick:()=>{steps++;score+=Math.max(1,8-Math.abs((Date.now()-lastBikeTap)-650)/180|0);lastBikeTap=Date.now();b.textContent=`Обороты: ${steps}/12`;if(x.gymSound)tone(440,660,0,.07);if(steps>=12)finish()}},host);
+  let lastBikeTap=Date.now();
+ }else if(id==='weights'){
+  sequence=Array.from({length:5},()=>['⬅️','⬆️','➡️'][Math.random()*3|0]);
+  el('p',{textContent:`Запомни комбинацию: ${sequence.join(' ')}`},host);
+  const controls=el('div',{className:'gym-choice'},host);
+  ['⬅️','⬆️','➡️'].forEach(sym=>el('button',{textContent:sym,onclick:()=>{
+   if(ended)return;
+   if(sym===sequence[pos]){score+=10;pos++;if(pos===sequence.length)finish();else $('gymGame').querySelector('p').textContent=`Верно! Осталось ${sequence.length-pos} символов.`}
+   else{score=Math.max(0,score-5);pos=0;$('gymGame').querySelector('p').textContent='Ошибка! Начни последовательность сначала: '+sequence.join(' ')}
+  }},controls));
+ }else{
+  const targets=['🔴','🔵','🟡'];let target=targets[Math.random()*3|0];
+  const p=el('p',{textContent:`Попади по мишени ${target}. Всего 8 попаданий.`},host);
+  const controls=el('div',{className:'gym-choice'},host);
+  targets.forEach(sym=>el('button',{textContent:sym,onclick:()=>{
+   if(ended)return;
+   if(sym===target){score+=10;steps++;target=targets[Math.random()*3|0];p.textContent=`Точно! Следующая мишень: ${target} · ${steps}/8`;if(x.gymSound)tone(500,800,0,.08);if(steps>=8)finish()}
+   else{score=Math.max(0,score-2);p.textContent=`Мимо! Ищи ${target} · ${steps}/8`}
+  }},controls));
+ }
+}
+$('gymSound').onclick=()=>{x.gymSound=!x.gymSound;keep();renderGym()};
+
 const mood=el('div',{id:'mood'}),room=el('div',{id:'room'});$('stage').after(mood,room);
+$('locGymBtn').addEventListener('click',()=>renderGym());
 let last=Date.now();
+renderGym();
 function feel(){
  const idle=(Date.now()-last)/1000,sleep=idle>30;
  mood.textContent=sleep?'😴 Спит… разбудите нажатием':idle>12?'🥱 Скучает':'😊 Доволен';
