@@ -26,12 +26,13 @@ small{display:block;font-weight:400}
 body.shop #face{position:sticky;top:env(safe-area-inset-top,0px);z-index:1;width:160px;background:var(--bg);filter:none}
 .btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .coin{display:inline-block;width:.9em;height:.9em;vertical-align:-.1em;border-radius:50%;background:#ffd530;border:.12em solid #c98a00;box-shadow:inset 0 0 0 .1em #fff3a0;box-sizing:border-box}
+#name{font:inherit;font-size:1.6rem;font-weight:800;color:inherit;background:none;border:0;border-bottom:2px dashed var(--acc);width:11ch;text-align:center}
 #reset{margin-top:12px;background:none;color:var(--ink);border:2px solid var(--ink)}
 </style>
 </head>
 <body>
 <main>
-<h1 style="margin:0;font-size:1.6rem">Верити</h1>
+<label>✏️ <input id="name" maxlength="14" enterkeyhint="done" aria-label="Имя персонажа"></label>
 <div id="coins" aria-live="polite"></div>
 <small id="stats"></small>
 <button id="face" aria-label="Чмокнуть Верити">
@@ -75,7 +76,7 @@ const UPS=[
 const ACC=[['bow','Бабочка',25],['glasses','Очки',60],['mustache','Усы',120],['hat','Цилиндр',250],['crown','Корона',1000],
  ['flower','Цветочек',40],['scarf','Шарф',90],['shades','Тёмные очки',150],['cap','Кепка',180],['phones','Наушники',400],['halo','Нимб',700]];
 const SLOTS=[['hat','crown','cap','phones','halo'],['glasses','shades'],['bow','scarf']];
-const fresh=()=>({c:0,lv:[0,0,0,0],own:[],on:[],ready:0});
+const fresh=()=>({name:'Верити',c:0,lv:[0,0,0,0],own:[],on:[],ready:0});
 let s=fresh();
 try{s={...s,...JSON.parse(localStorage.getItem('chmok'))}}catch(e){}
 const save=()=>{try{localStorage.setItem('chmok',JSON.stringify(s))}catch(e){}};
@@ -139,19 +140,22 @@ function tick(){
  const left=Math.max(0,(s.ready-Date.now())/1000);
  $('bar').value=1-Math.min(1,left/cd());
  $('face').disabled=left>0;
- $('wait').textContent=left>0?`Следующий чмок через ${left.toFixed(1)} с`:'Верити ждёт чмок!';
+ $('wait').textContent=left>0?`Следующий чмок через ${left.toFixed(1)} с`:`${s.name} ждёт чмок!`;
 }
 setInterval(tick,100);
 setInterval(()=>{if(s.lv[2]){s.c+=s.lv[2];save();draw()}},5000);
 let sure=false;
 $('reset').onclick=e=>{
  if(!sure){sure=true;e.target.textContent='Точно стереть всё? Нажмите ещё раз';setTimeout(()=>{sure=false;e.target.textContent='Начать заново'},3000);return}
- s=fresh();sure=false;e.target.textContent='Начать заново';save();draw();tick();
+ s=fresh();sure=false;$('name').value=s.name;e.target.textContent='Начать заново';save();draw();tick();
 };
 const go=shop=>{document.body.classList.toggle('shop',shop);trying=null;draw();$('shop').hidden=!shop;$('home').hidden=shop;scrollTo(0,0)};
 $('open').onclick=()=>go(true);
 $('back').onclick=()=>go(false);
-draw();tick();
+const named=()=>{$('name').value=s.name;$('face').setAttribute('aria-label','Чмокнуть: '+s.name)};
+$('name').onchange=()=>{s.name=$('name').value.trim()||'Верити';save();named();tick()};
+$('name').onkeydown=e=>{if(e.key==='Enter')$('name').blur()};
+named();draw();tick();
 </script>
 </body>
 </html>
