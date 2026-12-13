@@ -1575,5 +1575,237 @@ window.snap3d=()=>{last=-1e9;frame(performance.now());const i=new Image();i.src=
 <div id="fatBadge" aria-live="off"></div>
 <style>#fatBadge{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);z-index:60;pointer-events:none;background:var(--card);color:var(--ink);border:2px solid var(--acc);border-radius:20px;padding:5px 11px;font-weight:800;font-size:.9rem;box-shadow:0 2px 8px #0004}body{padding-bottom:52px}</style>
 <script>setInterval(()=>{const v=document.getElementById('fatVal');if(v)document.getElementById('fatBadge').textContent='🍔 '+v.textContent+' / 1000'},300)</script>
+
+<script>
+(()=>{
+ const $=id=>document.getElementById(id);
+ if(!$('stage'))return;
+
+ const EXTRA_KEY='verity_extra';
+ const loadExtra=()=>{
+  try{return JSON.parse(localStorage.getItem(EXTRA_KEY))||{}}catch(e){return{}}
+ };
+ const saveExtra=data=>{
+  try{localStorage.setItem(EXTRA_KEY,JSON.stringify(data))}catch(e){}
+ };
+
+ // 1. Инициализация статистики, тем и событий без поломки существующих ключей
+ const st=loadExtra();
+ st.playSeconds=Math.max(0,Number(st.playSeconds)||0);
+ st.x2Count=Math.max(0,Number(st.x2Count)||0);
+ st.goldCaught=Math.max(0,Number(st.goldCaught)||0);
+ st.eventsTriggered=Math.max(0,Number(st.eventsTriggered)||0);
+ st.unlockedThemes=Array.isArray(st.unlockedThemes)?st.unlockedThemes:['default'];
+ st.activeTheme=st.activeTheme||'default';
+ saveExtra(st);
+
+ let activeEvent=null; // { type: 'sweet' | 'turbo', until: number, label: string }
+
+ function getActiveEvent(){
+  if(activeEvent&&Date.now()<activeEvent.until)return activeEvent;
+  activeEvent=null;
+  return null;
+ }
+
+ function triggerRandomEvent(){
+  if(document.hidden||getActiveEvent())return;
+  const pool=[
+   {type:'sweet',label:'🍰 Сладкий час: +50% опыта и сытости за кормление!',sec:35},
+   {type:'turbo',label:'⚡ Турбо-волна: двойной заряд шкалы x2!',sec:25},
+   {type:'goldrush',label:'🪙 Золотой дождь: чаще появляются золотые монеты!',sec:30}
+  ];
+  const pick=pool[Math.floor(Math.random()*pool.length)];
+  activeEvent={type:pick.type,until:Date.now()+pick.sec*1000,label:pick.label};
+  const cur=loadExtra();
+  cur.eventsTriggered=(Number(cur.eventsTriggered)||0)+1;
+  saveExtra(cur);
+  if(typeof showToast==='function')showToast(pick.label);
+  renderEventBanner();
+ }
+
+ function renderEventBanner(){
+  let b=$('liveEventBanner');
+  if(!b){
+   b=document.createElement('div');
+   b.id='liveEventBanner';
+   b.style.cssText='margin:8px 0;padding:8px 12px;border-radius:12px;font-weight:700;font-size:.9rem;background:var(--card);border:2px solid var(--acc);display:none;text-align:center';
+   $('stage').after(b);
+  }
+  const ev=getActiveEvent();
+  if(!ev){b.style.display='none';return;}
+  const left=Math.max(1,Math.ceil((ev.until-Date.now())/1000));
+  b.style.display='block';
+  b.textContent=`${ev.label} (${left} с)`;
+ }
+
+ setInterval(()=>{
+  if(!document.hidden){
+   const cur=loadExtra();
+   cur.playSeconds=(Number(cur.playSeconds)||0)+1;
+   saveExtra(cur);
+  }
+  renderEventBanner();
+  renderStatsCard();
+ },1000);
+
+ setInterval(()=>{if(Math.random()<0.4)triggerRandomEvent()},40000);
+
+ // 2. Поддержка событий на клике, золотой монете и кормлении
+ document.addEventListener('pointerdown',e=>{
+  if(e.target&&e.target.closest&&e.target.closest('#gold')){
+   const cur=loadExtra();
+   cur.goldCaught=(Number(cur.goldCaught)||0)+1;
+   saveExtra(cur);
+   renderStatsCard();
+  }
+  if(e.target&&e.target.closest&&e.target.closest('#face')){
+   const ev=getActiveEvent();
+   if(ev&&ev.type==='turbo'&&typeof s==='object'&&s){
+    const goal=typeof chargeGoal==='function'?chargeGoal():100;
+    s.charge=Math.min(goal,(Number(s.charge)||0)+1);
+   }
+  }
+ },true);
+
+ // 3. Визуальная подача еды на сцену и бонус «Сладкого часа»
+ function showFoodProp(emoji='🍕'){
+  let p=$('foodProp3d');
+  if(!p){
+   p=document.createElement('div');
+   p.id='foodProp3d';
+   p.style.cssText='position:absolute;right:14%;bottom:18%;font-size:2.4rem;z-index:6;pointer-events:none;transition:transform .28s ease,opacity .28s ease;opacity:0;filter:drop-shadow(0 4px 8px #0005)';
+   $('stage').append(p);
+  }
+  p.textContent=emoji;
+  p.style.opacity='1';
+  p.style.transform='translateY(-12px) scale(1.2) rotate(-8deg)';
+  clearTimeout(p._t);
+  p._t=setTimeout(()=>{
+   p.style.transform='translateY(0) scale(0.85) rotate(0deg)';
+   p.style.opacity='0';
+  },950);
+ }
+
+ document.addEventListener('click',e=>{
+  const btn=e.target&&e.target.closest?e.target.closest('#foodMenu button'):null;
+  if(!btn)return;
+  const txt=btn.textContent||'';
+  const match=txt.match(/[\p{Emoji_Presentation}\p{Extended_Pictographic}]/u);
+  showFoodProp(match?match[0]:'🍔');
+  const ev=getActiveEvent();
+  if(ev&&ev.type==='sweet'&&typeof addXp==='function'){
+   addXp(2);
+  }
+ },true);
+
+ // 4. Редкие наборы оформления за веритикоины в магазине
+ const RARE_THEMES=[
+  {id:'default',name:'☀️ Классика',cost:0,bg:'',card:'',ink:'',acc:''},
+  {id:'neon',name:'🌌 Неоновый сет',cost:450,bg:'#14122b',card:'#1f1c42',ink:'#f3f1ff',acc:'#ff4fd8'},
+  {id:'emerald',name:'🌿 Изумрудный сет',cost:800,bg:'#0f2421',card:'#173632',ink:'#e9fffb',acc:'#2ee6a6'},
+  {id:'sunset',name:'🌅 Закатный сет',cost:1200,bg:'#2b1620',card:'#3d202e',ink:'#fff2f6',acc:'#ff8a4c'}
+ ];
+
+ function applyRareTheme(id){
+  const item=RARE_THEMES.find(x=>x.id===id)||RARE_THEMES[0];
+  const root=document.documentElement;
+  ['--bg','--card','--ink','--acc'].forEach(v=>root.style.removeProperty(v));
+  if(item.bg)root.style.setProperty('--bg',item.bg);
+  if(item.card)root.style.setProperty('--card',item.card);
+  if(item.ink)root.style.setProperty('--ink',item.ink);
+  if(item.acc)root.style.setProperty('--acc',item.acc);
+  const cur=loadExtra();
+  cur.activeTheme=item.id;
+  saveExtra(cur);
+ }
+
+ function renderRareThemesShop(){
+  const shopHost=$('shopView');
+  if(!shopHost)return;
+  let box=$('rareThemesBox');
+  if(!box){
+   box=document.createElement('div');
+   box.id='rareThemesBox';
+   shopHost.append(box);
+  }
+  const cur=loadExtra();
+  const owned=Array.isArray(cur.unlockedThemes)?cur.unlockedThemes:['default'];
+  box.innerHTML='<h2>🎨 Редкие темы оформления</h2>';
+  const row=document.createElement('div');
+  row.className='swatches';
+  RARE_THEMES.forEach(t=>{
+   const isOwned=owned.includes(t.id);
+   const isActive=cur.activeTheme===t.id;
+   const b=document.createElement('button');
+   b.type='button';
+   b.className='go';
+   b.textContent=isActive?`✅ ${t.name}`:isOwned?t.name:`${t.name} (${t.cost})`;
+   b.disabled=!isOwned&&typeof s==='object'&&s&&s.c<t.cost;
+   b.onclick=()=>{
+    const latest=loadExtra();
+    const list=Array.isArray(latest.unlockedThemes)?latest.unlockedThemes:['default'];
+    if(!list.includes(t.id)){
+     if(typeof s!=='object'||!s||s.c<t.cost)return;
+     s.c-=t.cost;
+     list.push(t.id);
+     latest.unlockedThemes=list;
+     saveExtra(latest);
+     if(typeof save==='function')save();
+     if(typeof draw==='function')draw();
+    }
+    applyRareTheme(t.id);
+    renderRareThemesShop();
+   };
+   row.append(b);
+  });
+  box.append(row);
+ }
+
+ // 5. Блок статистики в разделе достижений
+ function renderStatsCard(){
+  const host=$('achsList');
+  if(!host)return;
+  let card=$('verityStatsPanel');
+  if(!card){
+   card=document.createElement('div');
+   card.id='verityStatsPanel';
+   card.style.cssText='margin:10px 0 14px;padding:12px 14px;border-radius:14px;background:var(--card);border:2px solid var(--acc);font-size:.93rem;line-height:1.55';
+   host.before(card);
+  }
+  const cur=loadExtra();
+  const sec=Number(cur.playSeconds)||0;
+  const hrs=Math.floor(sec/3600);
+  const mins=Math.floor((sec%3600)/60);
+  const remSec=sec%60;
+  const timeStr=hrs>0?`${hrs} ч ${mins} мин ${remSec} с`:`${mins} мин ${remSec} с`;
+  const names={tread:'Дорожка',bike:'Велотренажёр',weights:'Штанга',bag:'Груша'};
+  const bestGym=cur.gymBest&&Object.keys(cur.gymBest).length
+   ?Object.entries(cur.gymBest).map(([k,v])=>`${names[k]||k}: ${v}`).join(' · ')
+   :'пока нет';
+  const clicks=(typeof s==='object'&&s&&s.clicks)||0;
+  const rushes=(typeof s==='object'&&s&&s.rushes)||0;
+  card.innerHTML=`
+   <div style="font-weight:800;font-size:1.02rem;margin-bottom:4px">📊 Статистика сессий</div>
+   <div>⏱ Время в игре: <b>${timeStr}</b></div>
+   <div>👆 Всего кликов: <b>${clicks}</b> · Режимов x2: <b>${rushes}</b></div>
+   <div>🪙 Золотых монет поймано: <b>${Number(cur.goldCaught)||0}</b> · Событий: <b>${Number(cur.eventsTriggered)||0}</b></div>
+   <div>🏆 Рекорды спортзала: <b>${bestGym}</b></div>
+  `;
+ }
+
+ const openShopBtn=$('openShop');
+ if(openShopBtn)openShopBtn.addEventListener('click',renderRareThemesShop);
+ const openAchsBtn=$('openAchs');
+ if(openAchsBtn)openAchsBtn.addEventListener('click',renderStatsCard);
+ const openAchsFeedBtn=$('openAchsFeed');
+ if(openAchsFeedBtn)openAchsFeedBtn.addEventListener('click',renderStatsCard);
+
+ applyRareTheme(st.activeTheme);
+ renderEventBanner();
+ renderRareThemesShop();
+ renderStatsCard();
+})();
+</script>
+
 </body>
 </html>
