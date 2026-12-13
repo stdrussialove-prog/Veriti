@@ -263,6 +263,7 @@ const isRush=()=>Date.now()<s.rushUntil;
 const feedUnlocked=()=>s.lvl>=FEED_UNLOCK_LVL;
 const xpNeed=lvl=>Math.round(15+(lvl-1)*20+(1.12**(lvl-1))*5);
 const isMaxLightHand=()=>s.lvUp[1]>=UPS[1].max;
+const chargeGoal=()=>isMaxLightHand()?500:100;
 const cd=()=>(isRush()||devZeroCd||isMaxLightHand())?0:Math.max(0.5,5-s.lvUp[1]*.5);
 const price=i=>Math.ceil(UPS[i].cost*1.6**s.lvUp[i]);
 const feedPrice=i=>Math.ceil(FEED_UPS[i].cost*1.55**s.feedLv[i]);
@@ -499,14 +500,15 @@ function handleSingleHit(xRatio){
  addXp(rushActive?2:1);
 
  if(!rushActive){
-  s.charge=Math.min(100,s.charge+1);
-  if(s.charge>=100){
+  const goal=chargeGoal();
+  s.charge=Math.min(goal,s.charge+1);
+  if(s.charge>=goal){
    s.charge=0;
    s.rushUntil=Date.now()+RUSH_MS;
    s.rushes++;
    s.ready=0;
    rushSound();
-   showToast('Шкала заряжена до 100! 30 секунд множителя x2 без паузы между кликами!');
+   showToast(`Шкала заряжена до ${goal}! 30 секунд множителя x2 без паузы между кликами!`);
   }else{
    s.ready=Date.now()+cd()*1000;
   }
@@ -567,12 +569,14 @@ function tick(){
   return;
  }
 
- $('chargeBar').max=100;
+ const goal=chargeGoal();
+ if(s.charge>goal)s.charge=goal;
+ $('chargeBar').max=goal;
  $('chargeBar').value=s.charge;
  $('chargeBar').className='';
  $('chargeHead').className='meter-head';
- $('chargeLabel').textContent=`Шкала заряда: ${s.charge} / 100`;
- $('chargeSub').textContent='100 кликов → x2 на 30 с';
+ $('chargeLabel').textContent=`Шкала заряда: ${s.charge} / ${goal}`;
+ $('chargeSub').textContent=`${goal} кликов → x2 на 30 с`;
 
  const pause=cd();
  const left=Math.max(0,(s.ready-Date.now())/1000);
