@@ -19,6 +19,8 @@ jobs:
         run: |
           mkdir -p app/src/main/assets app/src/main/java/com/chmok/clicker
           cp index.html app/src/main/assets/
+          mkdir -p app/src/main/res/drawable-nodpi
+          cp icon.png app/src/main/res/drawable-nodpi/icon.png
           cat > settings.gradle <<'X'
           pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
           dependencyResolutionManagement { repositories { google(); mavenCentral() } }
@@ -38,7 +40,7 @@ jobs:
           X
           cat > app/src/main/AndroidManifest.xml <<'X'
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-            <application android:label="Чмок-кликер" android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+            <application android:icon="@drawable/icon" android:label="Чмок-кликер" android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
               <activity android:name=".MainActivity" android:exported="true" android:configChanges="orientation|screenSize|uiMode">
                 <intent-filter>
                   <action android:name="android.intent.action.MAIN"/>
