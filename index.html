@@ -52,10 +52,10 @@ body.shop #face{position:sticky;top:env(safe-area-inset-top,0px);z-index:1;width
 .ach-status{font-size:.82rem;color:var(--acc)}
 .fat-note{margin-top:6px;font-size:.9rem}
 .dev-footer{margin-top:18px;display:flex;justify-content:center}
-#devToggle{font-size:.72rem;padding:4px 10px;border-radius:999px;background:var(--card);border:1px solid var(--acc);opacity:.55}
-#devToggle:hover,#devToggle.active{opacity:1}
-#devPanel{margin-top:12px;background:var(--card);border:2px dashed var(--acc);border-radius:16px;padding:12px;text-align:left}
-#devPanel h3{margin:0 0 10px;font-size:1rem;text-align:center;color:var(--acc)}
+#devToggle{font-size:.72rem;padding:4px 10px;border-radius:999px;background:var(--card);border:1px solid var(--acc);opacity:.7;position:relative;z-index:2}
+#devToggle:hover,#devToggle.active{opacity:1;background:var(--acc);color:#fff}
+#devAuthBox,#devPanel{margin-top:12px;background:var(--card);border:2px dashed var(--acc);border-radius:16px;padding:12px;text-align:left}
+#devAuthBox h3,#devPanel h3{margin:0 0 10px;font-size:1rem;text-align:center;color:var(--acc)}
 .dev-row{display:flex;gap:6px;align-items:center;margin-bottom:8px}
 .dev-row input{flex:1;min-width:0;font:inherit;font-size:.9rem;padding:6px 10px;border-radius:10px;border:1.5px solid var(--acc);background:var(--bg);color:var(--ink)}
 .dev-row button{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:7px 12px;font-size:.85rem;font-weight:700;white-space:nowrap}
@@ -73,14 +73,14 @@ body.shop #face{position:sticky;top:env(safe-area-inset-top,0px);z-index:1;width
 <span id="xpInfo">Опыт: 0 / 10</span>
 </div>
 <div class="loc-bar">
-<button id="locClickBtn" class="loc-btn active">⚡ Кликер</button>
-<button id="locFeedBtn" class="loc-btn" disabled>🍔 Кормление (25 ур.)</button>
+<button id="locClickBtn" type="button" class="loc-btn active">⚡ Кликер</button>
+<button id="locFeedBtn" type="button" class="loc-btn" disabled>🍔 Кормление (25 ур.)</button>
 </div>
 <label>✏️ <input id="name" maxlength="14" enterkeyhint="done" aria-label="Имя персонажа"></label>
 <div id="coins" aria-live="polite"></div>
 <small id="stats"></small>
 <div class="stage" id="stage">
-<button id="face" aria-label="Нажать на Верити">
+<button id="face" type="button" aria-label="Нажать на Верити">
 <svg id="veritySvg" viewBox="0 0 240 260">
 <g id="bodyWrap" style="transform-origin:120px 145px">
 <circle cx="120" cy="145" r="100" fill="#ffd530" stroke="#8a5a00" stroke-width="4"/>
@@ -113,10 +113,10 @@ body.shop #face{position:sticky;top:env(safe-area-inset-top,0px);z-index:1;width
 </div>
 <progress id="bar" max="1" value="1" aria-label="Перезарядка"></progress>
 <div id="wait"></div>
-<button id="openShop" class="nav">🛍 Магазин аксессуаров</button>
-<button id="openAchs" class="nav">🏆 Достижения</button>
+<button id="openShop" type="button" class="nav">🛍 Магазин аксессуаров</button>
+<button id="openAchs" type="button" class="nav">🏆 Достижения</button>
 <h2>Улучшения клика</h2><div id="ups"></div>
-<button id="reset">Начать заново</button>
+<button id="reset" type="button">Начать заново</button>
 </section>
 
 <section id="locFeedView" hidden>
@@ -127,19 +127,28 @@ body.shop #face{position:sticky;top:env(safe-area-inset-top,0px);z-index:1;width
 </div>
 <div class="fat-note" id="feedHint">Нажми на персонажа, чтобы покормить его. Монеты зарабатываются только на локации «Кликер»!</div>
 </div>
-<button id="openAchsFeed" class="nav">🏆 Достижения</button>
+<button id="openAchsFeed" type="button" class="nav">🏆 Достижения</button>
 <h2>Улучшения кормления</h2><div id="feedUps"></div>
 </section>
 
 <section id="shopView" hidden>
-<button id="backFromShop" class="nav">← Назад</button>
+<button id="backFromShop" type="button" class="nav">← Назад</button>
 <h2>Магазин аксессуаров</h2><div id="acc"></div>
 </section>
 
 <section id="achsView" hidden>
-<button id="backFromAchs" class="nav">← Назад</button>
+<button id="backFromAchs" type="button" class="nav">← Назад</button>
 <h2>Достижения</h2>
 <div id="achsList" class="ach-list"></div>
+</section>
+
+<section id="devAuthBox" hidden>
+<h3>🔐 Вход в режим разработчика</h3>
+<div class="dev-row">
+<input id="devPassInput" type="password" autocomplete="off" placeholder="Введите пароль">
+<button id="devPassSubmit" type="button">Войти</button>
+</div>
+<button id="devAuthCancel" type="button" class="nav" style="margin-top:4px">Отмена</button>
 </section>
 
 <section id="devPanel" hidden>
@@ -343,7 +352,7 @@ function applyBodyShape(){
 function row(box,title,info,label,off,fn){
  const d=document.createElement('div');d.className='item';
  d.innerHTML=`<div>${title}<small>${info}</small></div>`;
- const b=document.createElement('button');b.innerHTML=label;b.disabled=off;b.onclick=fn;
+ const b=document.createElement('button');b.type='button';b.innerHTML=label;b.disabled=off;b.onclick=fn;
  d.append(b);box.append(d);
 }
 
@@ -438,7 +447,7 @@ function draw(){
   });
   if(!own){
    const d=$('acc').lastChild,box=document.createElement('div'),t=document.createElement('button');
-   box.className='btns';t.textContent=trying===id?'Убрать':'Примерить';
+   t.type='button';box.className='btns';t.textContent=trying===id?'Убрать':'Примерить';
    t.onclick=()=>{trying=trying===id?null:id;draw()};
    box.append(t,d.lastChild);d.append(box);
   }
@@ -545,18 +554,13 @@ function tick(){
  $('wait').textContent=left>0?`Следующий клик через ${left.toFixed(1)} с`:`${s.name} готов к клику!`;
 }
 
-// Режим разработчика
-$('devToggle').onclick=()=>{
- if(devUnlocked){
-  const willShow=$('devPanel').hidden;
-  $('devPanel').hidden=!willShow;
-  $('devToggle').classList.toggle('active',willShow);
-  return;
- }
- const pass=prompt('Введите пароль разработчика:');
- if(pass===null)return;
- if(pass.trim()===DEV_PASS){
+// Режим разработчика (работает во всех браузерах и встроенных окнах)
+function submitDevPass(){
+ const val=($('devPassInput').value||'').trim().toUpperCase();
+ if(val===DEV_PASS){
   devUnlocked=true;
+  $('devPassInput').value='';
+  $('devAuthBox').hidden=true;
   $('devPanel').hidden=false;
   $('devToggle').classList.add('active');
   ding();
@@ -564,9 +568,31 @@ $('devToggle').onclick=()=>{
  }else{
   showToast('Неверный пароль!');
  }
-};
+}
 
-$('devGiveCoinsBtn').onclick=()=>{
+$('devToggle').addEventListener('click',()=>{
+ if(devUnlocked){
+  const willShow=$('devPanel').hidden;
+  $('devPanel').hidden=!willShow;
+  $('devAuthBox').hidden=true;
+  $('devToggle').classList.toggle('active',willShow);
+  if(willShow)$('devPanel').scrollIntoView({behavior:'smooth',block:'nearest'});
+  return;
+ }
+ const authOpen=!$('devAuthBox').hidden;
+ $('devAuthBox').hidden=authOpen;
+ $('devPanel').hidden=true;
+ if(!authOpen){
+  $('devAuthBox').scrollIntoView({behavior:'smooth',block:'nearest'});
+  setTimeout(()=>$('devPassInput').focus(),50);
+ }
+});
+
+$('devPassSubmit').addEventListener('click',submitDevPass);
+$('devPassInput').addEventListener('keydown',e=>{if(e.key==='Enter')submitDevPass()});
+$('devAuthCancel').addEventListener('click',()=>{$('devAuthBox').hidden=true});
+
+$('devGiveCoinsBtn').addEventListener('click',()=>{
  const val=Math.floor(Number($('devGiveCoinsInput').value));
  if(!val||val<1){showToast('Введите число больше 0');return}
  s.c+=val;
@@ -575,9 +601,9 @@ $('devGiveCoinsBtn').onclick=()=>{
  save();
  draw();
  showToast(`Выдано +${val} веритикоинов`);
-};
+});
 
-$('devSetLvlBtn').onclick=()=>{
+$('devSetLvlBtn').addEventListener('click',()=>{
  const target=Math.floor(Number($('devSetLvlInput').value));
  if(!target||target<1){showToast('Введите уровень от 1 и выше');return}
  s.lvl=target;
@@ -587,43 +613,44 @@ $('devSetLvlBtn').onclick=()=>{
  draw();
  tick();
  showToast(`Установлен ${s.lvl} уровень`);
-};
+});
 
-$('devHide').onclick=()=>{
+$('devHide').addEventListener('click',()=>{
  $('devPanel').hidden=true;
  $('devToggle').classList.remove('active');
-};
+});
 
-$('devDisable').onclick=()=>{
+$('devDisable').addEventListener('click',()=>{
  devUnlocked=false;
  devZeroCd=false;
  $('devNoCd').textContent='Пауза 0с: ВЫКЛ';
  $('devPanel').hidden=true;
+ $('devAuthBox').hidden=true;
  $('devToggle').classList.remove('active');
  draw();
  tick();
  showToast('Режим разработчика отключён. Для повторного входа снова понадобится пароль.');
-};
+});
 
-$('devCoins1k').onclick=()=>{s.c+=1000;s.total+=1000;checkAchs();save();draw()};
-$('devLvl1').onclick=()=>{s.lvl++;s.xp=0;checkAchs();save();draw();tick()};
-$('devLvl25').onclick=()=>{s.lvl=Math.max(s.lvl,25);checkAchs();save();draw();tick();showToast('Установлен 25 уровень!')};
-$('devRush').onclick=()=>{s.charge=0;s.rushUntil=Date.now()+RUSH_MS;s.rushes++;s.ready=0;rushSound();checkAchs();save();draw();tick()};
-$('devNoCd').onclick=e=>{
+$('devCoins1k').addEventListener('click',()=>{s.c+=1000;s.total+=1000;checkAchs();save();draw();showToast('+1 000 монет')});
+$('devLvl1').addEventListener('click',()=>{s.lvl++;s.xp=0;checkAchs();save();draw();tick();showToast(`Уровень ${s.lvl}`)});
+$('devLvl25').addEventListener('click',()=>{s.lvl=Math.max(s.lvl,25);s.xp=0;checkAchs();save();draw();tick();showToast('Установлен 25 уровень!')});
+$('devRush').addEventListener('click',()=>{s.charge=0;s.rushUntil=Date.now()+RUSH_MS;s.rushes++;s.ready=0;rushSound();checkAchs();save();draw();tick();showToast('Запущен режим x2 на 30 с!')});
+$('devNoCd').addEventListener('click',e=>{
  devZeroCd=!devZeroCd;
  if(devZeroCd)s.ready=0;
  e.target.textContent=`Пауза 0с: ${devZeroCd?'ВКЛ':'ВЫКЛ'}`;
  draw();tick();
-};
-$('devFat10').onclick=()=>{s.fat+=10;checkAchs();save();draw();tick()};
-$('devAllAcc').onclick=()=>{
+});
+$('devFat10').addEventListener('click',()=>{s.fat+=10;checkAchs();save();draw();tick();showToast('+10 к упитанности')});
+$('devAllAcc').addEventListener('click',()=>{
  ACC.forEach(([id])=>{if(!s.own.includes(id))s.own.push(id)});
  checkAchs();save();draw();showToast('Все аксессуары разблокированы!');
-};
-$('devAllAchs').onclick=()=>{
+});
+$('devAllAchs').addEventListener('click',()=>{
  ACHS.forEach(a=>{if(!s.achs.includes(a.id))s.achs.push(a.id)});
  renderAchs();save();showToast('Все достижения открыты!');
-};
+});
 
 setInterval(tick,100);
 setInterval(()=>{
