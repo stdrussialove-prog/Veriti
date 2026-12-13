@@ -184,6 +184,8 @@ body.shop #face{position:sticky;top:env(safe-area-inset-top,0px);z-index:1;width
 </main>
 
 <script>
+(function(){
+'use strict';
 const $=id=>document.getElementById(id);
 const RUSH_MS=30000;
 const FEED_UNLOCK_LVL=25;
@@ -213,6 +215,10 @@ const ACHS=[
  {id:'king',title:'👑 Королевский лук',desc:'Купите аксессуар «Корона» в магазине',check:s=>s.own.includes('crown')}
 ];
 
+const STORAGE_KEY='chmok';
+const MAX_SAFE_NUM=1e15;
+const MAX_LVL=9999;
+
 const fresh=()=>({
  name:'Верити',
  c:0,
@@ -234,31 +240,143 @@ const fresh=()=>({
  lastTick:Date.now()
 });
 
-let s=fresh();
-try{
- const saved=JSON.parse(localStorage.getItem('chmok'));
- if(saved){
-  s={...s,...saved};
-  if(Array.isArray(saved.lv)&&!Array.isArray(saved.lvUp))s.lvUp=saved.lv;
+const clampInt=(v,min,max,fallback)=>{
+ if(typeof v!=='number'||!Number.isFinite(v))return fallback;
+ const n=Math.floor(v);
+ return Math.max(min,Math.min(max,n));
+};
+
+function sanitizeState(raw){
+ const base=fresh();
+ if(!raw||typeof raw!=='object')return base;
+ const out=fresh();
+ if(typeof raw.name==='string'){
+  const cleanName=raw.name.trim().slice(0,14);
+  if(cleanName)out.name=cleanName;
  }
-}catch(e){}
-if(!Array.isArray(s.lvUp))s.lvUp=[0,0,0,0];
-if(!Array.isArray(s.feedLv))s.feedLv=[0,0,0];
-if(!s.lvl||s.lvl<1)s.lvl=1;
-if(typeof s.xp!=='number')s.xp=0;
-if(typeof s.fat!=='number')s.fat=0;
-if(typeof s.feeds!=='number')s.feeds=0;
-if(typeof s.charge!=='number')s.charge=0;
-if(typeof s.rushUntil!=='number')s.rushUntil=0;
-if(typeof s.rushes!=='number')s.rushes=0;
+ const srcLv=Array.isArray(raw.lvUp)?raw.lvUp:(Array.isArray(raw.lv)?raw.lv:base.lvUp);
+ out.lvUp=UPS.map((u,i)=>clampInt(srcLv[i],0,u.max,0));
+ const srcFeed=Array.isArray(raw.feedLv)?raw.feedLv:base.feedLv;
+ out.feedLv=FEED_UPS.map((u,i)=>clampInt(srcFeed[i],0,u.max,0));
+ out.lvl=clampInt(raw.lvl,1,MAX_LVL,1);
+ const need=Math.round(15+(out.lvl-1)*20+(1.12**(out.lvl-1))*5);
+ out.xp=clampInt(raw.xp,0,Math.max(0,need-1),0);
+ out.clicks=clampInt(raw.clicks,0,MAX_SAFE_NUM,0);
+ out.feeds=clampInt(raw.feeds,0,MAX_SAFE_NUM,0);
+ out.fat=clampInt(raw.fat,0,1000000,0);
+ out.rushes=clampInt(raw.rushes,0,MAX_SAFE_NUM,0);
+ out.c=clampInt(raw.c,0,MAX_SAFE_NUM,0);
+ out.total=clampInt(raw.total,out.c,MAX_SAFE_NUM,out.c);
+ const goal=(out.lvUp[1]>=UPS[1].max)?500:100;
+ out.charge=clampInt(raw.charge,0,goal,0);
+ const now=Date.now();
+ out.rushUntil=(typeof raw.rushUntil==='number'&&Number.isFinite(raw.rushUntil)&&raw.rushUntil>now)?Math.min(now+RUSH_MS,Math.floor(raw.rushUntil)):0;
+ out.ready=(typeof raw.ready==='number'&&Number.isFinite(raw.ready)&&raw.ready>now)?Math.min(now+10000,Math.floor(raw.ready)):0;
+ out.lastTick=(typeof raw.lastTick==='number'&&Number.isFinite(raw.lastTick)&&raw.lastTick>0&&raw.lastTick<=now+5000)?Math.floor(raw.lastTick):now;
+ const validIds=new Set(ACC.map(a=>a[0]));
+ const rawOwn=Array.isArray(raw.own)?raw.own.filter(id=>typeof id==='string'&&validIds.has(id)):[];
+ out.own=[...new Set(rawOwn)];
+ const rawOn=Array.isArray(raw.on)?raw.on.filter(id=>typeof id==='string'&&out.own.includes(id)):[];
+ const filteredOn=[];
+ rawOn.forEach(id=>{
+  const grp=SLOTS.find(g=>g.includes(id))||[];
+  const conflict=filteredOn.some(existing=>grp.includes(existing));
+  if(!conflict&&!filteredOn.includes(id))filteredOn.push(id);
+ });
+ out.on=filteredOn;
+ const validAchIds=new Set(ACHS.map(a=>a.id));
+ const rawAchs=Array.isArray(raw.achs)?raw.achs.filter(id=>typeof id==='string'&&validAchIds.has(id)):[];
+ out.achs=[...new Set(rawAchs)];
+ return out;
+}
+
+function hashState(st){
+ const payload=JSON.stringify({
+  name:st.name,c:st.c,total:st.total,clicks:st.clicks,feeds:st.feeds,fat:st.fat,
+  lvl:st.lvl,xp:st.xp,charge:st.charge,rushes:st.rushes,
+  lvUp:st.lvUp,feedLv:st.feedLv,own:st.own,on:st.on,achs:st.achs
+ });
+ let h1=0x811c9dc5;
+ let h2=0x01000193;
+ const salt='verity_guard_v1_';
+ const str=salt+payload;
+ for(let i=0;i<str.length;i++){
+  const ch=str.charCodeAt(i);
+  h1^=ch;
+  h1=Math.imul(h1,0x01000193);
+  h2^=(ch+i*13);
+  h2=Math.imul(h2,0x85ebca6b);
+ }
+ return (h1>>>0).toString(16).padStart(8,'0')+(h2>>>0).toString(16).padStart(8,'0');
+}
+
+function loadEnvelope(){
+ try{
+  const rawStr=localStorage.getItem(STORAGE_KEY);
+  if(!rawStr)return{state:fresh(),tampered:false};
+  const parsed=JSON.parse(rawStr);
+  if(parsed&&typeof parsed==='object'&&'data' in parsed&&'sig' in parsed){
+   const clean=sanitizeState(parsed.data);
+   if(parsed.sig!==hashState(clean)){
+    return{state:fresh(),tampered:true};
+   }
+   return{state:clean,tampered:false};
+  }
+  return{state:fresh(),tampered:true};
+ }catch(e){
+  return{state:fresh(),tampered:true};
+ }
+}
+
+const loaded=loadEnvelope();
+let s=loaded.state;
+let lastSig=hashState(s);
 
 let mode='click';
 let prevMode='click';
 let trying=null;
 let devUnlocked=false;
 let devZeroCd=false;
+let lastHitAt=0;
 
-const save=()=>{s.lastTick=Date.now();try{localStorage.setItem('chmok',JSON.stringify(s))}catch(e){}};
+function writeEnvelope(){
+ const clean=sanitizeState(s);
+ s=clean;
+ const sig=hashState(s);
+ lastSig=sig;
+ try{
+  localStorage.setItem(STORAGE_KEY,JSON.stringify({data:s,sig}));
+ }catch(e){}
+}
+
+const save=()=>{
+ s.lastTick=Date.now();
+ writeEnvelope();
+};
+
+function verifyIntegrity(){
+ try{
+  const rawStr=localStorage.getItem(STORAGE_KEY);
+  if(!rawStr)return;
+  const parsed=JSON.parse(rawStr);
+  if(!parsed||parsed.sig!==lastSig||hashState(s)!==lastSig){
+   s=fresh();
+   trying=null;
+   devUnlocked=false;
+   devZeroCd=false;
+   $('devPanel').hidden=true;
+   $('devAuthBox').hidden=true;
+   $('devToggle').classList.remove('active');
+   $('name').value=s.name;
+   writeEnvelope();
+   renderAchs();
+   setMode('click');
+   draw();
+   tick();
+   showToast('Обнаружено вмешательство в сохранение — прогресс сброшен.');
+  }
+ }catch(e){}
+}
 const isRush=()=>Date.now()<s.rushUntil;
 const feedUnlocked=()=>s.lvl>=FEED_UNLOCK_LVL;
 const xpNeed=lvl=>Math.round(15+(lvl-1)*20+(1.12**(lvl-1))*5);
@@ -483,8 +601,12 @@ function handleSingleHit(xRatio){
   return;
  }
 
+ verifyIntegrity();
+ const nowMs=Date.now();
  const noPause=isRush()||devZeroCd||isMaxLightHand();
- if(!noPause&&Date.now()<s.ready)return;
+ if(!noPause&&nowMs<s.ready)return;
+ if(noPause&&nowMs-lastHitAt<25)return;
+ lastHitAt=nowMs;
  tapSound();
  $('eyes').animate([{transform:'scaleY(1)'},{transform:'scaleY(.08)',offset:.5},{transform:'scaleY(1)'}],250);
 
@@ -720,6 +842,7 @@ const named=()=>{$('name').value=s.name;$('face').setAttribute('aria-label',mode
 $('name').onchange=()=>{s.name=$('name').value.trim()||'Верити';checkAchs();save();named();tick()};
 $('name').onkeydown=e=>{if(e.key==='Enter')$('name').blur()};
 
+writeEnvelope();
 applyOffline();
 named();
 renderAchs();
@@ -727,6 +850,11 @@ setMode('click');
 draw();
 tick();
 checkAchs();
+if(loaded.tampered){
+ showToast('Сохранение не прошло проверку целостности и было сброшено.');
+}
+setInterval(verifyIntegrity,1500);
+})();
 </script>
 </body>
 </html>
