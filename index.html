@@ -1050,17 +1050,30 @@ R.setSize(720,640,false);R.domElement.id='gl';$('stage').prepend(R.domElement);
 const S=new T.Scene(),cam=new T.PerspectiveCamera(40,360/320,.1,50);
 S.add(new T.HemisphereLight(0xffffff,0x776677,.8));const sun=new T.DirectionalLight(0xffffff,.5);sun.position.set(3,5,6);S.add(sun);
 const G=(p=S)=>{const g=new T.Group();p.add(g);return g};
-function add(p,geo,c,x=0,y=0,z=0){const m=new T.Mesh(geo,new T.MeshStandardMaterial({color:c,roughness:.6,side:T.DoubleSide}));m.position.set(x,y,z);p.add(m);return m}
+function add(p,geo,c,x=0,y=0,z=0){const m=new T.Mesh(geo,new T.MeshStandardMaterial({color:c,roughness:.6,side:T.DoubleSide}));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;p.add(m);return m}
 const box=(p,w,h,d,c,x,y,z)=>add(p,new T.BoxGeometry(w,h,d),c,x,y,z);
 const ball=(p,r,c,x,y,z)=>add(p,new T.SphereGeometry(r,32,24),c,x,y,z);
 const cyl=(p,a,b,h,c,x,y,z)=>add(p,new T.CylinderGeometry(a,b,h,32),c,x,y,z);
 const ring=(p,r,t,c,x,y,z,arc)=>add(p,new T.TorusGeometry(r,t,10,40,arc),c,x,y,z);
 box(S,12,.2,9,'#b9824f',0,-.1,0);
 const wall=box(S,12,8,.2,'#ffffff',0,4,-3.6);
-box(S,1.8,1.6,.1,'#ffffff',0,4,-3.45);box(S,1.55,1.35,.12,'#9ed8ff',0,4,-3.43);
+box(S,1.8,1.6,.1,'#ffffff',0,4,-3.45);const pane=box(S,1.55,1.35,.12,'#9ed8ff',0,4,-3.43);
 cyl(S,1.9,1.9,.04,'#e8337a',0,.03,0);
 const hero=G();hero.position.set(0,1.35,.3);
 const body=ball(hero,1.2,'#ffd530');
+body.material.roughness=.22;body.material.metalness=.08;
+[-.38,.38].forEach(x=>ball(hero,.035,'#ffffff',x+.04,.38,1.23));
+R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
+sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.001;
+Object.assign(sun.shadow.camera,{left:-7,right:7,top:8,bottom:-5});
+const lamp=new T.PointLight(0xffc46b,0,7);lamp.position.set(2.8,2.6,-1.5);S.add(lamp);
+[-6,6].forEach(x=>box(S,.2,8,9,'#e9d8cf',x,4,0));box(S,12,.25,.1,'#ffffff',0,.13,-3.44);
+const hour=new Date().getHours(),night=hour<7||hour>=19;
+pane.material.color.set(night?'#1c2260':'#9ed8ff');pane.material.emissive.set(night?'#0a0d33':'#335566');
+ball(S,.2,night?'#fff6c2':'#ffd530',.4,4.3,-3.34).material.emissive.set(night?'#998f55':'#aa7700');
+const stars=[...Array(18)].map(()=>{const m=add(S,new T.OctahedronGeometry(.11),'#ffe27a');m.material.emissive.set('#aa7a00');m.castShadow=false;m.visible=false;return m});
+let burst=-1e9;
+$('face').addEventListener('pointerdown',()=>{if(!$('face').disabled)burst=performance.now()});
 const eyes=[-.38,.38].map(x=>ball(hero,.12,'#2b2100',x,.3,1.12));
 [-.7,.7].forEach(x=>ball(hero,.16,'#ff7b72',x,-.13,.97).scale.z=.3);
 add(hero,new T.TubeGeometry(new T.QuadraticBezierCurve3(new T.Vector3(-.55,-.2,1.09),new T.Vector3(0,-.72,1.18),new T.Vector3(.55,-.2,1.09)),24,.055,8),'#2b2100');
@@ -1118,12 +1131,15 @@ function frame(ms){
  const b=mx('bodyWrap'),f=mx('face');
  hero.scale.set(b[0]*f[0],b[3]*f[3],b[0]*f[0]);
  hero.rotation.y=Math.sin(ms/1300)*.2;
+ lamp.intensity=F['💡'].visible?(night?1.1:.6):0;
+ const q=(ms-burst)/700;
+ stars.forEach((m,i)=>{m.visible=q>=0&&q<1;const a=i*.35,r=1.2+q*2;m.position.set(Math.cos(a)*r,1.35+Math.sin(a)*r,1);m.rotation.y=q*6;m.scale.setScalar(Math.max(.01,1-q))});
  const blink=mx('eyes')[3];eyes.forEach(e=>e.scale.y=1.5*blink);
- cam.position.set(0,3,9.6);cam.lookAt(0,1.9,-.5);
+ cam.position.set(Math.sin(ms/2600)*.5,3+Math.sin(ms/3700)*.15,9.6);cam.lookAt(0,1.9,-.5);
  R.render(S,cam);
 }
 R.setAnimationLoop(frame);
-window.snap3d=()=>{frame(performance.now());const i=new Image();i.src=R.domElement.toDataURL();i.style.cssText='width:100%;border-radius:18px';return i};
+window.snap3d=()=>{last=-1e9;frame(performance.now());const i=new Image();i.src=R.domElement.toDataURL();i.style.cssText='width:100%;border-radius:18px';return i};
 })();
 </script>
 </body>
