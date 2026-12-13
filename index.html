@@ -306,13 +306,14 @@ const SKINS=[['#ffd530','#8a5a00'],['#ff9ec4','#a8336a'],['#8fd3ff','#1d5f91'],[
 function applyColors(){
  const r=document.documentElement.style,b=BGS[s.bg];
  ['--bg','--card','--ink'].forEach((v,i)=>b?r.setProperty(v,b[i]):r.removeProperty(v));
+ if(typeof window.applyActiveRareTheme==='function')window.applyActiveRareTheme();
  $('skin').setAttribute('fill',SKINS[s.skin][0]);$('skin').setAttribute('stroke',SKINS[s.skin][1]);
  [['bgPick','bg',BGS,'Фон'],['skinPick','skin',SKINS,'Цвет']].forEach(([box,key,list,label])=>{
   $(box).innerHTML='';
   list.forEach((c,i)=>{
    const b=document.createElement('button');b.type='button';b.className='swatch'+(s[key]===i?' sel':'');
    b.style.background=c?c[0]:'#ffdbe8';b.setAttribute('aria-label',label+' '+(i+1));
-   b.onclick=()=>{s[key]=i;save();applyColors()};
+   b.onclick=()=>{s[key]=i;if(key==='bg'&&typeof window.resetRareThemeToDefault==='function')window.resetRareThemeToDefault();save();applyColors()};
    $(box).append(b);
   });
  });
@@ -1027,6 +1028,29 @@ const named=()=>{$('name').value=s.name;$('face').setAttribute('aria-label',mode
 $('name').onchange=()=>{s.name=$('name').value.trim()||'Верити';checkAchs();save();named();tick()};
 $('name').onkeydown=e=>{if(e.key==='Enter')$('name').blur()};
 
+window.verityBridge={
+ getState:()=>s,
+ spend:(cost)=>{
+  const n=Math.max(0,Math.floor(Number(cost)||0));
+  if(s.c<n)return false;
+  s.c-=n;
+  save();
+  draw();
+  return true;
+ },
+ addCharge:(delta)=>{
+  const goal=chargeGoal();
+  s.charge=Math.min(goal,Math.max(0,s.charge+(Number(delta)||0)));
+  save();
+  tick();
+ },
+ addXp:(amt)=>{
+  addXp(amt);
+  save();
+  draw();
+  tick();
+ }
+};
 writeEnvelope();
 applyOffline();
 named();
@@ -1588,8 +1612,9 @@ window.snap3d=()=>{last=-1e9;frame(performance.now());const i=new Image();i.src=
  const saveExtra=data=>{
   try{localStorage.setItem(EXTRA_KEY,JSON.stringify(data))}catch(e){}
  };
+ const getGameState=()=>window.verityBridge?window.verityBridge.getState():null;
 
- // 1. Инициализация статистики, тем и событий без поломки существующих ключей
+ // 1. Инициализация статистики, тем и событий
  const st=loadExtra();
  st.playSeconds=Math.max(0,Number(st.playSeconds)||0);
  st.x2Count=Math.max(0,Number(st.x2Count)||0);
@@ -1599,7 +1624,7 @@ window.snap3d=()=>{last=-1e9;frame(performance.now());const i=new Image();i.src=
  st.activeTheme=st.activeTheme||'default';
  saveExtra(st);
 
- let activeEvent=null; // { type: 'sweet' | 'turbo', until: number, label: string }
+ let activeEvent=null;
 
  function getActiveEvent(){
   if(activeEvent&&Date.now()<activeEvent.until)return activeEvent;
@@ -1610,7 +1635,7 @@ window.snap3d=()=>{last=-1e9;frame(performance.now());const i=new Image();i.src=
  function triggerRandomEvent(){
   if(document.hidden||getActiveEvent())return;
   const pool=[
-   {type:'sweet',label:'🍰 Сладкий час: +50% опыта и сытости за кормление!',sec:35},
+   {type:'sweet',label:'🍰 Сладкий час: +50% опыта за кормление!',sec:35},
    {type:'turbo',label:'⚡ Турбо-волна: двойной заряд шкалы x2!',sec:25},
    {type:'goldrush',label:'🪙 Золотой дождь: чаще появляются золотые монеты!',sec:30}
   ];
@@ -1619,7 +1644,6 @@ window.snap3d=()=>{last=-1e9;frame(performance.now());const i=new Image();i.src=
   const cur=loadExtra();
   cur.eventsTriggered=(Number(cur.eventsTriggered)||0)+1;
   saveExtra(cur);
-  if(typeof showToast==='function')showToast(pick.label);
   renderEventBanner();
  }
 
@@ -1660,9 +1684,8 @@ window.snap3d=()=>{last=-1e9;frame(performance.now());const i=new Image();i.src=
   }
   if(e.target&&e.target.closest&&e.target.closest('#face')){
    const ev=getActiveEvent();
-   if(ev&&ev.type==='turbo'&&typeof s==='object'&&s){
-    const goal=typeof chargeGoal==='function'?chargeGoal():100;
-    s.charge=Math.min(goal,(Number(s.charge)||0)+1);
+   if(ev&&ev.type==='turbo'&&window.verityBridge){
+    window.verityBridge.addCharge(1);
    }
   }
  },true);
@@ -1693,8 +1716,8 @@ window.snap3d=()=>{last=-1e9;frame(performance.now());const i=new Image();i.src=
   const match=txt.match(/[\p{Emoji_Presentation}\p{Extended_Pictographic}]/u);
   showFoodProp(match?match[0]:'🍔');
   const ev=getActiveEvent();
-  if(ev&&ev.type==='sweet'&&typeof addXp==='function'){
-   addXp(2);
+  if(ev&&ev.type==='sweet'&&window.verityBridge){
+   window.verityBridge.addXp(2);
   }
  },true);
 
@@ -1707,17 +1730,38 @@ window.snap3d=()=>{last=-1e9;frame(performance.now());const i=new Image();i.src=
  ];
 
  function applyRareTheme(id){
-  const item=RARE_THEMES.find(x=>x.id===id)||RARE_THEMES[0];
-  const root=document.documentElement;
-  ['--bg','--card','--ink','--acc'].forEach(v=>root.style.removeProperty(v));
-  if(item.bg)root.style.setProperty('--bg',item.bg);
-  if(item.card)root.style.setProperty('--card',item.card);
-  if(item.ink)root.style.setProperty('--ink',item.ink);
-  if(item.acc)root.style.setProperty('--acc',item.acc);
   const cur=loadExtra();
+  const targetId=id||cur.activeTheme||'default';
+  const item=RARE_THEMES.find(x=>x.id===targetId)||RARE_THEMES[0];
+  const root=document.documentElement;
+  if(item.id==='default'){
+   root.style.removeProperty('--acc');
+  }else{
+   if(item.bg)root.style.setProperty('--bg',item.bg);
+   if(item.card)root.style.setProperty('--card',item.card);
+   if(item.ink)root.style.setProperty('--ink',item.ink);
+   if(item.acc)root.style.setProperty('--acc',item.acc);
+  }
   cur.activeTheme=item.id;
   saveExtra(cur);
  }
+
+ window.applyActiveRareTheme=()=>{
+  const cur=loadExtra();
+  if(cur.activeTheme&&cur.activeTheme!=='default'){
+   applyRareTheme(cur.activeTheme);
+  }else{
+   document.documentElement.style.removeProperty('--acc');
+  }
+ };
+
+ window.resetRareThemeToDefault=()=>{
+  const cur=loadExtra();
+  cur.activeTheme='default';
+  saveExtra(cur);
+  document.documentElement.style.removeProperty('--acc');
+  renderRareThemesShop();
+ };
 
  function renderRareThemesShop(){
   const shopHost=$('shopView');
@@ -1729,6 +1773,8 @@ window.snap3d=()=>{last=-1e9;frame(performance.now());const i=new Image();i.src=
    shopHost.append(box);
   }
   const cur=loadExtra();
+  const state=getGameState();
+  const coinsNow=state?Number(state.c)||0:0;
   const owned=Array.isArray(cur.unlockedThemes)?cur.unlockedThemes:['default'];
   box.innerHTML='<h2>🎨 Редкие темы оформления</h2>';
   const row=document.createElement('div');
@@ -1740,18 +1786,15 @@ window.snap3d=()=>{last=-1e9;frame(performance.now());const i=new Image();i.src=
    b.type='button';
    b.className='go';
    b.textContent=isActive?`✅ ${t.name}`:isOwned?t.name:`${t.name} (${t.cost})`;
-   b.disabled=!isOwned&&typeof s==='object'&&s&&s.c<t.cost;
+   b.disabled=!isOwned&&coinsNow<t.cost;
    b.onclick=()=>{
     const latest=loadExtra();
     const list=Array.isArray(latest.unlockedThemes)?latest.unlockedThemes:['default'];
     if(!list.includes(t.id)){
-     if(typeof s!=='object'||!s||s.c<t.cost)return;
-     s.c-=t.cost;
+     if(!window.verityBridge||!window.verityBridge.spend(t.cost))return;
      list.push(t.id);
      latest.unlockedThemes=list;
      saveExtra(latest);
-     if(typeof save==='function')save();
-     if(typeof draw==='function')draw();
     }
     applyRareTheme(t.id);
     renderRareThemesShop();
@@ -1782,8 +1825,9 @@ window.snap3d=()=>{last=-1e9;frame(performance.now());const i=new Image();i.src=
   const bestGym=cur.gymBest&&Object.keys(cur.gymBest).length
    ?Object.entries(cur.gymBest).map(([k,v])=>`${names[k]||k}: ${v}`).join(' · ')
    :'пока нет';
-  const clicks=(typeof s==='object'&&s&&s.clicks)||0;
-  const rushes=(typeof s==='object'&&s&&s.rushes)||0;
+  const state=getGameState();
+  const clicks=(state&&state.clicks)||0;
+  const rushes=(state&&state.rushes)||0;
   card.innerHTML=`
    <div style="font-weight:800;font-size:1.02rem;margin-bottom:4px">📊 Статистика сессий</div>
    <div>⏱ Время в игре: <b>${timeStr}</b></div>
@@ -1806,6 +1850,5 @@ window.snap3d=()=>{last=-1e9;frame(performance.now());const i=new Image();i.src=
  renderStatsCard();
 })();
 </script>
-
 </body>
 </html>
