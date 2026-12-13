@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Чмок-кликер</title>
+<title>Верити-кликер</title>
 <meta name="claude:search" content="Игра-кликер с жёлтым улыбающимся кругом: нажимайте на него, копите чмокоины, покупайте улучшения и аксессуары. Прогресс сохраняется в браузере.">
 <style>
 :root{color-scheme:light;--bg:#ffdbe8;--card:#fff;--ink:#3a1735;--acc:#e8337a;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
@@ -27,9 +27,10 @@ small{display:block;font-weight:400}
 </head>
 <body>
 <main>
+<h1 style="margin:0;font-size:1.6rem">Верити</h1>
 <div id="coins" aria-live="polite"></div>
 <small id="stats"></small>
-<button id="face" aria-label="Чмокнуть круг">
+<button id="face" aria-label="Чмокнуть Верити">
 <svg viewBox="0 0 240 260">
 <circle cx="120" cy="145" r="100" fill="#ffd530" stroke="#8a5a00" stroke-width="4"/>
 <g fill="#2b2100"><ellipse cx="87" cy="118" rx="10" ry="16"/><ellipse cx="153" cy="118" rx="10" ry="16"/></g>
@@ -97,7 +98,7 @@ function tick(){
  const left=Math.max(0,(s.ready-Date.now())/1000);
  $('bar').value=1-Math.min(1,left/cd());
  $('face').disabled=left>0;
- $('wait').textContent=left>0?`Следующий чмок через ${left.toFixed(1)} с`:'Можно чмокать!';
+ $('wait').textContent=left>0?`Следующий чмок через ${left.toFixed(1)} с`:'Верити ждёт чмок!';
 }
 setInterval(tick,100);
 setInterval(()=>{if(s.lv[2]){s.c+=s.lv[2];save();draw()}},5000);
