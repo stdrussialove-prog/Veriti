@@ -476,13 +476,15 @@ function showToast(text){
 }
 
 function addXp(amount){
- s.xp+=amount;
+ if(s.lvl>=MAX_LVL){s.lvl=MAX_LVL;s.xp=0;return}
+ s.xp=Math.min(MAX_SAFE_NUM,s.xp+Math.max(0,Number(amount)||0));
  let leveled=false;
- while(s.xp>=xpNeed(s.lvl)){
+ while(s.lvl<MAX_LVL&&s.xp>=xpNeed(s.lvl)){
   s.xp-=xpNeed(s.lvl);
   s.lvl++;
   leveled=true;
  }
+ if(s.lvl>=MAX_LVL)s.xp=0;
  if(leveled){
   ding();
   if(s.lvl>=FEED_UNLOCK_LVL){
@@ -721,29 +723,28 @@ function handleSingleHit(xRatio){
  $('face').animate([{transform:'scale(1)'},{transform:'scale(.88)'},{transform:'scale(1.06)'},{transform:'scale(1)'}],(rushActive||isMaxLightHand())?160:350);
 }
 
-// Мультитач: считываем каждое новое касание по touchstart / changedTouches
-let touchSupported=false;
-$('face').addEventListener('touchstart',e=>{
- touchSupported=true;
- if(e.cancelable)e.preventDefault();
- const rect=$('face').getBoundingClientRect();
- const touches=e.changedTouches&&e.changedTouches.length?e.changedTouches:e.touches;
- for(let i=0;i<touches.length;i++){
-  const t=touches[i];
-  const ratio=rect.width>0?(t.clientX-rect.left)/rect.width:0.5;
-  handleSingleHit(ratio);
- }
- checkAchs();
- save();draw();tick();
-},{passive:false});
-
-$('face').addEventListener('click',e=>{
- if(touchSupported&&e.detail===0)return;
- const rect=$('face').getBoundingClientRect();
- const ratio=(rect.width>0&&typeof e.clientX==='number'&&e.clientX>0)?(e.clientX-rect.left)/rect.width:0.5;
+// Pointer Events обрабатывают касания и мышь единообразно и не создают
+// повторный синтетический click после touch на мобильных устройствах.
+const face=$('face');
+face.style.touchAction='none';
+function registerFaceHit(clientX){
+ const rect=face.getBoundingClientRect();
+ const ratio=rect.width>0?(clientX-rect.left)/rect.width:0.5;
  handleSingleHit(ratio);
  checkAchs();
  save();draw();tick();
+}
+face.addEventListener('pointerdown',e=>{
+ if(e.pointerType==='mouse'&&e.button!==0)return;
+ if(e.cancelable)e.preventDefault();
+ registerFaceHit(e.clientX);
+});
+// Кнопка остаётся доступной с клавиатуры и для вспомогательных технологий.
+face.addEventListener('keydown',e=>{
+ if(e.repeat||!['Enter',' '].includes(e.key))return;
+ e.preventDefault();
+ const rect=face.getBoundingClientRect();
+ registerFaceHit(rect.left+rect.width/2);
 });
 
 function tick(){
@@ -904,9 +905,12 @@ setInterval(()=>{
 let sure=false;
 $('reset').onclick=e=>{
  if(!sure){sure=true;e.target.textContent='Точно стереть всё? Нажмите ещё раз';setTimeout(()=>{sure=false;e.target.textContent='Начать заново'},3000);return}
- s=fresh();sure=false;$('name').value=s.name;e.target.textContent='Начать заново';
- setMode('click');
- renderAchs();save();draw();tick();
+ // Полный сброс обоих хранилищ: прогресс, задания, секреты, награды,
+ // ежедневная серия, комната и состояние мини-игры.
+ try{localStorage.removeItem(STORAGE_KEY);localStorage.removeItem('verity_extra')}catch(err){}
+ s=fresh();sure=false;
+ // Перезагрузка пересоздаёт ежедневные кнопки и все таймеры из чистого состояния.
+ location.reload();
 };
 
 $('locClickBtn').onclick=()=>setMode('click');
@@ -1111,6 +1115,13 @@ let R;try{R=new T.WebGLRenderer({antialias:true})}catch(e){return}
 document.body.classList.add('on3d');
 R.setSize(720,640,false);R.domElement.id='gl';$('stage').prepend(R.domElement);
 const S=new T.Scene(),cam=new T.PerspectiveCamera(40,360/320,.1,50);
+function resize3D(){
+ const stage=$('stage');if(!stage)return;
+ const w=Math.max(1,stage.clientWidth),h=Math.max(1,stage.clientHeight);
+ R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();
+}
+window.addEventListener('resize',resize3D,{passive:true});
+if(window.visualViewport)window.visualViewport.addEventListener('resize',resize3D,{passive:true});
 S.add(new T.HemisphereLight(0xffffff,0x776677,.8));const sun=new T.DirectionalLight(0xffffff,.5);sun.position.set(3,5,6);S.add(sun);
 const G=(p=S)=>{const g=new T.Group();p.add(g);return g};
 function add(p,geo,c,x=0,y=0,z=0){const m=new T.Mesh(geo,new T.MeshStandardMaterial({color:c,roughness:.6,side:T.DoubleSide}));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;p.add(m);return m}
@@ -1202,6 +1213,7 @@ function frame(ms){
  R.render(S,cam);
 }
 R.setAnimationLoop(frame);
+requestAnimationFrame(resize3D);
 window.snap3d=()=>{last=-1e9;frame(performance.now());const i=new Image();i.src=R.domElement.toDataURL();i.style.cssText='width:100%;border-radius:18px';return i};
 })();
 </script>
