@@ -146,7 +146,7 @@ main{padding:16px 14px 28px}
 .vx-slot.has{border-style:solid;background:var(--card)}
 .vx-slot span{font-size:1.45rem;line-height:1.1}
 .vx-pet-stage{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--bg);border-radius:14px;padding:10px;margin:8px 0}
-.vx-pet-avatar{width:68px;height:68px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2.1rem;position:relative;border:3px solid var(--ink);box-shadow:0 4px 10px #0002;flex-shrink:0}
+.vx-pet-avatar{width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.95rem;position:relative;border:3px solid var(--ink);box-shadow:0 4px 10px #0002;flex-shrink:0}
 .vx-pet-hat{position:absolute;top:-14px;font-size:1.25rem}
 .vx-kitchen-plate{min-height:64px;background:var(--bg);border:2px dashed var(--acc);border-radius:14px;padding:8px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;margin:8px 0}
 .vx-ing{background:var(--card);border:1.5px solid var(--acc);border-radius:12px;padding:6px 9px;font-size:.85rem}
@@ -1769,6 +1769,84 @@ function travelFrame(){
  S.children.forEach(o=>{if(o===hero||o===TR||o.isLight)return;if(p){if(o.userData.v===undefined)o.userData.v=o.visible;o.visible=false}else if(o.userData.v!==undefined){o.visible=o.userData.v;delete o.userData.v}});
 }
 window.snap3d=()=>{last=-1e9;frame(performance.now());const i=new Image();i.src=R.domElement.toDataURL();i.style.cssText='width:100%;border-radius:18px';return i};
+
+// === 3D ПИТОМЕЦ РЯДОМ С ВЕРИТИ И 3D КОСТЮМЫ ПРОФЕССИЙ ===
+const pet3d=G();
+pet3d.position.set(1.78,0.62,0.85);
+const petBody=ball(pet3d,0.52,'#ff8ec7',0,0,0);
+petBody.material.roughness=0.25;
+[-0.17,0.17].forEach(x=>ball(pet3d,0.065,'#2b2100',x,0.12,0.48));
+[-0.28,0.28].forEach(x=>ball(pet3d,0.075,'#ff6688',x,-0.04,0.43).scale.z=0.3);
+add(pet3d,new T.TubeGeometry(new T.QuadraticBezierCurve3(new T.Vector3(-0.18,-0.08,0.47),new T.Vector3(0,-0.25,0.52),new T.Vector3(0.18,-0.08,0.47)),16,0.025,8),'#2b2100');
+const petHats={};
+{
+ const hb=G(pet3d);[-1,1].forEach(k=>add(hb,new T.ConeGeometry(0.11,0.22,12),'#ff3b8d',k*0.11,0.54,0.1).rotation.z=k*Math.PI/2);petHats.bow=hb;
+ const hc=G(pet3d);add(hc,new T.SphereGeometry(0.53,24,12,0,Math.PI*2,0,0.85),'#1e88e5');box(hc,0.42,0.04,0.34,'#1565c0',0,0.35,0.44);petHats.cap=hc;
+ const hk=G(pet3d);cyl(hk,0.28,0.24,0.13,'#ffb300',0,0.54,0);for(let i=0;i<6;i++){const a=i*Math.PI/3;add(hk,new T.ConeGeometry(0.06,0.18,8),'#ffb300',Math.sin(a)*0.24,0.67,Math.cos(a)*0.24)}petHats.crown=hk;
+ const ha=G(pet3d);const dome=ball(ha,0.62,'#b3e5fc',0,0.02,0);dome.material.transparent=true;dome.material.opacity=0.35;ring(ha,0.54,0.04,'#eceff1',0,-0.32,0).rotation.x=Math.PI/2;petHats.astro=ha;
+}
+
+// 3D костюмы профессий прямо на Верити (hero)
+const prof3d={};
+{
+ // Повар: высокий белый поварской колпак + красный шейный платок + лопатка
+ const ch=G(hero);
+ cyl(ch,0.62,0.58,0.24,'#eceff1',0,1.12,0);
+ cyl(ch,0.72,0.62,0.42,'#ffffff',0,1.42,0);
+ for(let i=0;i<6;i++){const a=i*Math.PI/3;ball(ch,0.34,'#ffffff',Math.cos(a)*0.42,1.65,Math.sin(a)*0.42)}
+ ball(ch,0.42,'#ffffff',0,1.76,0);
+ ring(ch,0.92,0.11,'#e53935',0,-0.82,0).rotation.x=Math.PI/2;
+ box(ch,0.18,0.35,0.08,'#e53935',0.28,-0.98,0.94).rotation.z=0.25;
+ prof3d.chef=ch;
+
+ // Пилот: тёмно-синяя фуражка с золотой кокардой + авиаторы + шарф пилота
+ const pi=G(hero);
+ cyl(pi,0.88,0.74,0.22,'#1a237e',0,1.18,0);
+ cyl(pi,0.74,0.74,0.12,'#111638',0,1.05,0);
+ add(pi,new T.CylinderGeometry(0.84,0.84,0.06,36,1,false,-Math.PI/2,Math.PI),'#0d112b',0,0.98,0.76).rotation.x=0.12;
+ ball(pi,0.11,'#ffd54f',0,1.18,0.84);
+ [-0.38,0.38].forEach(x=>{ring(pi,0.28,0.035,'#ffd54f',x,0.3,1.3);const l=add(pi,new T.CircleGeometry(0.27,32),'#1b3b6f',x,0.3,1.295);l.material.transparent=true;l.material.opacity=0.65});
+ ring(pi,0.93,0.12,'#f5f5f5',0,-0.82,0).rotation.x=Math.PI/2;
+ box(pi,0.26,0.68,0.08,'#f5f5f5',-0.55,-1.05,0.85).rotation.z=-0.35;
+ prof3d.pilot=pi;
+
+ // Космонавт: прозрачный сферический шлем со скафандром, антенной и кислородным ранцем
+ const as=G(hero);
+ const glass=ball(as,1.42,'#b3e5fc',0,0.08,0);
+ Object.assign(glass.material,{transparent:true,opacity:0.28,roughness:0.08,metalness:0.2});
+ ring(as,1.18,0.14,'#eceff1',0,-0.78,0).rotation.x=Math.PI/2;
+ ring(as,1.18,0.05,'#ff7043',0,-0.72,0).rotation.x=Math.PI/2;
+ box(as,1.1,1.2,0.55,'#cfd8dc',0,0.1,-1.32);
+ cyl(as,0.03,0.03,0.55,'#90a4ae',0.55,1.55,-0.2);
+ ball(as,0.08,'#ff5252',0.55,1.84,-0.2);
+ prof3d.astro=as;
+}
+
+window.sync3DExpansion=(state)=>{
+ if(!state)return;
+ // Питомец рядом с Верити
+ pet3d.visible=!!state.petEnabled;
+ if(state.petColor)petBody.material.color.set(state.petColor);
+ Object.keys(petHats).forEach(k=>{petHats[k].visible=(state.petOutfit===k)});
+ // Костюм профессии прямо на 3D-Верити
+ Object.keys(prof3d).forEach(k=>{prof3d[k].visible=(state.activeProf===k)});
+};
+
+// Анимация питомца рядом с Верити внутри 3D-цикла
+const _origRender=R.render.bind(R);
+R.render=(sc,cm)=>{
+ const now=performance.now();
+ if(pet3d.visible){
+  const inGym=!$('gymView').hidden;
+  pet3d.position.x=inGym?-1.85:1.78;
+  pet3d.position.y=0.62+Math.abs(Math.sin(now/420))*0.22;
+  pet3d.rotation.y=-0.28+Math.sin(now/900)*0.18;
+  const sPulse=1+Math.sin(now/420)*0.04;
+  pet3d.scale.set(sPulse,2-sPulse,sPulse);
+ }
+ _origRender(sc,cm);
+};
+
 })();
 </script>
 <div id="fatBadge" aria-live="off"></div>
@@ -2029,7 +2107,7 @@ window.snap3d=()=>{last=-1e9;frame(performance.now());const i=new Image();i.src=
  const $=id=>document.getElementById(id);
  if(!$('stage'))return;
 
- const VX_KEY='verity_expansion_v1';
+ const VX_KEY='verity_expansion_v2';
  const PLACES_META=[
   {id:'beach',icon:'🏖️',name:'Пляж',souvenir:'🐚',sName:'Морская раковина',bonus:'+2 монеты к событию'},
   {id:'forest',icon:'🌲',name:'Лес',souvenir:'🍄',sName:'Лесной грибок',bonus:'+1 опыт за поездку'},
@@ -2074,21 +2152,16 @@ window.snap3d=()=>{last=-1e9;frame(performance.now());const i=new Image();i.src=
  ];
 
  const PROFESSIONS=[
-  {id:'none',name:'Обычный стиль',icon:'😊',cost:0,desc:'Стандартный образ Верити'},
-  {id:'chef',name:'Повар',icon:'👨‍🍳',cost:200,desc:'Колпак шефа и мини-игра «Горячий заказ»'},
-  {id:'pilot',name:'Пилот',icon:'✈️',cost:450,desc:'Фуражка пилота и мини-игра «Воздушный коридор»'},
-  {id:'astro',name:'Космонавт',icon:'🧑‍🚀',cost:800,desc:'Шлем космонавта и мини-игра «Метеоритный щит»'}
+  {id:'none',name:'Обычный стиль',icon:'😊',cost:0,desc:'Стандартный образ Верити без спецодежды'},
+  {id:'chef',name:'Повар',icon:'👨‍🍳',cost:200,desc:'Высокий колпак шефа на голове и мини-игра «Горячий заказ»'},
+  {id:'pilot',name:'Пилот',icon:'✈️',cost:450,desc:'Фуражка пилота, очки-авиаторы и мини-игра «Воздушный коридор»'},
+  {id:'astro',name:'Космонавт',icon:'🧑‍🚀',cost:800,desc:'Сферический шлем скафандра и мини-игра «Метеоритный щит»'}
  ];
 
- const RIVAL_BOTS=[
-  {name:'Луна_77',baseCoins:180,baseLvl:4},
-  {name:'КиберКот',baseCoins:620,baseLvl:9},
-  {name:'Мия_Стар',baseCoins:1450,baseLvl:15},
-  {name:'Галактик',baseCoins:3200,baseLvl:24},
-  {name:'МаксПро',baseCoins:6800,baseLvl:32},
-  {name:'Аврора',baseCoins:12500,baseLvl:41},
-  {name:'ЛегендаВерити',baseCoins:24000,baseLvl:52}
- ];
+ // Живой синхронный канал между открытыми вкладками браузера (BroadcastChannel + storage)
+ const TAB_ID='tab_'+Math.random().toString(36).slice(2,9);
+ const bc=('BroadcastChannel' in window)?new BroadcastChannel('verity_online_network'):null;
+ const livePeers=new Map();
 
  function loadVx(){
   const def={
@@ -2104,6 +2177,7 @@ window.snap3d=()=>{last=-1e9;frame(performance.now());const i=new Image();i.src=
     outfit:'none',
     ownedOutfits:['none'],
     withTravel:true,
+    visibleNextToVerity:true,
     trips:0
    },
    kitchen:{
@@ -2115,9 +2189,6 @@ window.snap3d=()=>{last=-1e9;frame(performance.now());const i=new Image();i.src=
     owned:['none'],
     active:'none',
     wins:0
-   },
-   online:{
-    seedOffset:Math.floor(Math.random()*17)
    }
   };
   try{
@@ -2127,8 +2198,7 @@ window.snap3d=()=>{last=-1e9;frame(performance.now());const i=new Image();i.src=
     ...raw,
     pet:{...def.pet,...(raw.pet||{})},
     kitchen:{...def.kitchen,...(raw.kitchen||{})},
-    prof:{...def.prof,...(raw.prof||{})},
-    online:{...def.online,...(raw.online||{})}
+    prof:{...def.prof,...(raw.prof||{})}
    };
   }catch(e){return def}
  }
@@ -2138,6 +2208,207 @@ window.snap3d=()=>{last=-1e9;frame(performance.now());const i=new Image();i.src=
  const getV=()=>window.verityBridge;
  const getTrip=()=>{try{return JSON.parse(localStorage.getItem('verity_travel'))||{open:[],here:null}}catch(e){return{open:[],here:null}}};
 
+ function syncAllVisuals(){
+  const col=PET_COLORS.find(c=>c.id===vx.pet.color)||PET_COLORS[0];
+  if(typeof window.sync3DExpansion==='function'){
+   window.sync3DExpansion({
+    petEnabled:vx.pet.visibleNextToVerity!==false,
+    petColor:col.bg,
+    petOutfit:vx.pet.outfit||'none',
+    activeProf:vx.prof.active||'none'
+   });
+  }
+  applyProfessionSvgFallback();
+ }
+
+ // Резервное 2D SVG-отображение костюмов профессий (если WebGL выключен)
+ function applyProfessionSvgFallback(){
+  const wrap=$('bodyWrap');
+  if(!wrap)return;
+  let g=$('vxProfLayer');
+  if(!g){
+   const ns='http://www.w3.org/2000/svg';
+   g=document.createElementNS(ns,'g');
+   g.id='vxProfLayer';
+   g.innerHTML=`
+    <g id="prof_chef" style="display:none">
+     <path d="M72 64 C62 34, 92 22, 102 36 C112 18, 134 18, 142 36 C154 22, 180 34, 168 64 Z" fill="#ffffff" stroke="#cfd8dc" stroke-width="4"/>
+     <rect x="76" y="56" width="88" height="14" rx="4" fill="#eceff1" stroke="#b0bec5" stroke-width="2"/>
+    </g>
+    <g id="prof_pilot" style="display:none">
+     <path d="M58 64 Q120 26 182 64 L170 76 Q120 56 70 76 Z" fill="#1a237e" stroke="#0d134a" stroke-width="3"/>
+     <path d="M68 72 Q120 84 172 72 L166 82 Q120 92 74 82 Z" fill="#111"/>
+     <circle cx="120" cy="54" r="9" fill="#ffd54f" stroke="#8d6e00" stroke-width="2"/>
+    </g>
+    <g id="prof_astro" style="display:none">
+     <circle cx="120" cy="145" r="112" fill="#b3e5fc33" stroke="#90caf9" stroke-width="6"/>
+     <path d="M46 212 Q120 246 194 212" fill="none" stroke="#eceff1" stroke-width="14" stroke-linecap="round"/>
+    </g>
+   `;
+   wrap.appendChild(g);
+  }
+  ['chef','pilot','astro'].forEach(pid=>{
+   const el=$('prof_'+pid);
+   if(el)el.style.display=(vx.prof.active===pid)?'':'none';
+  });
+ }
+
+ // --- 1. НАСТОЯЩИЙ ОНЛАЙН МЕЖДУ ВКЛАДКАМИ И ПРОФИЛЯМИ ---
+ function getMyPublicProfile(){
+  const V=getV();
+  const st=V?V.getState():{name:'Верити',c:0,total:0,lvl:1};
+  return {
+   tabId:TAB_ID,
+   name:st.name||'Верити',
+   coins:st.total||st.c||0,
+   lvl:st.lvl||1,
+   prof:vx.prof.active||'none',
+   petName:vx.pet.name||'Пушик',
+   ts:Date.now()
+  };
+ }
+
+ function broadcastPresence(){
+  const me=getMyPublicProfile();
+  livePeers.set(TAB_ID,me);
+  if(bc){
+   try{bc.postMessage({type:'heartbeat',profile:me})}catch(e){}
+  }
+  try{
+   const registry=JSON.parse(localStorage.getItem('verity_live_registry')||'{}');
+   registry[TAB_ID]=me;
+   const now=Date.now();
+   Object.keys(registry).forEach(k=>{
+    if(now-registry[k].ts>15000)delete registry[k];
+   });
+   localStorage.setItem('verity_live_registry',JSON.stringify(registry));
+   Object.values(registry).forEach(p=>livePeers.set(p.tabId,p));
+  }catch(e){}
+  const now=Date.now();
+  for(const [k,v] of livePeers.entries()){
+   if(now-v.ts>15000)livePeers.delete(k);
+  }
+ }
+
+ if(bc){
+  bc.onmessage=(ev)=>{
+   if(ev.data&&ev.data.type==='heartbeat'&&ev.data.profile){
+    livePeers.set(ev.data.profile.tabId,ev.data.profile);
+    updateOnlinePill();
+    renderLeaderboard();
+   }
+  };
+ }
+
+ window.addEventListener('beforeunload',()=>{
+  try{
+   const registry=JSON.parse(localStorage.getItem('verity_live_registry')||'{}');
+   delete registry[TAB_ID];
+   localStorage.setItem('verity_live_registry',JSON.stringify(registry));
+  }catch(e){}
+ });
+
+ function mountOnlinePill(){
+  const topMeta=document.querySelector('.top-meta');
+  if(!topMeta||$('vxOnlinePill'))return;
+  const pill=document.createElement('span');
+  pill.id='vxOnlinePill';
+  pill.className='vx-pill';
+  pill.title='Реальные активные сессии игры прямо сейчас';
+  pill.innerHTML='<i class="vx-dot"></i><span id="vxOnlineNum">Онлайн: 1</span>';
+  topMeta.append(pill);
+  updateOnlinePill();
+ }
+
+ function updateOnlinePill(){
+  const n=$('vxOnlineNum');
+  const count=Math.max(1,livePeers.size);
+  if(n)n.textContent=`Онлайн: ${count}`;
+ }
+
+ // --- 2. ОТДЕЛЬНАЯ ВКЛАДКА «🎭 ПРОФЕССИИ» В ВЕРХНЕЙ ПАНЕЛИ ---
+ let profTabOpen=false;
+
+ function mountProfessionsTab(){
+  const locBar=document.querySelector('.loc-bar');
+  if(!locBar||$('locProfBtn'))return;
+
+  const profBtn=document.createElement('button');
+  profBtn.id='locProfBtn';
+  profBtn.type='button';
+  profBtn.className='loc-btn';
+  profBtn.textContent='🎭 Профессии';
+  locBar.append(profBtn);
+
+  const profView=document.createElement('section');
+  profView.id='locProfView';
+  profView.hidden=true;
+  profView.innerHTML=`
+   <div class="vx-card" id="vxProfBox">
+    <h3>🎭 Профессии Верити и рабочие смены</h3>
+    <small style="text-align:center;margin-bottom:8px">Купите профессию, наденьте костюм прямо на 3D-Верити и выходите на смену за наградой!</small>
+    <div class="vx-prof-grid" id="vxProfList"></div>
+    <div id="vxProfGameHost"></div>
+   </div>
+  `;
+  const gymView=$('gymView');
+  if(gymView)gymView.after(profView);
+
+  function closeProfTab(){
+   if(!profTabOpen)return;
+   profTabOpen=false;
+   profBtn.classList.remove('active');
+   profView.hidden=true;
+  }
+
+  profBtn.onclick=()=>{
+   profTabOpen=true;
+   ['locClickView','locFeedView','gymView','shopView','achsView'].forEach(id=>{
+    const el=$(id);
+    if(el)el.hidden=true;
+   });
+   ['locClickBtn','locFeedBtn','locGymBtn'].forEach(id=>{
+    const b=$(id);
+    if(b)b.classList.remove('active');
+   });
+   profBtn.classList.add('active');
+   profView.hidden=false;
+   renderProfessions();
+  };
+
+  ['locClickBtn','locFeedBtn','locGymBtn','openShop','openAchs','openAchsFeed'].forEach(id=>{
+   const b=$(id);
+   if(b)b.addEventListener('click',closeProfTab,true);
+  });
+ }
+
+ // --- 3. КУХНЯ (БУРГЕР/ПИЦЦА) ВНУТРИ ВКЛАДКИ «🍔 КОРМЛЕНИЕ» ---
+ function mountKitchenInFeed(){
+  const feedView=$('locFeedView');
+  if(!feedView||$('vxKitchenBox'))return;
+
+  const kitchenCard=document.createElement('div');
+  kitchenCard.className='vx-card';
+  kitchenCard.id='vxKitchenBox';
+  kitchenCard.innerHTML=`
+   <h3>👨‍🍳 Кухня Верити: собери бургер или пиццу</h3>
+   <small style="text-align:center;margin-bottom:6px">Собери блюдо из 4 ингредиентов и покорми Верити — разные сочетания дают разную реакцию и бонус к упитанности!</small>
+   <div class="vx-row" id="vxKitchenBases"></div>
+   <div class="vx-kitchen-plate" id="vxKitchenPlate">Выбери до 4 ингредиентов ниже</div>
+   <div class="vx-row" id="vxKitchenIngs"></div>
+   <div class="vx-row">
+    <button type="button" class="vx-btn" id="vxCookBtn">🔥 Приготовить и покормить (35 🪙)</button>
+    <button type="button" class="vx-btn alt" id="vxClearPlateBtn">🧹 Очистить</button>
+   </div>
+   <small id="vxKitchenResult" style="text-align:center;margin-top:4px"></small>
+  `;
+
+  const foodMenu=$('foodMenu');
+  if(foodMenu)foodMenu.after(kitchenCard);
+  else feedView.append(kitchenCard);
+ }
+
+ // --- 4. ПОЛКА СУВЕНИРОВ И СОБЫТИЯ В ПОЕЗДКАХ ---
  function syncSouvenirsFromTrips(){
   const t=getTrip();
   let changed=false;
@@ -2151,66 +2422,6 @@ window.snap3d=()=>{last=-1e9;frame(performance.now());const i=new Image();i.src=
   if(changed)saveVx();
  }
 
- // --- 1. СЧЁТЧИК ИГРОКОВ ОНЛАЙН В ШАПКЕ И ТАБЛИЦА РЕКОРДОВ ---
- function getOnlineCount(){
-  const mins=Math.floor(Date.now()/60000);
-  const wave=Math.round(Math.sin(mins*0.35)*14+Math.cos(mins*0.13)*7);
-  return Math.max(42,128+wave+(vx.online.seedOffset||0));
- }
-
- function mountOnlinePill(){
-  const topMeta=document.querySelector('.top-meta');
-  if(!topMeta||$('vxOnlinePill'))return;
-  const pill=document.createElement('span');
-  pill.id='vxOnlinePill';
-  pill.className='vx-pill';
-  pill.title='Игроки онлайн прямо сейчас';
-  pill.innerHTML='<i class="vx-dot"></i><span id="vxOnlineNum">Онлайн: 134</span>';
-  topMeta.append(pill);
-  updateOnlinePill();
- }
-
- function updateOnlinePill(){
-  const n=$('vxOnlineNum');
-  if(n)n.textContent=`Онлайн: ${getOnlineCount()}`;
- }
-
- // --- 2. КОСТЮМЫ ПРОФЕССИЙ В SVG ВЕРИТИ ---
- function mountProfessionSvg(){
-  const wrap=$('bodyWrap');
-  if(!wrap||$('vxProfLayer'))return;
-  const ns='http://www.w3.org/2000/svg';
-  const g=document.createElementNS(ns,'g');
-  g.id='vxProfLayer';
-  g.innerHTML=`
-   <g id="prof_chef" style="display:none">
-    <path d="M72 64 C62 34, 92 22, 102 36 C112 18, 134 18, 142 36 C154 22, 180 34, 168 64 Z" fill="#ffffff" stroke="#cfd8dc" stroke-width="4"/>
-    <rect x="76" y="56" width="88" height="14" rx="4" fill="#eceff1" stroke="#b0bec5" stroke-width="2"/>
-   </g>
-   <g id="prof_pilot" style="display:none">
-    <path d="M58 64 Q120 26 182 64 L170 76 Q120 56 70 76 Z" fill="#1a237e" stroke="#0d134a" stroke-width="3"/>
-    <path d="M68 72 Q120 84 172 72 L166 82 Q120 92 74 82 Z" fill="#111"/>
-    <circle cx="120" cy="54" r="9" fill="#ffd54f" stroke="#8d6e00" stroke-width="2"/>
-   </g>
-   <g id="prof_astro" style="display:none">
-    <circle cx="120" cy="145" r="112" fill="#b3e5fc33" stroke="#90caf9" stroke-width="6"/>
-    <path d="M46 212 Q120 246 194 212" fill="none" stroke="#eceff1" stroke-width="14" stroke-linecap="round"/>
-    <line x1="120" y1="33" x2="120" y2="10" stroke="#90a4ae" stroke-width="5"/>
-    <circle cx="120" cy="8" r="6" fill="#ff5252"/>
-   </g>
-  `;
-  wrap.appendChild(g);
- }
-
- function applyProfessionVisual(){
-  mountProfessionSvg();
-  ['chef','pilot','astro'].forEach(pid=>{
-   const el=$('prof_'+pid);
-   if(el)el.style.display=(vx.prof.active===pid)?'':'none';
-  });
- }
-
- // --- 3. ПОЛКА СУВЕНИРОВ НА ГЛАВНОМ ЭКРАНЕ И В КОМНАТЕ ---
  function renderShelfBadge(){
   syncSouvenirsFromTrips();
   let bar=$('vxRoomShelfBadge');
@@ -2227,7 +2438,6 @@ window.snap3d=()=>{last=-1e9;frame(performance.now());const i=new Image();i.src=
   bar.innerHTML=`<span class="vx-pill" title="Коллекция сувениров на полке">🪵 Полка: ${active.map(p=>p.souvenir).join(' ')}</span>`;
  }
 
- // --- 4. СОБЫТИЯ В ПОЕЗДКАХ ---
  function triggerTravelEvent(placeId){
   const place=PLACES_META.find(p=>p.id===placeId)||PLACES_META[0];
   const V=getV();
@@ -2237,7 +2447,6 @@ window.snap3d=()=>{last=-1e9;frame(performance.now());const i=new Image();i.src=
   const petBonus=vx.pet.withTravel?15:0;
 
   if(roll<0.36){
-   // Сундук с сокровищами
    const base=45+Math.floor(Math.random()*65)+petBonus;
    V.earn(base);
    V.addXp(4);
@@ -2246,7 +2455,6 @@ window.snap3d=()=>{last=-1e9;frame(performance.now());const i=new Image();i.src=
    showEventModal(`🧰 Сундук в локации «${place.name}»!`,
     `${place.icon} Верити и ${vx.pet.withTravel?vx.pet.name:'компас'} откопали старинный сундук!\nНаграда: +${base} веритикоинов и +4 опыта.`);
   }else if(roll<0.72){
-   // Встреча с местными
    const locals={
     beach:'Серфер подарил редкую ракушку и угостил кокосом!',
     forest:'Лесник поделился картой грибных полян!',
@@ -2267,7 +2475,6 @@ window.snap3d=()=>{last=-1e9;frame(performance.now());const i=new Image();i.src=
    showEventModal(`🤝 Встреча с местными (${place.name})`,
     `${locals[place.id]||'Местные жители тепло встретили Верити!'}\nПодарок на память: +${reward} монет и +6 опыта.`);
   }else{
-   // Фотография на память
    const photoEntry=`${place.icon} ${place.name} (${new Date().toLocaleDateString('ru-RU')})`;
    vx.photos.unshift(photoEntry);
    vx.photos=vx.photos.slice(0,12);
@@ -2287,7 +2494,7 @@ window.snap3d=()=>{last=-1e9;frame(performance.now());const i=new Image();i.src=
   $('vxEvOk').onclick=()=>o.remove();
  }
 
- // --- 5. ПАНЕЛЬ ВСЕХ НОВЫХ МОДУЛЕЙ ---
+ // --- 5. ОСНОВНОЙ ХАБ В КЛИКЕРЕ (СУВЕНИРЫ, ПИТОМЕЦ, ЖИВОЙ ОНЛАЙН) ---
  function buildExpansionHub(){
   if($('vxHub'))return;
   const host=$('locClickView');
@@ -2296,18 +2503,8 @@ window.snap3d=()=>{last=-1e9;frame(performance.now());const i=new Image();i.src=
   const hub=document.createElement('div');
   hub.id='vxHub';
   hub.innerHTML=`
-   <div class="vx-card" id="vxSouvenirBox">
-    <h3>🪵 Полка сувениров из поездок</h3>
-    <small style="text-align:center;margin-bottom:6px">Открывайте локации в «Путешествиях» — сувениры автоматически встают на полку и дают бонусы.</small>
-    <div id="vxShelfGrid" class="vx-shelf"></div>
-    <div class="vx-row" style="margin-top:8px">
-     <button type="button" class="vx-btn" id="vxExploreEventBtn">🧭 Исследовать локацию (Событие)</button>
-     <button type="button" class="vx-btn alt" id="vxAlbumBtn">🖼️ Альбом фото (<span id="vxPhotoCnt">0</span>)</button>
-    </div>
-   </div>
-
    <div class="vx-card" id="vxPetBox">
-    <h3>🐾 Питомец-кругляш</h3>
+    <h3>🐾 Питомец-кругляш (стоит рядом с Верити в 3D)</h3>
     <div class="vx-pet-stage">
      <div class="vx-pet-avatar" id="vxPetAvatar">
       <span class="vx-pet-hat" id="vxPetHat"></span>
@@ -2325,33 +2522,26 @@ window.snap3d=()=>{last=-1e9;frame(performance.now());const i=new Image();i.src=
     <div class="vx-row">
      <button type="button" class="vx-btn" id="vxPetFeedBtn">🍓 Покормить (15 🪙)</button>
      <button type="button" class="vx-btn" id="vxPetPlayBtn">🎾 Поиграть</button>
-     <button type="button" class="vx-btn alt" id="vxPetTravelToggle">✈️ Брать в поездки: ДА</button>
+     <button type="button" class="vx-btn alt" id="vxPetTravelToggle">✈️ В поездках: ДА</button>
+     <button type="button" class="vx-btn alt" id="vxPetShowToggle">👀 Рядом с Верити: ДА</button>
     </div>
     <div class="vx-row" id="vxPetColors"></div>
     <div class="vx-row" id="vxPetOutfits"></div>
    </div>
 
-   <div class="vx-card" id="vxKitchenBox">
-    <h3>👨‍🍳 Кухня: собери бургер или пиццу</h3>
-    <div class="vx-row" id="vxKitchenBases"></div>
-    <div class="vx-kitchen-plate" id="vxKitchenPlate">Выбери до 4 ингредиентов ниже</div>
-    <div class="vx-row" id="vxKitchenIngs"></div>
-    <div class="vx-row">
-     <button type="button" class="vx-btn" id="vxCookBtn">🔥 Приготовить и угостить (35 🪙)</button>
-     <button type="button" class="vx-btn alt" id="vxClearPlateBtn">🧹 Очистить</button>
+   <div class="vx-card" id="vxSouvenirBox">
+    <h3>🪵 Полка сувениров из поездок</h3>
+    <small style="text-align:center;margin-bottom:6px">Открывайте локации в «Путешествиях» — сувениры автоматически встают на полку и дают бонусы.</small>
+    <div id="vxShelfGrid" class="vx-shelf"></div>
+    <div class="vx-row" style="margin-top:8px">
+     <button type="button" class="vx-btn" id="vxExploreEventBtn">🧭 Исследовать локацию (Событие)</button>
+     <button type="button" class="vx-btn alt" id="vxAlbumBtn">🖼️ Альбом фото (<span id="vxPhotoCnt">0</span>)</button>
     </div>
-    <small id="vxKitchenResult" style="text-align:center;margin-top:4px"></small>
-   </div>
-
-   <div class="vx-card" id="vxProfBox">
-    <h3>🎭 Профессии и мини-игры</h3>
-    <div class="vx-prof-grid" id="vxProfList"></div>
-    <div id="vxProfGameHost"></div>
    </div>
 
    <div class="vx-card" id="vxOnlineBox">
-    <h3>🌐 Онлайн-рейтинг игроков</h3>
-    <small style="text-align:center;margin-bottom:6px">Живой счётчик игроков и таблица лидеров по капиталу и уровню</small>
+    <h3>🌐 Реальный онлайн-рейтинг</h3>
+    <small style="text-align:center;margin-bottom:6px">Отображаются только реальные активные сессии в этом браузере (откройте игру в соседней вкладке, чтобы увидеть второго игрока в реальном времени).</small>
     <div id="vxLeaderboard"></div>
    </div>
   `;
@@ -2360,6 +2550,8 @@ window.snap3d=()=>{last=-1e9;frame(performance.now());const i=new Image();i.src=
   if(resetBtn)resetBtn.before(hub);
   else host.append(hub);
 
+  mountProfessionsTab();
+  mountKitchenInFeed();
   bindExpansionEvents();
   renderAllExpansion();
  }
@@ -2405,7 +2597,8 @@ window.snap3d=()=>{last=-1e9;frame(performance.now());const i=new Image();i.src=
   $('vxPetMood').textContent=vx.pet.mood;
   $('vxPetTrips').textContent=vx.pet.trips||0;
   $('vxPetTravelTag').textContent=vx.pet.withTravel?'✈️ В поездках':'🏠 Дома';
-  $('vxPetTravelToggle').textContent=`✈️ Брать в поездки: ${vx.pet.withTravel?'ДА':'НЕТ'}`;
+  $('vxPetTravelToggle').textContent=`✈️ В поездках: ${vx.pet.withTravel?'ДА':'НЕТ'}`;
+  $('vxPetShowToggle').textContent=`👀 Рядом с Верити: ${vx.pet.visibleNextToVerity!==false?'ДА':'НЕТ'}`;
 
   const cBox=$('vxPetColors');
   cBox.innerHTML='';
@@ -2415,7 +2608,7 @@ window.snap3d=()=>{last=-1e9;frame(performance.now());const i=new Image();i.src=
    b.className='swatch'+(vx.pet.color===c.id?' sel':'');
    b.style.width='28px';b.style.height='28px';b.style.background=c.bg;
    b.title=c.name;
-   b.onclick=()=>{vx.pet.color=c.id;saveVx();renderPet()};
+   b.onclick=()=>{vx.pet.color=c.id;saveVx();renderPet();syncAllVisuals()};
    cBox.append(b);
   });
 
@@ -2437,10 +2630,11 @@ window.snap3d=()=>{last=-1e9;frame(performance.now());const i=new Image();i.src=
      vx.pet.ownedOutfits.push(o.id);
     }
     vx.pet.outfit=o.id;
-    saveVx();renderPet();
+    saveVx();renderPet();syncAllVisuals();
    };
    oBox.append(b);
   });
+  syncAllVisuals();
  }
 
  function renderKitchen(){
@@ -2495,31 +2689,31 @@ window.snap3d=()=>{last=-1e9;frame(performance.now());const i=new Image();i.src=
 
   if(tags.includes('sweet')&&tags.includes('savory')){
    return{
-    coins:95,xp:6,fat:14,
-    msg:`🤩 «Безумный шедевр!» Сладкое + солёное в одном блюде привели Верити в восторг! Награда: +95 🪙, +6 опыта, +14 упитанности.`
+    coins:95,xp:6,fat:16,
+    msg:`🤩 «Безумный шедевр!» Сладкое + солёное в одном блюде привели Верити в восторг! +16 упитанности, +95 🪙 и +6 опыта.`
    };
   }
   if(tags.includes('spicy')&&tags.includes('chili')){
    return{
-    coins:85,xp:5,fat:10,
-    msg:`🔥 «Огненный дракон!» Верити выдохнул пламя от остроты, но оценил смелость! Награда: +85 🪙, +5 опыта.`
+    coins:85,xp:5,fat:12,
+    msg:`🔥 «Огненный дракон!» Верити выдохнул пламя от остроты, но съел всё до крошки! +12 упитанности, +85 🪙 и +5 опыта.`
    };
   }
   if(uniqueCount>=4){
    return{
-    coins:110,xp:7,fat:18,
-    msg:`👑 «Королевский рецепт!» Все 4 ингредиента разные — идеальный баланс вкуса! Награда: +110 🪙, +7 опыта, +18 упитанности.`
+    coins:110,xp:7,fat:22,
+    msg:`👑 «Королевский рецепт!» Все 4 ингредиента разные — идеальный вкус! +22 упитанности, +110 🪙 и +7 опыта.`
    };
   }
   if(tags.every(t=>t==='fresh')){
    return{
     coins:60,xp:5,fat:6,
-    msg:`🥗 «Фитнес-выбор!» Лёгкий и свежий перекус без лишних калорий! Награда: +60 🪙, +5 опыта.`
+    msg:`🥗 «Фитнес-выбор!» Лёгкий и свежий перекус без лишних калорий! +6 упитанности, +60 🪙 и +5 опыта.`
    };
   }
   return{
-   coins:70,xp:4,fat:12,
-   msg:`😋 Верити с удовольствием съел ${dishName}! Награда: +70 🪙, +4 опыта, +12 упитанности.`
+   coins:70,xp:4,fat:14,
+   msg:`😋 Верити с удовольствием съел ${dishName}! +14 упитанности, +70 🪙 и +4 опыта.`
   };
  }
 
@@ -2541,7 +2735,7 @@ window.snap3d=()=>{last=-1e9;frame(performance.now());const i=new Image();i.src=
    const wearBtn=document.createElement('button');
    wearBtn.type='button';
    wearBtn.className='vx-btn'+(active?'':' alt');
-   wearBtn.textContent=active?'Надето':owned?'Надеть':`${p.cost} 🪙`;
+   wearBtn.textContent=active?'✅ Надето':owned?'Надеть':`${p.cost} 🪙`;
    wearBtn.disabled=!owned&&coins<p.cost;
    wearBtn.onclick=()=>{
     if(!owned){
@@ -2550,9 +2744,9 @@ window.snap3d=()=>{last=-1e9;frame(performance.now());const i=new Image();i.src=
     }
     vx.prof.active=p.id;
     saveVx();
-    applyProfessionVisual();
+    syncAllVisuals();
     renderProfessions();
-    if(V)V.toast(`Образ выбран: ${p.name}`);
+    if(V)V.toast(`Костюм надет на Верити: ${p.name}`);
    };
    btns.append(wearBtn);
 
@@ -2574,11 +2768,11 @@ window.snap3d=()=>{last=-1e9;frame(performance.now());const i=new Image();i.src=
   const V=getV();
   if(!host||!V)return;
   vx.prof.active=profId;
-  applyProfessionVisual();
+  saveVx();
+  syncAllVisuals();
   renderProfessions();
 
   if(profId==='chef'){
-   // Мини-игра повара: собрать заказ из 3 ингредиентов на время
    const order=[0,1,2].map(()=>INGREDIENTS[Math.floor(Math.random()*INGREDIENTS.length)]);
    let step=0;
    host.innerHTML=`<div class="vx-mini-game"><b>👨‍🍳 Смена повара: Собери заказ по порядку!</b><div style="font-size:1.5rem;margin:6px 0">${order.map((o,idx)=>`<span id="ord_${idx}">${o.icon}</span>`).join(' → ')}</div><div class="vx-row" id="chefPad"></div></div>`;
@@ -2601,7 +2795,6 @@ window.snap3d=()=>{last=-1e9;frame(performance.now());const i=new Image();i.src=
     $('chefPad').append(b);
    });
   }else if(profId==='pilot'){
-   // Мини-игра пилота: удержать высоту в коридоре
    let alt=50,ticks=0,score=0;
    host.innerHTML=`<div class="vx-mini-game"><b>✈️ Смена пилота: держи высоту в зелёной зоне (40–60%)</b><div style="margin:8px 0"><progress id="pilotBar" max="100" value="50"></progress><div id="pilotInfo">Высота: 50% · Очки: 0</div></div><button type="button" class="vx-btn" id="pilotUpBtn">⬆️ Набрать высоту</button></div>`;
    $('pilotUpBtn').onpointerdown=()=>{alt=Math.min(100,alt+16)};
@@ -2620,7 +2813,6 @@ window.snap3d=()=>{last=-1e9;frame(performance.now());const i=new Image();i.src=
     }
    },400);
   }else if(profId==='astro'){
-   // Мини-игра космонавта: сбить 5 метеоритов
    let left=5;
    host.innerHTML=`<div class="vx-mini-game"><b>🧑‍🚀 Смена космонавта: сбей все метеориты!</b><div class="vx-row" id="astroField" style="min-height:54px"></div></div>`;
    for(let i=0;i<5;i++){
@@ -2641,25 +2833,14 @@ window.snap3d=()=>{last=-1e9;frame(performance.now());const i=new Image();i.src=
 
  function renderLeaderboard(){
   const host=$('vxLeaderboard');
-  const V=getV();
-  if(!host||!V)return;
-  const st=V.getState();
-  const me={
-   name:`${st.name||'Верити'} (Вы)`,
-   coins:st.total||st.c||0,
-   lvl:st.lvl||1,
-   isMe:true
-  };
-  const board=[...RIVAL_BOTS.map(b=>({
-   name:b.name,
-   coins:b.baseCoins+(vx.online.seedOffset*11),
-   lvl:b.baseLvl,
-   isMe:false
-  })),me].sort((a,b)=>b.coins-a.coins);
-
-  host.innerHTML=board.map((row,idx)=>{
-   const medal=idx===0?'🥇':idx===1?'🥈':idx===2?'🥉':`#${idx+1}`;
-   return `<div class="vx-lb-row${row.isMe?' me':''}"><span>${medal} ${row.name}</span><span>Ур. ${row.lvl} · ${row.coins} 🪙</span></div>`;
+  if(!host)return;
+  const peers=Array.from(livePeers.values()).sort((a,b)=>b.coins-a.coins);
+  const profIcons={none:'',chef:'👨‍🍳',pilot:'✈️',astro:'🧑‍🚀'};
+  host.innerHTML=peers.map((row,idx)=>{
+   const isMe=row.tabId===TAB_ID;
+   const badge=idx===0?'🥇':idx===1?'🥈':idx===2?'🥉':`#${idx+1}`;
+   const pIcon=profIcons[row.prof]||'';
+   return `<div class="vx-lb-row${isMe?' me':''}"><span>${badge} ${pIcon} ${row.name}${isMe?' (Вы)':''} · 🐾 ${row.petName}</span><span>Ур. ${row.lvl} · ${row.coins} 🪙</span></div>`;
   }).join('');
  }
 
@@ -2686,7 +2867,7 @@ window.snap3d=()=>{last=-1e9;frame(performance.now());const i=new Image();i.src=
 
   $('vxPetNameInput').onchange=()=>{
    vx.pet.name=$('vxPetNameInput').value.trim()||'Пушик';
-   saveVx();renderPet();
+   saveVx();renderPet();broadcastPresence();renderLeaderboard();
   };
 
   $('vxPetFeedBtn').onclick=()=>{
@@ -2710,6 +2891,11 @@ window.snap3d=()=>{last=-1e9;frame(performance.now());const i=new Image();i.src=
   $('vxPetTravelToggle').onclick=()=>{
    vx.pet.withTravel=!vx.pet.withTravel;
    saveVx();renderPet();
+  };
+
+  $('vxPetShowToggle').onclick=()=>{
+   vx.pet.visibleNextToVerity=!(vx.pet.visibleNextToVerity!==false);
+   saveVx();renderPet();syncAllVisuals();
   };
 
   $('vxClearPlateBtn').onclick=()=>{
@@ -2737,13 +2923,15 @@ window.snap3d=()=>{last=-1e9;frame(performance.now());const i=new Image();i.src=
    saveVx();
    renderKitchen();
    $('vxKitchenResult').textContent=res.msg;
-   V.toast('Блюдо готово! Проверьте реакцию Верити');
+   V.toast('Блюдо готово! Упитанность Верити выросла');
   };
  }
 
  function renderAllExpansion(){
+  broadcastPresence();
   mountOnlinePill();
-  applyProfessionVisual();
+  updateOnlinePill();
+  syncAllVisuals();
   renderSouvenirs();
   renderPet();
   renderKitchen();
@@ -2751,7 +2939,6 @@ window.snap3d=()=>{last=-1e9;frame(performance.now());const i=new Image();i.src=
   renderLeaderboard();
  }
 
- // Перехват открытия меню путешествий для автоматического события в поездке
  let lastHere=getTrip().here;
  setInterval(()=>{
   const curHere=getTrip().here;
@@ -2766,11 +2953,12 @@ window.snap3d=()=>{last=-1e9;frame(performance.now());const i=new Image();i.src=
    setTimeout(()=>triggerTravelEvent(curHere),650);
   }
   lastHere=curHere;
+  broadcastPresence();
   updateOnlinePill();
   renderLeaderboard();
+  syncAllVisuals();
  },1500);
 
- // Очистка при полном сбросе игры
  const resetBtn=$('reset');
  if(resetBtn){
   resetBtn.addEventListener('click',()=>{
