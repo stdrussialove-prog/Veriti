@@ -4,100 +4,82 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Верити-кликер</title>
-<meta name="description" content="Игра-кликер с жёлтым улыбающимся кругом: копите веритикоины, повышайте уровень, открывайте локации кормления и спортзал, собирайте аксессуары.">
+<meta name="description" content="Игра-кликер с жёлтым улыбающимся кругом: копите веритикоины, повышайте уровень, открывайте локации кормления, спортзал, увлекательные профессии и собирайте аксессуары.">
 <style>
-:root{color-scheme:light;--bg:#ffdbe8;--card:#fff;--ink:#3a1735;--acc:#e8337a;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+:root{color-scheme:light;--bg:#ffdbe8;--card:#fff;--ink:#3a1735;--acc:#e8337a;--shadow:0 8px 24px #4a174022;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#2b1430;--card:#46224c;--ink:#ffeaf4;--acc:#ff6aa4}}
 :root[data-theme=dark]{color-scheme:dark;--bg:#2b1430;--card:#46224c;--ink:#ffeaf4;--acc:#ff6aa4}
 *,*::before,*::after{-webkit-tap-highlight-color:transparent;box-sizing:inherit}
-body{margin:0;background:var(--bg);color:var(--ink);font:600 16px ui-rounded,"Nunito",system-ui,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+body{margin:0;background:var(--bg);color:var(--ink);font:600 16px ui-rounded,"Nunito",system-ui,sans-serif;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;padding-bottom:56px}
 input{user-select:text;-webkit-user-select:text}
-main{max-width:440px;margin:auto;padding:14px;text-align:center}
-.top-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;font-size:.95rem}
-.lvl-pill{background:var(--card);border:2px solid var(--acc);border-radius:999px;padding:4px 12px;font-weight:800}
-.loc-bar{display:flex;gap:8px;margin-bottom:10px}
-.loc-btn{flex:1;background:var(--card);border:2px solid var(--acc);border-radius:16px;padding:8px 10px;font-size:.9rem;font-weight:700}
+main{max-width:440px;margin:auto;padding:16px 14px 28px;text-align:center}
+.top-meta{position:sticky;top:0;z-index:5;padding:8px 0;background:var(--bg);backdrop-filter:blur(8px);display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;font-size:.9rem;flex-wrap:wrap}
+.lvl-pill{background:var(--card);border:2px solid var(--acc);border-radius:999px;padding:4px 11px;font-weight:800;box-shadow:var(--shadow)}
+.loc-bar{display:flex;gap:7px;margin-bottom:10px;flex-wrap:wrap}
+.loc-btn{flex:1;min-width:28%;background:var(--card);border:2px solid var(--acc);border-radius:16px;padding:8px 9px;font-size:.88rem;font-weight:700}
 .loc-btn.active{background:var(--acc);color:#fff}
 .loc-btn:disabled{opacity:.45;cursor:default}
-#coins{font-size:2rem;color:var(--acc)}
-.stage{position:relative;display:inline-block}
-#face{display:block;width:min(70vw,280px);margin:auto;background:none;border:0;padding:0;cursor:pointer;touch-action:none;outline:none}
-#face svg{width:100%}
+#coins{font-size:2rem;color:var(--acc);font-weight:900;letter-spacing:.3px;text-shadow:0 2px 0 #ffffff66}
+.stage{position:relative;display:inline-block;filter:drop-shadow(0 12px 10px #0002);transition:max-width .3s ease}
+body #stage{display:block;position:relative;width:100%;margin:6px auto;aspect-ratio:360/320}
+body #stage #face{position:absolute;left:30.55%;top:44.4%;width:38.9%;margin:0;background:none;border:0;padding:0;cursor:pointer;touch-action:none;outline:none;transform-origin:50% 70%;transition:filter .2s}
+.on3d #stage #face{opacity:0;left:27%;top:30%;width:46%;z-index:2;filter:none}
+body.shop #stage{position:sticky;top:env(safe-area-inset-top,0px);z-index:2;max-width:250px}
+body.gaming #stage{position:sticky;top:env(safe-area-inset-top,0px);z-index:3}
+#gl{position:absolute;inset:0;width:100%;height:100%;border-radius:18px;pointer-events:none}
+.on3d #roomBg{display:none}
+#face svg{width:100%;animation:floaty 3s ease-in-out infinite}
 #face:disabled{cursor:wait;filter:saturate(.5)}
-.pop{position:absolute;left:50%;top:35%;transform:translate(-50%,0);font-size:1.3rem;font-weight:800;color:var(--acc);pointer-events:none;text-shadow:0 2px 0 var(--card)}
+#face:focus-visible{filter:drop-shadow(0 0 10px var(--acc))}
+.pop{position:absolute;left:50%;top:35%;transform:translate(-50%,0);font-size:1.3rem;font-weight:800;color:var(--acc);pointer-events:none;text-shadow:0 2px 0 var(--card);z-index:10}
 .pop.crit{color:#ffb300;font-size:1.6rem}
-.meter-box{background:var(--card);border-radius:14px;padding:10px 12px;margin:10px 0 6px;text-align:left}
+.meter-box,.item,.ach-card{background:var(--card);border-radius:14px;padding:10px 12px;margin:8px 0;text-align:left;box-shadow:var(--shadow)}
 .meter-head{display:flex;justify-content:space-between;align-items:center;font-size:.88rem;margin-bottom:6px;gap:8px}
 .meter-head.rush{color:#e8337a;font-weight:800}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) .meter-head.rush{color:#ff85b5}}
 :root[data-theme=dark] .meter-head.rush{color:#ff85b5}
 progress{width:100%;height:12px;accent-color:var(--acc)}
 progress.rush{accent-color:#ffb300}
+progress.energy{accent-color:#26a69a}
 h2{margin:18px 0 8px;font-size:1.15rem}
-.item{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--card);border-radius:14px;padding:10px 12px;margin-bottom:8px;text-align:left}
+.item{display:flex;justify-content:space-between;align-items:center;gap:8px}
 button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none}
 button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 button:disabled{cursor:default}
+button:not(#face):not(#gold){transition:transform .08s,filter .08s,box-shadow .08s;box-shadow:0 4px 0 #0003}
+button:not(#face):not(#gold):not(:disabled):active{transform:translateY(4px) scale(.96);filter:brightness(.85);box-shadow:0 0 0 #0003}
 .item button,#reset{background:var(--acc);color:#fff;border:0;border-radius:20px;padding:8px 14px;white-space:nowrap}
 .item button:disabled{opacity:.4}
 small{display:block;font-weight:400;opacity:.88}
 .nav{margin-top:10px;width:100%;background:var(--card);border:2px solid var(--acc);border-radius:20px;padding:10px}
-body.shop #face{position:sticky;top:env(safe-area-inset-top,0px);z-index:1;width:160px;background:var(--bg);filter:none}
 .btns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .coin{display:inline-block;width:.9em;height:.9em;vertical-align:-.1em;border-radius:50%;background:#ffd530;border:.12em solid #c98a00;box-shadow:inset 0 0 0 .1em #fff3a0;box-sizing:border-box}
 #name{font:inherit;font-size:1.6rem;font-weight:800;color:inherit;background:none;border:0;border-bottom:2px dashed var(--acc);width:11ch;text-align:center}
 #reset{margin-top:12px;background:none;color:var(--ink);border:2px solid var(--ink)}
-#toast{background:var(--card);border:2px solid var(--acc);border-radius:12px;padding:8px 12px;margin-bottom:10px;font-size:.9rem}
+#toast{background:var(--card);border:2px solid var(--acc);border-radius:12px;padding:8px 12px;margin-bottom:10px;font-size:.9rem;font-weight:700}
 .ach-list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
-.ach-card{background:var(--card);border-radius:14px;padding:10px 12px;text-align:left;opacity:.55;border:1.5px solid transparent}
+.ach-card{opacity:.55;border:1.5px solid transparent}
 .ach-card.done{opacity:1;border-color:var(--acc)}
 .ach-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-weight:800}
 .ach-status{font-size:.82rem;color:var(--acc)}
 .fat-note{margin-top:6px;font-size:.9rem}
-.dev-footer{margin-top:18px;display:flex;justify-content:center}
-#devToggle{font-size:.72rem;padding:4px 10px;border-radius:999px;background:var(--card);border:1px solid var(--acc);opacity:.7;position:relative;z-index:2}
-#devToggle:hover,#devToggle.active{opacity:1;background:var(--acc);color:#fff}
-#devAuthBox,#devPanel{margin-top:12px;background:var(--card);border:2px dashed var(--acc);border-radius:16px;padding:12px;text-align:left}
-#devAuthBox h3,#devPanel h3{margin:0 0 10px;font-size:1rem;text-align:center;color:var(--acc)}
-.dev-row{display:flex;gap:6px;align-items:center;margin-bottom:8px}
-.dev-row input{flex:1;min-width:0;font:inherit;font-size:.9rem;padding:6px 10px;border-radius:10px;border:1.5px solid var(--acc);background:var(--bg);color:var(--ink)}
-.dev-row button{background:var(--acc);color:#fff;border:0;border-radius:10px;padding:7px 12px;font-size:.85rem;font-weight:700;white-space:nowrap}
-.dev-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.dev-grid button{background:var(--acc);color:#fff;border:0;border-radius:12px;padding:8px 10px;font-size:.84rem;font-weight:700}
-.dev-grid button.alt{background:none;color:var(--ink);border:1.5px solid var(--acc)}
-.dev-grid button.danger{background:#c62828;color:#fff}
-</style>
-<style>.swatches{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}.swatch{width:42px;height:42px;border-radius:50%;border:2px solid var(--ink);padding:0}.swatch.sel{outline:4px solid var(--acc);outline-offset:2px}</style>
-<style>
-#mood{font-size:.9rem;min-height:1.3em}
-#room{display:flex;justify-content:center;gap:10px;font-size:2rem;border-bottom:5px solid var(--acc);min-height:2.4rem;margin-bottom:8px}
+.swatches{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.swatch{width:42px;height:42px;border-radius:50%;border:2px solid var(--ink);padding:0}
+.swatch.sel{outline:4px solid var(--acc);outline-offset:2px}
+#mood{font-size:.9rem;min-height:1.3em;margin-top:4px;font-weight:700}
+#speech{min-height:1.5em;margin:3px 0 5px;color:var(--acc);font-weight:800;font-size:.92rem}
 .ov{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:16px;text-align:center}
 #gold{position:fixed;z-index:40;width:56px;height:56px;border-radius:50%;background:#ffd530;border:5px solid #c98a00;padding:0}
 #field{position:relative;width:100%;max-width:420px;height:65vh;overflow:hidden;border:3px solid var(--acc);border-radius:16px;touch-action:none}
 #field svg{position:absolute;bottom:0;width:80px}
 #field b{position:absolute;font-size:34px}
 .go{background:var(--acc);color:#fff;border:0;border-radius:20px;padding:10px 18px}
-</style>
-<style>.dev-footer,#devAuthBox,#devPanel{display:none!important}</style>
-<style>
-body #stage{display:block;position:relative;width:100%;margin:6px auto}
-body #stage #face{position:absolute;left:30.55%;top:44.4%;width:38.9%;margin:0;background:none}
-body.shop #stage{position:sticky;top:env(safe-area-inset-top,0px);z-index:2;max-width:250px}
-#room{display:none}
-</style>
-<style>button:not(#face):not(#gold){transition:transform .08s,filter .08s,box-shadow .08s;box-shadow:0 4px 0 #0003}button:not(#face):not(#gold):not(:disabled):active{transform:translateY(4px) scale(.96);filter:brightness(.85);box-shadow:0 0 0 #0003}</style>
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes softIn{from{opacity:0;transform:translateY(12px)}}
+#locClickView,#shopView,#gymView,#gymGame>*,.ov,#locProfView{animation:softIn .35s ease-out}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-<style>
-/* Обновлённый интерфейс */
-:root{--shadow:0 8px 24px #4a174022}
-main{padding:16px 14px 28px}
-.top-meta{position:sticky;top:0;z-index:5;padding:8px 0;background:var(--bg);backdrop-filter:blur(8px)}
-.lvl-pill{box-shadow:var(--shadow)}
-#coins{font-weight:900;letter-spacing:.3px;text-shadow:0 2px 0 #ffffff66}
-#stage{filter:drop-shadow(0 12px 10px #0002)}
-#face{transform-origin:50% 70%;transition:filter .2s}
-#face:focus-visible{filter:drop-shadow(0 0 10px var(--acc))}
-.meter-box,.item,.ach-card{box-shadow:var(--shadow)}
+/* Ежедневные задания и спортзал */
 #dailyQuestBox{margin:12px 0;padding:13px;background:var(--card);border:2px solid var(--acc);border-radius:16px;text-align:left;box-shadow:var(--shadow)}
 #dailyQuestBox h3{margin:0 0 8px;text-align:center;color:var(--acc)}
 .quest-row{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center;margin:10px 0;font-size:.9rem}
@@ -105,42 +87,27 @@ main{padding:16px 14px 28px}
 .quest-row button{border:0;border-radius:14px;padding:6px 10px;background:var(--acc);color:white;font-weight:800}
 .quest-row button:disabled{opacity:.45}
 .quest-note{font-size:.78rem;opacity:.75;text-align:center}
-#speech{min-height:1.5em;margin:3px 0 5px;color:var(--acc);font-weight:800;font-size:.92rem}
-@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
-#face svg{animation:floaty 3s ease-in-out infinite}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-#fatProgress{margin-top:7px}
 #foodMenu .item{border:1px solid #e8337a33}
 #foodMenu .item button{min-width:94px}
-.loc-bar{flex-wrap:wrap}
-.loc-bar .loc-btn{min-width:28%}
-.gym-hero,.gym-panel,.gym-game{background:var(--card);border-radius:16px;padding:12px;margin:10px 0}
-.gym-room{min-height:145px;border-radius:14px;padding:14px;color:#fff;background:linear-gradient(145deg,#283b63,#6d4ca0);display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
-.gym-sign{font-weight:1000;letter-spacing:3px;font-size:1.15rem;text-shadow:0 2px 5px #111}
-.gym-equipment{font-size:2.2rem;padding:10px 0}
-.gym-level{font-size:.85rem;text-align:right}
-.gym-stats{display:flex;flex-wrap:wrap;justify-content:space-around;gap:8px;margin-top:10px;font-size:.88rem}
+.gym-hero,.gym-panel,.gym-game{background:var(--card);border-radius:16px;padding:12px;margin:10px 0;box-shadow:var(--shadow)}
+.gym-stats{display:flex;flex-wrap:wrap;justify-content:space-around;gap:8px;font-size:.88rem}
 .gym-game{border:2px solid var(--acc);min-height:100px}
 .gym-game button,.gym-panel button{background:var(--acc);color:white;border:0;border-radius:18px;padding:9px 14px;margin:4px}
-.gym-choice{display:flex;justify-content:center;flex-wrap:wrap;gap:7px;margin:10px 0}
-.gym-choice button{min-width:52px;font-size:1.2rem}
-.gym-progress{height:12px;border-radius:9px;background:#8883;overflow:hidden}
-.gym-progress>i{display:block;height:100%;background:var(--acc);width:0}
-.gym-shop-item{display:flex;justify-content:space-between;gap:8px;align-items:center;background:var(--card);padding:10px;border-radius:12px;margin:7px 0;text-align:left}
+.gym-shop-item{display:flex;justify-content:space-between;gap:8px;align-items:center;background:var(--card);padding:10px;border-radius:12px;margin:7px 0;text-align:left;box-shadow:var(--shadow)}
 .gym-shop-item button{background:var(--acc);color:white;border:0;border-radius:15px;padding:7px 10px}
 .gym-shop-item button:disabled{opacity:.45}
-</style>
 
-<style>#gymRoomArt{display:none}body.gaming #stage{position:sticky;top:env(safe-area-inset-top,0px);z-index:3}</style>
-<style>@keyframes softIn{from{opacity:0;transform:translateY(12px)}}#home,#shop,#gymView,#gymGame>*,.ov{animation:softIn .35s ease-out}#stage{transition:max-width .3s ease}</style>
-
-<style id="verity-expansion-css">
+/* Расширение: бодрость, профессии, кухня, питомец, сувениры, онлайн */
 .vx-card{background:var(--card);border:2px solid var(--acc);border-radius:16px;padding:12px;margin:10px 0;text-align:left;box-shadow:var(--shadow)}
 .vx-card h3{margin:0 0 8px;color:var(--acc);text-align:center;font-size:1.05rem}
 .vx-row{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;margin:6px 0}
 .vx-btn{background:var(--acc);color:#fff;border:0;border-radius:16px;padding:7px 12px;font-size:.86rem;font-weight:700}
 .vx-btn.alt{background:var(--bg);color:var(--ink);border:1.5px solid var(--acc)}
+.vx-btn.wake{background:#00897b;color:#fff;animation:pulseWake 1.2s infinite alternate}
+@keyframes pulseWake{from{transform:scale(1)}to{transform:scale(1.05)}}
 .vx-btn:disabled{opacity:.45}
+.vx-energy-bar{background:var(--card);border:2px solid #26a69a;border-radius:14px;padding:8px 11px;margin:6px 0;box-shadow:var(--shadow)}
+.vx-energy-top{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:.85rem;margin-bottom:4px;flex-wrap:wrap}
 .vx-shelf{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}
 .vx-slot{background:var(--bg);border:1.5px dashed var(--acc);border-radius:12px;padding:6px 4px;text-align:center;font-size:.75rem;min-height:54px;display:flex;flex-direction:column;justify-content:center;align-items:center}
 .vx-slot.has{border-style:solid;background:var(--card)}
@@ -151,22 +118,51 @@ main{padding:16px 14px 28px}
 .vx-kitchen-plate{min-height:64px;background:var(--bg);border:2px dashed var(--acc);border-radius:14px;padding:8px;display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;margin:8px 0}
 .vx-ing{background:var(--card);border:1.5px solid var(--acc);border-radius:12px;padding:6px 9px;font-size:.85rem}
 .vx-prof-grid{display:grid;grid-template-columns:1fr;gap:8px}
-.vx-prof-item{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--bg);border-radius:12px;padding:9px 10px}
+.vx-prof-item{display:flex;flex-direction:column;gap:8px;background:var(--bg);border-radius:14px;padding:10px 12px;border:1.5px solid transparent}
+.vx-prof-item.equipped{border-color:var(--acc);background:var(--card)}
+.vx-prof-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.vx-prof-meta{display:flex;justify-content:space-between;align-items:center;font-size:.8rem;gap:8px}
+.vx-prof-xp{height:7px;border-radius:6px;background:#8883;overflow:hidden;flex:1}
+.vx-prof-xp>i{display:block;height:100%;background:var(--acc);transition:width .25s}
 .vx-lb-row{display:flex;justify-content:space-between;align-items:center;padding:6px 9px;border-radius:10px;margin:4px 0;background:var(--bg);font-size:.88rem}
 .vx-lb-row.me{border:2px solid var(--acc);font-weight:800;background:var(--card)}
 .vx-pill{display:inline-flex;align-items:center;gap:6px;background:var(--card);border:1.5px solid var(--acc);border-radius:999px;padding:3px 10px;font-size:.78rem;font-weight:800}
 .vx-dot{width:8px;height:8px;border-radius:50%;background:#2ecc71;box-shadow:0 0 6px #2ecc71}
 #vxRoomShelfBadge{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;margin:4px 0 6px}
-.vx-mini-game{background:var(--bg);border:2px solid var(--acc);border-radius:14px;padding:10px;margin-top:8px;text-align:center}
-.vx-photo-card{background:#fff;color:#222;padding:10px 10px 14px;border-radius:12px;box-shadow:0 8px 20px #0003;max-width:300px;margin:6px auto}
-.vx-photo-frame{background:linear-gradient(135deg,#ffdbe8,#cfe8ff);border-radius:8px;padding:14px;font-size:2.4rem}
-</style>
 
+/* Мини-игры профессий */
+.vx-mini-game{background:var(--bg);border:2px solid var(--acc);border-radius:16px;padding:12px;margin-top:10px;text-align:center;position:relative;overflow:hidden}
+.mg-hud{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:.85rem;font-weight:800;margin-bottom:8px;flex-wrap:wrap}
+.mg-combo{background:#ffb300;color:#2b1400;padding:2px 8px;border-radius:999px;font-size:.8rem}
+.mg-event{background:var(--acc);color:#fff;padding:4px 10px;border-radius:10px;font-size:.82rem;font-weight:800;margin-bottom:8px;animation:softIn .25s ease-out}
+.mg-arena{position:relative;background:var(--card);border:2px dashed var(--acc);border-radius:14px;min-height:190px;padding:10px;margin:8px 0;overflow:hidden;touch-action:none}
+.mg-grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+.mg-bug-cell{height:64px;border-radius:12px;background:var(--bg);border:2px solid #8884;font-size:1.7rem;display:flex;align-items:center;justify-content:center}
+.mg-bug-cell.bug{background:#ffebee;border-color:#e53935;animation:popCell .18s ease-out}
+.mg-bug-cell.gold{background:#fff8e1;border-color:#ffb300;animation:popCell .18s ease-out}
+.mg-bug-cell.shield{background:#e8f5e9;border-color:#43a047}
+@keyframes popCell{from{transform:scale(.7)}to{transform:scale(1)}}
+.mg-road{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;height:190px;position:relative;background:#2f3542;border-radius:12px;padding:6px;overflow:hidden}
+.mg-lane{position:relative;border-right:2px dashed #ffffff44;height:100%}
+.mg-lane:last-child{border-right:0}
+.mg-car{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);font-size:2rem;transition:left .12s ease}
+.mg-obj{position:absolute;left:50%;transform:translateX(-50%);font-size:1.7rem}
+.mg-stream-bar{position:relative;height:28px;border-radius:14px;background:#8883;overflow:hidden;margin:10px 0}
+.mg-stream-zone{position:absolute;top:0;bottom:0;background:#43a047cc;border-radius:8px;transition:left .1s,width .1s}
+.mg-stream-pin{position:absolute;top:0;bottom:0;width:8px;margin-left:-4px;background:#fff;border:2px solid #111;border-radius:4px}
+.mg-chat-feed{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;min-height:66px;align-items:center;margin-top:8px}
+.mg-rank-badge{display:inline-block;padding:4px 12px;border-radius:999px;font-weight:900;font-size:.95rem;margin:6px 0}
+.mg-rank-perfect{background:#ffd54f;color:#3e2723}
+.mg-rank-good{background:#81c784;color:#1b5e20}
+.mg-rank-bad{background:#e0e0e0;color:#424242}
+#fatBadge{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);z-index:60;pointer-events:none;background:var(--card);color:var(--ink);border:2px solid var(--acc);border-radius:20px;padding:5px 11px;font-weight:800;font-size:.9rem;box-shadow:0 2px 8px #0004}
+</style>
 </head>
 <body>
 <div id="loader" role="status"><div class="lf">😊</div><b>Верити-кликер</b><div class="lb"><i></i></div></div>
-<style>#loader{position:fixed;inset:0;z-index:999;background:#ffdbe8;color:#3a1735;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-size:1.5rem;transition:opacity .4s}.lf{font-size:96px;animation:lj .7s infinite alternate ease-in-out}@keyframes lj{to{transform:translateY(-22px) rotate(8deg)}}.lb{width:180px;height:10px;border-radius:5px;background:#fff;overflow:hidden}.lb i{display:block;height:100%;background:#e8337a;animation:lw 1.8s forwards}@keyframes lw{from{width:0}to{width:100%}}</style>
-<script>setTimeout(()=>{const l=document.getElementById('loader');l.style.opacity=0;setTimeout(()=>l.remove(),400)},1900)</script>
+<style>#loader{position:fixed;inset:0;z-index:999;background:#ffdbe8;color:#3a1735;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-size:1.5rem;transition:opacity .4s}.lf{font-size:96px;animation:lj .7s infinite alternate ease-in-out}@keyframes lj{to{transform:translateY(-22px) rotate(8deg)}}.lb{width:180px;height:10px;border-radius:5px;background:#fff;overflow:hidden}.lb i{display:block;height:100%;background:#e8337a;animation:lw 1.1s forwards}@keyframes lw{from{width:0}to{width:100%}}</style>
+<script>setTimeout(()=>{const l=document.getElementById('loader');if(l){l.style.opacity=0;setTimeout(()=>l.remove(),400)}},1150)</script>
+
 <main>
 <div id="toast" hidden></div>
 <div class="top-meta">
@@ -181,6 +177,7 @@ main{padding:16px 14px 28px}
 <label>✏️ <input id="name" maxlength="14" enterkeyhint="done" aria-label="Имя персонажа"></label>
 <div id="coins" aria-live="polite"></div>
 <small id="stats"></small>
+
 <div class="stage" id="stage">
 <button id="face" type="button" aria-label="Нажать на Верити">
 <svg id="veritySvg" viewBox="0 0 240 260">
@@ -236,7 +233,7 @@ main{padding:16px 14px 28px}
 </div>
 <div class="fat-note" id="fatStage">Стадия: Голодный</div>
 <progress id="fatProgress" max="25" value="0" aria-label="Прогресс упитанности"></progress>
-<div class="fat-note" id="feedHint">Нажми на персонажа для обычного перекуса или выбери блюдо ниже. Монеты зарабатываются в локации «Кликер».</div>
+<div class="fat-note" id="feedHint">Нажми на персонажа для обычного перекуса или выбери блюдо ниже. Еда также восстанавливает бодрость Верити!</div>
 </div>
 <h2>🍽️ Меню Верити</h2>
 <div id="foodMenu"></div>
@@ -246,7 +243,6 @@ main{padding:16px 14px 28px}
 
 <section id="gymView" hidden>
 <div class="gym-hero">
- <div class="gym-room" id="gymRoomArt"><div class="gym-sign">VERITY GYM</div><div class="gym-equipment" id="gymEquipment">🏃　🚴　🏋️　🥊</div><div class="gym-level" id="gymRoomLevel">Зал новичка</div></div>
  <div class="gym-stats"><span>💪 Спортуровень: <b id="gymLevel">1</b></span><span>⭐ Опыт: <b id="gymXp">0</b></span><span>🪙 Жетоны: <b id="gymTokens">0</b></span></div>
 </div>
 <div class="gym-game" id="gymGame"><p>Выбери тренажёр, чтобы начать тренировочную мини-игру.</p></div><h2>🏋️ Тренажёры</h2><div id="gymMachines"></div>
@@ -269,43 +265,6 @@ main{padding:16px 14px 28px}
 <h2>Достижения</h2>
 <div id="achsList" class="ach-list"></div>
 </section>
-
-<section id="devAuthBox" hidden>
-<h3>🔐 Вход в режим разработчика</h3>
-<div class="dev-row">
-<input id="devPassInput" type="password" autocomplete="off" placeholder="Введите пароль">
-<button id="devPassSubmit" type="button">Войти</button>
-</div>
-<button id="devAuthCancel" type="button" class="nav" style="margin-top:4px">Отмена</button>
-</section>
-
-<section id="devPanel" hidden>
-<h3>🛠 Режим разработчика</h3>
-<div class="dev-row">
-<input id="devGiveCoinsInput" type="number" min="1" step="1" placeholder="Сколько монет выдать">
-<button id="devGiveCoinsBtn" type="button">Выдать монеты</button>
-</div>
-<div class="dev-row">
-<input id="devSetLvlInput" type="number" min="1" max="999" step="1" placeholder="Какой уровень задать">
-<button id="devSetLvlBtn" type="button">Задать ур.</button>
-</div>
-<div class="dev-grid">
-<button id="devCoins1k" type="button">+1 000 монет</button>
-<button id="devLvl1" type="button">+1 уровень</button>
-<button id="devLvl25" type="button">Установить 25 ур.</button>
-<button id="devRush" type="button">Запустить x2 (30с)</button>
-<button id="devNoCd" class="alt" type="button">Пауза 0с: ВЫКЛ</button>
-<button id="devFat10" type="button">+10 упитанности</button><button id="devFat5000" type="button">Упитанность 1000</button>
-<button id="devAllAcc" type="button">Все аксессуары</button>
-<button id="devAllAchs" type="button">Все достижения</button>
-<button id="devHide" class="alt" type="button">Свернуть окно</button>
-<button id="devDisable" class="danger" type="button">Отключить режим</button>
-</div>
-</section>
-
-<div class="dev-footer">
-<button id="devToggle" type="button" title="Панель разработчика">DEV</button>
-</div>
 </main>
 
 <script>
@@ -314,7 +273,6 @@ main{padding:16px 14px 28px}
 const $=id=>document.getElementById(id);
 const RUSH_MS=30000;
 const FEED_UNLOCK_LVL=25;
-const DEV_PASS='BLUEE';
 
 const UPS=[
  {name:'Тяжёлый клик',info:'+1 веритикоин за нажатие',cost:5,max:50},
@@ -333,6 +291,7 @@ const ACC=[['bow','Бабочка',25],['glasses','Очки',60],['mustache','У
  ['party','Колпак',130],['monocle','Монокль',200],['patch','Пиратская повязка',220],['tie','Галстук',300],['ears','Заячьи ушки',500],['wizard','Шляпа волшебника',1500]];
 const BGS=[null,['#cfe8ff','#fff','#16324f'],['#d8f5d0','#fff','#1d3b16'],['#e8dcff','#fff','#2d1b4e'],['#ffe5c2','#fff','#4a2a08'],['#14163a','#2a2e66','#f1f0ff']];
 const SKINS=[['#ffd530','#8a5a00'],['#ff9ec4','#a8336a'],['#8fd3ff','#1d5f91'],['#a8e66a','#3f7a14'],['#c9a7ff','#5b3a99'],['#ffab66','#99480f']];
+
 function applyColors(){
  const r=document.documentElement.style,b=BGS[s.bg];
  ['--bg','--card','--ink'].forEach((v,i)=>b?r.setProperty(v,b[i]):r.removeProperty(v));
@@ -445,8 +404,7 @@ function hashState(st){
  });
  let h1=0x811c9dc5;
  let h2=0x01000193;
- const salt='verity_guard_v1_';
- const str=salt+payload;
+ const str='verity_guard_v1_'+payload;
  for(let i=0;i<str.length;i++){
   const ch=str.charCodeAt(i);
   h1^=ch;
@@ -464,16 +422,10 @@ function loadEnvelope(){
   const parsed=JSON.parse(rawStr);
   if(parsed&&typeof parsed==='object'&&'data' in parsed&&'sig' in parsed){
    const clean=sanitizeState(parsed.data);
-   if(parsed.sig===hashState(clean)){
-    return{state:clean,migrated:false};
-   }
-   // Если подпись не совпала (например, после обновления формул или ручной правки), спасаем валидные поля без потери прогресса
+   if(parsed.sig===hashState(clean))return{state:clean,migrated:false};
    return{state:clean,migrated:true};
   }
-  // Плавный перенос старого сохранения без подписи вместо полного сброса
-  if(parsed&&typeof parsed==='object'){
-   return{state:sanitizeState(parsed),migrated:true};
-  }
+  if(parsed&&typeof parsed==='object')return{state:sanitizeState(parsed),migrated:true};
   return{state:fresh(),migrated:false};
  }catch(e){
   return{state:fresh(),migrated:false};
@@ -487,8 +439,6 @@ let lastSig=hashState(s);
 let mode='click';
 let prevMode='click';
 let trying=null;
-let devUnlocked=false;
-let devZeroCd=false;
 let lastHitAt=0;
 
 const MAX_FAT=1000;
@@ -504,47 +454,34 @@ function writeEnvelope(){
  s=clean;
  const sig=hashState(s);
  lastSig=sig;
- try{
-  localStorage.setItem(STORAGE_KEY,JSON.stringify({data:s,sig}));
- }catch(e){}
+ try{localStorage.setItem(STORAGE_KEY,JSON.stringify({data:s,sig}))}catch(e){}
 }
 
-const save=()=>{
- s.lastTick=Date.now();
- writeEnvelope();
-};
+const save=()=>{s.lastTick=Date.now();writeEnvelope()};
 
 function verifyIntegrity(){
  try{
   const rawStr=localStorage.getItem(STORAGE_KEY);
-  if(!rawStr)return;
+  if(!rawStr){writeEnvelope();return}
   const parsed=JSON.parse(rawStr);
-  if(!parsed||typeof parsed!=='object'||!('data' in parsed)){
-   writeEnvelope();
-   return;
-  }
+  if(!parsed||typeof parsed!=='object'||!('data' in parsed)){writeEnvelope();return}
   const clean=sanitizeState(parsed.data);
   const expectedSig=hashState(clean);
   if(parsed.sig!==expectedSig){
-   // Переподписываем очищенное состояние, чтобы не сбрасывать прогресс в ноль
-   s=clean;
-   writeEnvelope();
-   $('name').value=s.name;
-   renderAchs();
-   draw();
-   tick();
+   s=clean;writeEnvelope();$('name').value=s.name;renderAchs();draw();tick();
   }else if(hashState(s)!==lastSig){
    lastSig=expectedSig;
   }
  }catch(e){}
 }
+
 const isRush=()=>Date.now()<s.rushUntil;
 const feedUnlocked=()=>s.lvl>=FEED_UNLOCK_LVL;
 function mustTrain(){try{if(s.lvl<FEED_UNLOCK_LVL||s.fat<=800){localStorage.removeItem('verity_must');return false}return localStorage.getItem('verity_must')!==null}catch(e){return false}}
 const xpNeed=lvl=>Math.round(15+(lvl-1)*20+(1.12**(lvl-1))*5);
 const isMaxLightHand=()=>s.lvUp[1]>=UPS[1].max;
 const chargeGoal=()=>isMaxLightHand()?500:100;
-const cd=()=>(isRush()||devZeroCd||isMaxLightHand())?0:Math.max(0.5,5-s.lvUp[1]*.5);
+const cd=()=>(isRush()||isMaxLightHand())?0:Math.max(0.5,5-s.lvUp[1]*.5);
 const price=i=>Math.ceil(UPS[i].cost*1.6**s.lvUp[i]);
 const feedPrice=i=>Math.ceil(FEED_UPS[i].cost*1.55**s.feedLv[i]);
 const fatGain=()=>1+s.feedLv[0];
@@ -559,10 +496,11 @@ const FAT_STAGES=[
 ];
 const fatStage=()=>FAT_STAGES.slice().reverse().find(v=>s.fat>=v.min)||FAT_STAGES[0];
 const FOODS=[
- {id:'snack',name:'🍎 Яблочный перекус',cost:0,fat:2,xp:1,info:'Бесплатно · +2 упитанности'},
- {id:'cake',name:'🍰 Кусочек торта',cost:50,fat:10,xp:2,info:'50 монет · +10 упитанности'},
- {id:'burger',name:'🍔 Бургер',cost:120,fat:20,xp:3,info:'120 монет · +20 упитанности'},
- {id:'pizza',name:'🍕 Пицца',cost:250,fat:35,xp:5,info:'250 монет · +35 упитанности'}
+ {id:'snack',name:'🍎 Яблочный перекус',cost:0,fat:2,xp:1,energy:12,info:'Бесплатно · +2 упитанности · +12% бодрости'},
+ {id:'coffee',name:'☕ Бодрящий латте',cost:35,fat:1,xp:2,energy:45,info:'35 монет · +45% бодрости · +1 упитанности'},
+ {id:'cake',name:'🍰 Кусочек торта',cost:50,fat:10,xp:2,energy:25,info:'50 монет · +10 упитанности · +25% бодрости'},
+ {id:'burger',name:'🍔 Бургер',cost:120,fat:20,xp:3,energy:35,info:'120 монет · +20 упитанности · +35% бодрости'},
+ {id:'pizza',name:'🍕 Пицца',cost:250,fat:35,xp:5,energy:50,info:'250 монет · +35 упитанности · +50% бодрости'}
 ];
 
 function showToast(text){
@@ -570,7 +508,7 @@ function showToast(text){
  t.textContent=text;
  t.hidden=false;
  clearTimeout(showToast.timer);
- showToast.timer=setTimeout(()=>{t.hidden=true},4500);
+ showToast.timer=setTimeout(()=>{t.hidden=true},4200);
 }
 
 function addXp(amount){
@@ -585,11 +523,8 @@ function addXp(amount){
  if(s.lvl>=MAX_LVL)s.xp=0;
  if(leveled){
   ding();
-  if(s.lvl>=FEED_UNLOCK_LVL){
-   showToast(`Уровень ${s.lvl}! Открыта новая локация: «Кормление»!`);
-  }else{
-   showToast(`Новый уровень! Теперь у тебя ${s.lvl} уровень`);
-  }
+  if(s.lvl>=FEED_UNLOCK_LVL)showToast(`Уровень ${s.lvl}! Открыта локация «Кормление»!`);
+  else showToast(`Новый уровень! Теперь у тебя ${s.lvl} уровень`);
  }
 }
 
@@ -602,7 +537,7 @@ function applyOffline(){
   s.c+=gained;
   s.total+=gained;
   addXp(ticks);
-  showToast(`Пока тебя не было, автопоток принёс +${gained} веритикоинов!`);
+  showToast(`Автопоток принёс +${gained} веритикоинов!`);
  }
 }
 
@@ -671,7 +606,7 @@ function tone(from,to,delay,len,type='sine'){
   ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
   const t=ac.currentTime+delay,o=ac.createOscillator(),g=ac.createGain();
   o.type=type;o.frequency.setValueAtTime(from,t);o.frequency.exponentialRampToValueAtTime(to,t+len);
-  g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.25,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+len);
+  g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.22,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+len);
   o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len);
  }catch(e){}
 }
@@ -686,8 +621,8 @@ function syncLocButtons(){
  const unlocked=feedUnlocked();
  $('locFeedBtn').disabled=!unlocked;
  $('locFeedBtn').textContent=unlocked?'🍔 Кормление':'🍔 Кормление (25 ур.)';
- $('locClickBtn').classList.toggle('active',mode==='click'||(mode!=='feed'&&prevMode==='click'));
- $('locFeedBtn').classList.toggle('active',mode==='feed'||(mode!=='click'&&prevMode==='feed'));
+ $('locClickBtn').classList.toggle('active',mode==='click'||(mode!=='feed'&&mode!=='gym'&&prevMode==='click'));
+ $('locFeedBtn').classList.toggle('active',mode==='feed'||(mode!=='click'&&mode!=='gym'&&prevMode==='feed'));
  $('locGymBtn').classList.toggle('active',mode==='gym');
  $('locGymBtn').disabled=!unlocked;
  $('locGymBtn').textContent=unlocked?'🏋️ Gym':'🏋️ Gym (25 ур.)';
@@ -702,10 +637,7 @@ function syncLocButtons(){
 function setMode(next){
  if(mustTrain()&&(next==='click'||next==='feed')){showToast('Сначала спортзал! Нужно похудеть до 800.');return}
  if(next==='gym'&&!feedUnlocked()){showToast(`Спортзал откроется на ${FEED_UNLOCK_LVL} уровне!`);return}
- if(next==='feed'&&!feedUnlocked()){
-  showToast(`Локация «Кормление» откроется на ${FEED_UNLOCK_LVL} уровне!`);
-  return;
- }
+ if(next==='feed'&&!feedUnlocked()){showToast(`Локация «Кормление» откроется на ${FEED_UNLOCK_LVL} уровне!`);return}
  if(next==='click'||next==='feed')prevMode=next;
  if(next==='gym')prevMode='gym';
  trying=null;
@@ -724,7 +656,7 @@ function coins(){
  const passiveText=s.lvUp[2]?` · +${s.lvUp[2]}/5с`:'';
  const rushText=isRush()?' · АКТИВЕН x2 БЕЗ ПАУЗЫ!':'';
  if(mode==='feed'){
-  $('stats').textContent=`веритикоинов · монеты копятся только в локации «Кликер»`;
+  $('stats').textContent=`веритикоинов · монеты копятся в «Кликер» и на сменах профессий`;
  }else{
   $('stats').textContent=`веритикоинов · ${baseClick} за клик · пауза ${cd()} с${critText}${passiveText}${rushText}`;
  }
@@ -740,18 +672,19 @@ function draw(){
  if(foodHost){
   foodHost.innerHTML='';
   FOODS.forEach(food=>{
-   const full=s.fat>=1000;
-   const infoText=full?'Максимум (1000) — пора в спортзал 🏋️':food.info;
+   const full=s.fat>=1000&&food.id!=='coffee';
+   const infoText=full?'Максимум упитанности (1000) — пора в спортзал 🏋️':food.info;
    row(foodHost,food.name,infoText,food.cost===0?'Бесплатно':food.cost+' <i class="coin"></i>',full||s.c<food.cost,()=>{
-    if(s.fat>=1000){showToast('Верити уже достиг максимальной стадии!');return}
+    if(full)return;
     if(s.c<food.cost)return;
     s.c-=food.cost;
     const gain=Math.min(food.fat,1000-s.fat);
     s.fat+=gain;s.feeds++;addXp(food.xp);
+    if(window.verityEnergy&&food.energy)window.verityEnergy.restore(food.energy);
     feedSound();checkAchs();applyBodyShape();
     popGain(`+${gain} упитанности`,false,.5);
     save();draw();tick();
-    showToast(`${food.name}: +${gain} к упитанности!`);
+    showToast(`${food.name}: +${gain} упитанности и +${food.energy||15}% бодрости!`);
    });
   });
  }
@@ -791,6 +724,10 @@ function draw(){
 }
 
 function handleSingleHit(xRatio){
+ // Если Верити дремала, первый же клик мягко будит его и восстанавливает немного бодрости
+ if(window.verityEnergy&&window.verityEnergy.isSleeping()){
+  window.verityEnergy.wake(25);
+ }
  if(mode==='gym'){
   showToast('Выбери тренажёр ниже, чтобы тренироваться!');
   return;
@@ -806,21 +743,17 @@ function handleSingleHit(xRatio){
   if(plusFat<=0){showToast('Верити уже достиг максимальной стадии!');return}
   s.fat+=plusFat;
   s.feeds++;
+  if(window.verityEnergy)window.verityEnergy.restore(10);
   addXp(1+s.feedLv[2]);
   applyBodyShape();
   popGain(`+${plusFat} к упитанности`,false,xRatio);
-  $('face').animate([
-   {transform:'scale(1)'},
-   {transform:'scale(1.12, 0.92)'},
-   {transform:'scale(.96, 1.04)'},
-   {transform:'scale(1)'}
-  ],280);
+  $('face').animate([{transform:'scale(1)'},{transform:'scale(1.12, 0.92)'},{transform:'scale(.96, 1.04)'},{transform:'scale(1)'}],280);
   return;
  }
 
  verifyIntegrity();
  const nowMs=Date.now();
- const noPause=isRush()||devZeroCd||isMaxLightHand();
+ const noPause=isRush()||isMaxLightHand();
  if(!noPause&&nowMs<s.ready)return;
  if(noPause&&nowMs-lastHitAt<25)return;
  lastHitAt=nowMs;
@@ -847,7 +780,7 @@ function handleSingleHit(xRatio){
    s.rushes++;
    s.ready=0;
    rushSound();
-   showToast(`Шкала заряжена до ${goal}! 30 секунд множителя x2 без паузы между кликами!`);
+   showToast(`Шкала заряжена до ${goal}! 30 секунд множителя x2 без паузы!`);
   }else{
    s.ready=Date.now()+cd()*1000;
   }
@@ -859,8 +792,6 @@ function handleSingleHit(xRatio){
  $('face').animate([{transform:'scale(1)'},{transform:'scale(.88)'},{transform:'scale(1.06)'},{transform:'scale(1)'}],(rushActive||isMaxLightHand())?160:350);
 }
 
-// Pointer Events обрабатывают касания и мышь единообразно и не создают
-// повторный синтетический click после touch на мобильных устройствах.
 const face=$('face');
 face.style.touchAction='none';
 function registerFaceHit(clientX){
@@ -875,7 +806,6 @@ face.addEventListener('pointerdown',e=>{
  if(e.cancelable)e.preventDefault();
  registerFaceHit(e.clientX);
 });
-// Кнопка остаётся доступной с клавиатуры и для вспомогательных технологий.
 face.addEventListener('keydown',e=>{
  if(e.repeat||!['Enter',' '].includes(e.key))return;
  e.preventDefault();
@@ -928,105 +858,6 @@ function tick(){
  }
 }
 
-// Режим разработчика
-function submitDevPass(){
- const val=($('devPassInput').value||'').trim().toUpperCase();
- if(val===DEV_PASS){
-  devUnlocked=true;
-  $('devPassInput').value='';
-  $('devAuthBox').hidden=true;
-  $('devPanel').hidden=false;
-  $('devToggle').classList.add('active');
-  ding();
-  showToast('Режим разработчика активирован!');
- }else{
-  showToast('Неверный пароль!');
- }
-}
-
-$('devToggle').addEventListener('click',()=>{
- if(devUnlocked){
-  const willShow=$('devPanel').hidden;
-  $('devPanel').hidden=!willShow;
-  $('devAuthBox').hidden=true;
-  $('devToggle').classList.toggle('active',willShow);
-  if(willShow)$('devPanel').scrollIntoView({behavior:'smooth',block:'nearest'});
-  return;
- }
- const authOpen=!$('devAuthBox').hidden;
- $('devAuthBox').hidden=authOpen;
- $('devPanel').hidden=true;
- if(!authOpen){
-  $('devAuthBox').scrollIntoView({behavior:'smooth',block:'nearest'});
-  setTimeout(()=>$('devPassInput').focus(),50);
- }
-});
-
-$('devPassSubmit').addEventListener('click',submitDevPass);
-$('devPassInput').addEventListener('keydown',e=>{if(e.key==='Enter')submitDevPass()});
-$('devAuthCancel').addEventListener('click',()=>{$('devAuthBox').hidden=true});
-
-$('devGiveCoinsBtn').addEventListener('click',()=>{
- const val=Math.floor(Number($('devGiveCoinsInput').value));
- if(!val||val<1){showToast('Введите число больше 0');return}
- s.c+=val;
- s.total+=val;
- checkAchs();
- save();
- draw();
- showToast(`Выдано +${val} веритикоинов`);
-});
-
-$('devSetLvlBtn').addEventListener('click',()=>{
- const target=Math.floor(Number($('devSetLvlInput').value));
- if(!target||target<1){showToast('Введите уровень от 1 и выше');return}
- s.lvl=target;
- s.xp=0;
- checkAchs();
- save();
- draw();
- tick();
- showToast(`Установлен ${s.lvl} уровень`);
-});
-
-$('devHide').addEventListener('click',()=>{
- $('devPanel').hidden=true;
- $('devToggle').classList.remove('active');
-});
-
-$('devDisable').addEventListener('click',()=>{
- devUnlocked=false;
- devZeroCd=false;
- $('devNoCd').textContent='Пауза 0с: ВЫКЛ';
- $('devPanel').hidden=true;
- $('devAuthBox').hidden=true;
- $('devToggle').classList.remove('active');
- draw();
- tick();
- showToast('Режим разработчика отключён. Для повторного входа снова понадобится пароль.');
-});
-
-$('devCoins1k').addEventListener('click',()=>{s.c+=1000;s.total+=1000;checkAchs();save();draw();showToast('+1 000 монет')});
-$('devLvl1').addEventListener('click',()=>{s.lvl++;s.xp=0;checkAchs();save();draw();tick();showToast(`Уровень ${s.lvl}`)});
-$('devLvl25').addEventListener('click',()=>{s.lvl=Math.max(s.lvl,25);s.xp=0;checkAchs();save();draw();tick();showToast('Установлен 25 уровень!')});
-$('devRush').addEventListener('click',()=>{s.charge=0;s.rushUntil=Date.now()+RUSH_MS;s.rushes++;s.ready=0;rushSound();checkAchs();save();draw();tick();showToast('Запущен режим x2 на 30 с!')});
-$('devNoCd').addEventListener('click',e=>{
- devZeroCd=!devZeroCd;
- if(devZeroCd)s.ready=0;
- e.target.textContent=`Пауза 0с: ${devZeroCd?'ВКЛ':'ВЫКЛ'}`;
- draw();tick();
-});
-$('devFat5000').addEventListener('click',()=>{s.fat=1000;checkAchs();save();draw();tick()});
-$('devFat10').addEventListener('click',()=>{if(s.fat>=MAX_FAT){s.fat=MAX_FAT;checkAchs();save();draw();tick();showToast('Максимум упитанности — 1000');return}s.fat=Math.min(MAX_FAT,s.fat+10);checkAchs();save();draw();tick();showToast('+10 к упитанности')});
-$('devAllAcc').addEventListener('click',()=>{
- ACC.forEach(([id])=>{if(!s.own.includes(id))s.own.push(id)});
- checkAchs();save();draw();showToast('Все аксессуары разблокированы!');
-});
-$('devAllAchs').addEventListener('click',()=>{
- ACHS.forEach(a=>{if(!s.achs.includes(a.id))s.achs.push(a.id)});
- renderAchs();save();showToast('Все достижения открыты!');
-});
-
 setInterval(tick,100);
 setInterval(()=>{
  if(s.lvUp[2]){
@@ -1043,17 +874,11 @@ setInterval(()=>{
 let sure=false;
 $('reset').onclick=e=>{
  if(!sure){sure=true;e.target.textContent='Точно стереть всё? Нажмите ещё раз';setTimeout(()=>{sure=false;e.target.textContent='Начать заново'},3000);return}
- // Полный сброс обоих хранилищ: прогресс, задания, секреты, награды,
- // ежедневная серия, комната и состояние мини-игры.
  try{
-  localStorage.removeItem(STORAGE_KEY);
-  localStorage.removeItem('verity_extra');
-  localStorage.removeItem('verity_must');
-  localStorage.removeItem('verity_emo');
+  ['chmok','verity_extra','verity_must','verity_emo','verity_travel','verity_expansion_v2','verity_live_registry'].forEach(k=>localStorage.removeItem(k));
  }catch(err){}
- s=fresh();sure=false;try{['verity_extra','verity_must','verity_emo','verity_travel'].forEach(k=>localStorage.removeItem(k))}catch(err){}setTimeout(()=>location.reload(),300);
- // Перезагрузка пересоздаёт ежедневные кнопки и все таймеры из чистого состояния.
- location.reload();
+ s=fresh();sure=false;
+ setTimeout(()=>location.reload(),200);
 };
 
 $('locClickBtn').onclick=()=>setMode('click');
@@ -1071,7 +896,7 @@ $('name').onkeydown=e=>{if(e.key==='Enter')$('name').blur()};
 
 window.verityBridge={
  getState:()=>s,
- earn:n=>{s.c+=n;save();draw()},
+ earn:n=>{s.c+=n;s.total+=n;save();draw()},
  toast:t=>showToast(t),
  spend:(cost)=>{
   const n=Math.max(0,Math.floor(Number(cost)||0));
@@ -1092,8 +917,10 @@ window.verityBridge={
   save();
   draw();
   tick();
- }
+ },
+ syncVisuals:()=>{save();draw();tick()}
 };
+
 writeEnvelope();
 applyOffline();
 named();
@@ -1102,29 +929,115 @@ setMode('click');
 draw();
 tick();
 checkAchs();
-if(loaded.migrated){
- showToast('Сохранение восстановлено и обновлено под текущую версию игры!');
-}
 setInterval(()=>{
- if(enforceFatCap()){
-  save();
-  applyBodyShape();
-  draw();
-  tick();
-  showToast('Упитанность сброшена до максимума 1000!');
- }
+ if(enforceFatCap()){save();applyBodyShape();draw();tick()}
 },400);
 setInterval(verifyIntegrity,1500);
+
+// Вспомогательные механики: спортзал, комната, задания дня, путешествия, сбалансированная бодрость
 (()=>{
-let x={day:'',streak:0,room:[],played:0,sec:[],wall:0,floor:0,off:[],gymXp:0,gymTokens:0,gymBest:{},gymOwned:[],gymTaskDay:'',gymTaskCount:0,gymTaskClaimed:false,gymSound:true};
+let x={day:'',streak:0,room:[],played:0,sec:[],wall:0,floor:0,off:[],gymXp:0,gymTokens:0,gymBest:{},gymOwned:[],gymTaskDay:'',gymTaskCount:0,gymTaskClaimed:false,gymSound:true,energy:100,sleeping:false};
 try{x={...x,...JSON.parse(localStorage.getItem('verity_extra'))}}catch(e){}
+x.energy=typeof x.energy==='number'&&Number.isFinite(x.energy)?Math.max(0,Math.min(100,x.energy)):100;
+x.sleeping=!!x.sleeping;
 const keep=()=>{try{localStorage.setItem('verity_extra',JSON.stringify(x))}catch(e){}};
 const el=(tag,props={},parent)=>{const n=Object.assign(document.createElement(tag),props);if(parent)parent.append(n);return n};
-const pay=n=>{s.c+=n;save();draw()};
+const pay=n=>{s.c+=n;s.total+=Math.max(0,n);save();draw()};
 const clone=()=>{const c=$('veritySvg').cloneNode(true);c.removeAttribute('id');return c};
-
 const say=t=>showToast(t);
-// Отдельная система спортивного прогресса хранится в verity_extra
+
+// --- СБАЛАНСИРОВАННАЯ СИСТЕМА БОДРОСТИ (БЕЗ БЫСТРОГО ЗАСЫПАНИЯ) ---
+const mood=el('div',{id:'mood'});
+const energyCard=el('div',{className:'vx-energy-bar'});
+energyCard.innerHTML=`
+ <div class="vx-energy-top">
+  <span id="vxEnergyLabel">⚡ Бодрость: <b>100%</b> · 😊 Верити полон сил</span>
+  <div style="display:flex;gap:5px;align-items:center">
+   <button type="button" class="vx-btn alt" id="vxCoffeeBtn" style="padding:4px 9px;font-size:.78rem">☕ Кофе (20 🪙)</button>
+   <button type="button" class="vx-btn wake" id="vxWakeBtn" style="padding:4px 10px;font-size:.78rem" hidden>🔔 Разбудить</button>
+  </div>
+ </div>
+ <progress id="vxEnergyProg" class="energy" max="100" value="100" style="height:9px"></progress>
+`;
+$('stage').after(mood,energyCard);
+
+function renderEnergyUI(){
+ const eVal=Math.round(x.energy);
+ const prog=$('vxEnergyProg');
+ const lbl=$('vxEnergyLabel');
+ const wakeBtn=$('vxWakeBtn');
+ const coffeeBtn=$('vxCoffeeBtn');
+ if(prog)prog.value=eVal;
+ if(x.sleeping){
+  mood.textContent='😴 Спит и восстанавливает силы… нажмите «Разбудить» в любой момент';
+  $('eyes').style.transform='scaleY(.12)';
+  if(lbl)lbl.innerHTML=`😴 Сон · Бодрость: <b>${eVal}%</b> (+5%/сек)`;
+  if(wakeBtn)wakeBtn.hidden=false;
+ }else{
+  $('eyes').style.transform='';
+  const stateTxt=eVal>60?'😊 Бодр и готов к приключениям':eVal>25?'🙂 Хорошее самочувствие':'🥱 Немного устал (можно выпить кофе)';
+  mood.textContent=stateTxt;
+  if(lbl)lbl.innerHTML=`⚡ Бодрость: <b>${eVal}%</b> · ${stateTxt}`;
+  if(wakeBtn)wakeBtn.hidden=true;
+ }
+ if(coffeeBtn)coffeeBtn.disabled=s.c<20||eVal>=100;
+}
+
+window.verityEnergy={
+ get:()=>x.energy,
+ isSleeping:()=>x.sleeping,
+ spend:(amt)=>{
+  if(x.sleeping)x.sleeping=false;
+  x.energy=Math.max(0,x.energy-Math.max(0,Number(amt)||0));
+  if(x.energy<=0){
+   x.energy=0;
+   x.sleeping=true;
+   say('😴 Верити прилёг вздремнуть после насыщенной смены! Нажмите «Разбудить», если хотите продолжить сразу.');
+  }
+  keep();renderEnergyUI();
+ },
+ restore:(amt)=>{
+  x.energy=Math.min(100,x.energy+Math.max(0,Number(amt)||0));
+  if(x.energy>=20)x.sleeping=false;
+  keep();renderEnergyUI();
+ },
+ wake:(bonus=25)=>{
+  x.sleeping=false;
+  x.energy=Math.min(100,Math.max(x.energy,15)+bonus);
+  tone(440,660,0,.14,'triangle');
+  keep();renderEnergyUI();
+  say(`🔔 Верити проснулся! Бодрость: ${Math.round(x.energy)}%`);
+ }
+};
+
+$('vxWakeBtn').onclick=()=>window.verityEnergy.wake(30);
+$('vxCoffeeBtn').onclick=()=>{
+ if(s.c<20){say('Нужно 20 веритикоинов на эспрессо!');return}
+ s.c-=20;save();draw();
+ window.verityEnergy.restore(55);
+ tone(520,780,0,.12,'sine');
+ say('☕ Бодрящий кофе выпит! +55% к бодрости');
+};
+
+// Очень мягкая фоновая динамика: пассивно тратится всего 1% раз в 25 секунд (полный цикл >40 минут!),
+// а во сне быстро восстанавливается по 5% в секунду.
+setInterval(()=>{
+ if(document.hidden)return;
+ if(x.sleeping){
+  x.energy=Math.min(100,x.energy+5);
+  if(x.energy>=100){
+   x.sleeping=false;
+   say('✨ Верити полностью выспался и полон энергии!');
+  }
+  keep();renderEnergyUI();
+ }else{
+  x.energy=Math.max(5,x.energy-0.04); // всего ~2.4% в минуту при полном бездействии, сама никогда не вырубается на ровном месте
+  keep();renderEnergyUI();
+ }
+},1000);
+renderEnergyUI();
+
+// --- СПОРТЗАЛ ---
 x.gymXp=Math.max(0,Number(x.gymXp)||0);
 x.gymTokens=Math.max(0,Number(x.gymTokens)||0);
 x.gymBest=x.gymBest||{};x.gymOwned=x.gymOwned||[];
@@ -1136,8 +1049,6 @@ const gymItems=[
  {id:'trophy',name:'Золотой кубок',emoji:'🏆',cost:90}
 ];
 const gymLevel=()=>Math.min(50,1+Math.floor(x.gymXp/100));
-const gymNames=['Зал новичка','Небольшой фитнес-клуб','Спортивный центр','Премиум-арена','Легендарный VERITY GYM'];
-const gymTier=()=>Math.min(4,Math.floor((gymLevel()-1)/10));
 function gymReward(machine,score){
  const xp=Math.max(5,Math.round(score*2)),tokens=Math.max(1,Math.floor(score/3)+2);
  x.gymXp+=xp;x.gymTokens+=tokens;
@@ -1146,19 +1057,16 @@ function gymReward(machine,score){
  if(x.gymTaskDay!==today){x.gymTaskDay=today;x.gymTaskCount=0;x.gymTaskClaimed=false}
  x.gymTaskCount++;
  if(x.gymTaskCount===3&&!x.gymTaskClaimed){x.gymTaskClaimed=true;x.gymTokens+=15;say('Задание тренера выполнено! Бонус +15 жетонов!')}
- const burn=Math.min(s.fat,mustTrain()?40+score:5+Math.floor(score/5));if(burn>0){s.fat-=burn;save();draw();setTimeout(()=>say(`Сожжено ${burn} ед. упитанности 🔥`),1600)}
+ const burn=Math.min(s.fat,mustTrain()?40+score:5+Math.floor(score/5));
+ if(burn>0){s.fat-=burn;save();draw();setTimeout(()=>say(`Сожжено ${burn} ед. упитанности 🔥`),1600)}
+ window.verityEnergy.spend(8); // умеренный расход 8% за тренировку
  keep();ding();
  say(`Тренировка завершена! +${xp} спорт. опыта и +${tokens} жетонов`);
  renderGym();
 }
 function renderGym(){
  if(!$('gymMachines'))return;
- const lvl=gymLevel(),tier=gymTier();
- $('gymLevel').textContent=lvl;$('gymXp').textContent=x.gymXp;$('gymTokens').textContent=x.gymTokens;
- $('gymRoomLevel').textContent=gymNames[tier];
- const themes=['linear-gradient(145deg,#283b63,#6d4ca0)','linear-gradient(145deg,#246b70,#42a68b)','linear-gradient(145deg,#553b78,#b16ba8)','linear-gradient(145deg,#293b53,#d08b42)','linear-gradient(145deg,#1d2348,#e0a52e)'];
- $('gymRoomArt').style.background=themes[tier];
- $('gymEquipment').textContent=tier===0?'🏃　🚴':tier===1?'🏃　🚴　🏋️':tier===2?'🏃　🚴　🏋️　🥊':tier===3?'🏃　🚴　🏋️　🥊　🏆':'🏃　🚴　🏋️　🥊　👑';
+ $('gymLevel').textContent=gymLevel();$('gymXp').textContent=x.gymXp;$('gymTokens').textContent=x.gymTokens;
  const machines=[
   ['tread','🏃 Беговая дорожка','Бег с препятствиями: вовремя прыгайте.'],
   ['bike','🚴 Велотренажёр','Темп: удерживайте скорость в зоне.'],
@@ -1257,8 +1165,6 @@ function startGymGame(id){
  host.style.scrollMarginTop=$('stage').offsetHeight+8+'px';host.scrollIntoView({behavior:'smooth'});
 }
 $('gymSound').onclick=()=>{x.gymSound=!x.gymSound;keep();renderGym()};
-
-const mood=el('div',{id:'mood'}),room=el('div',{id:'room'});$('stage').after(mood,room);
 $('locGymBtn').addEventListener('click',()=>renderGym());
 const note=el('div',{id:'mustNote'});note.style.cssText='margin:8px 0;padding:10px;border-radius:14px;background:var(--acc);color:#fff;font-weight:800';$('gymView').prepend(note);
 $('face').addEventListener('click',e=>{if(mustTrain())e.stopImmediatePropagation()},true);
@@ -1266,7 +1172,7 @@ function mustCheck(){
  let start=null;try{start=localStorage.getItem('verity_must')}catch(e){return}
  if(start===null&&s.fat>=1000){start=String(gymLevel());localStorage.setItem('verity_must',start);say('Верити наелся! Срочно в спортзал 🏋️')}
  if(start!==null&&s.fat<=800){
-  localStorage.removeItem('verity_must');const buff=gymLevel()>+start,prize=buff?1000:300;s.c+=prize;save();draw();
+  localStorage.removeItem('verity_must');const buff=gymLevel()>+start,prize=buff?1000:300;s.c+=prize;s.total+=prize;save();draw();
   say(buff?`Похудел и накачался! +${prize} 💪`:`Похудел! +${prize}`);start=null;
  }
  note.hidden=start===null;
@@ -1277,20 +1183,14 @@ function mustCheck(){
  syncLocButtons();
 }
 setInterval(mustCheck,700);
-let last=Date.now();
 renderGym();
-function feel(){
- const idle=(Date.now()-last)/1000,sleep=idle>30;
- mood.textContent=sleep?'😴 Спит… разбудите нажатием':idle>12?'🥱 Скучает':'😊 Доволен';
- $('eyes').style.transform=sleep?'scaleY(.1)':'';
-}
-$('face').addEventListener('pointerdown',()=>{last=Date.now();feel()});
-setInterval(()=>{feel();secrets()},1000);
-function secrets(){
+
+setInterval(()=>{
  const found=(id,n,t)=>{if(!x.sec.includes(id)){x.sec.push(id);keep();pay(n);say(`Секрет: ${t} +${n}`)}};
  if(s.name.toLowerCase()==='король')found('king',100,'Ваше величество!');
  if(['hat','monocle','mustache'].every(i=>s.on.includes(i)))found('gent',300,'Настоящий джентльмен!');
-}
+},1200);
+
 function golden(){
  setTimeout(golden,40000+Math.random()*50000);
  if(document.hidden||document.querySelector('.ov'))return;
@@ -1300,6 +1200,7 @@ function golden(){
  g.onpointerdown=()=>{const n=20+s.lvl*5;g.remove();ding();pay(n);say('Золотая монетка: +'+n)};
 }
 setTimeout(golden,15000);
+
 const nav=$('openShop'),btn=(text,fn)=>{const b=el('button',{type:'button',className:'nav',textContent:text,onclick:fn});nav.before(b);return b};
 const today=new Date().toDateString();
 if(x.day!==today){
@@ -1308,7 +1209,7 @@ if(x.day!==today){
   const n=25*Math.min(x.streak,7);ding();pay(n);say(`День ${x.streak} подряд: +${n}`);b.remove();
  });
 }
-// Ежедневные задания и награды за важные уровни
+
 const questBox=el('section',{id:'dailyQuestBox'},$('openShop').parentNode);
 $('openShop').before(questBox);
 questBox.innerHTML='<h3>📜 Задания дня</h3><div id="questRows"></div><div class="quest-note">Задания обновляются каждый день. Награда выдаётся один раз.</div>';
@@ -1326,26 +1227,19 @@ function drawQuests(){
  const host=$('questRows');if(!host)return;host.innerHTML='';
  QUESTS.forEach(q=>{
   const progress=Math.min(q.goal,questProgress(q)),claimed=x.questClaimed.includes(q.id),row=el('div',{className:'quest-row'},host);
-  const label=el('span',{textContent:`${q.title} · ${progress}/${q.goal}`},row);
+  el('span',{textContent:`${q.title} · ${progress}/${q.goal}`},row);
   const action=el('button',{textContent:claimed?'Получено':progress>=q.goal?`Забрать +${q.reward}`:`+${q.reward}`,disabled:claimed||progress<q.goal},row);
-  const bar=el('progress',{max:q.goal,value:progress},row);
+  el('progress',{max:q.goal,value:progress},row);
   action.onclick=()=>{if(claimed||progress<q.goal)return;x.questClaimed.push(q.id);keep();ding();pay(q.reward);say(`Задание выполнено: +${q.reward} веритикоинов`);drawQuests()};
  });
 }
 setInterval(drawQuests,1000);drawQuests();
-const milestoneRewards={10:100,25:250,50:500,100:1500,250:5000,500:12000};
-x.milestones=x.milestones||[];
-function checkMilestones(){
- for(const [level,reward] of Object.entries(milestoneRewards)){
-  const n=Number(level);if(s.lvl>=n&&!x.milestones.includes(n)){x.milestones.push(n);keep();pay(reward);say(`🎉 Рубеж ${n} уровня! Бонус +${reward} веритикоинов!`)}
- }
-}
-setInterval(checkMilestones,1500);checkMilestones();
-// Персонаж иногда обращается к игроку
-const speech=el('div',{id:'speech',textContent:'Привет! Давай прокачаемся!'});
+
+const speech=el('div',{id:'speech',textContent:'Привет! Выбирай профессию или кликай!'});
 $('stage').after(speech);
-const phrases=['Не забудь заглянуть в задания дня!','Интересно, какой аксессуар мне подойдёт?','Каждый клик приближает нас к новой цели!','Поймай золотую монетку, если увидишь её!','У меня сегодня отличное настроение!','Спасибо за игру! ⭐'];
+const phrases=['Не забудь заглянуть в задания дня!','Попробуй новую смену в разделе «Профессии»!','Каждый клик приближает нас к новой цели!','Поймай золотую монетку, если увидишь её!','У меня сегодня отличное настроение!','Спасибо за игру! ⭐'];
 setInterval(()=>{if(!document.hidden&&Math.random()<.22)speech.textContent=phrases[Math.random()*phrases.length|0]},9000);
+
 function overlay(){const o=el('div',{className:'ov'},document.body);return o}
 btn('🍩 Мини-игра «Лови еду»',()=>{
  const wait=Math.ceil((x.played+120000-Date.now())/1000);
@@ -1376,13 +1270,14 @@ btn('🍩 Мини-игра «Лови еду»',()=>{
   info.textContent=`Готово! Награда: ${score} веритикоинов`;quit.textContent='Забрать и выйти';
  })(prev);
 });
+
 const ROOM=[['🪴',100,'Цветок','<path d="M22 262h34l-6 34H28z" fill="#c4623a"/><g fill="#3f9142"><ellipse cx="39" cy="235" rx="10" ry="30"/><ellipse cx="25" cy="245" rx="9" ry="24" transform="rotate(-35 25 245)"/><ellipse cx="53" cy="245" rx="9" ry="24" transform="rotate(35 53 245)"/></g>'],
 ['🖼️',200,'Картина','<rect x="34" y="50" width="76" height="60" fill="#bfe6ff" stroke="#8a5a2b" stroke-width="7"/><path d="M38 106l26-32 16 18 12-10 14 24z" fill="#5a9e4b"/><circle cx="92" cy="66" r="7" fill="#ffd530"/>'],
 ['💡',300,'Лампа','<path d="M322 272V150" stroke="#555" stroke-width="6"/><ellipse cx="322" cy="272" rx="20" ry="6" fill="#555"/><path d="M302 115h40l14 42h-68z" fill="#ffe27a" stroke="#c98a00" stroke-width="3"/>'],
 ['🛋️',500,'Диван','<g fill="#7a5cc4" stroke="#4a3484" stroke-width="3"><rect x="70" y="160" width="220" height="70" rx="20"/><rect x="55" y="195" width="40" height="60" rx="14"/><rect x="265" y="195" width="40" height="60" rx="14"/><rect x="85" y="215" width="190" height="38" rx="10"/></g>'],
 ['🐈',1000,'Котик','<g fill="#f29a3f"><ellipse cx="292" cy="285" rx="28" ry="20"/><circle cx="270" cy="265" r="18"/><path d="M255 258l1-24 15 13zM285 258l-1-24-15 13z"/><path d="M315 285q28-5 16-38" fill="none" stroke="#f29a3f" stroke-width="8" stroke-linecap="round"/></g><circle cx="263" cy="264" r="3"/><circle cx="277" cy="264" r="3"/>'],
-['📺',1500,'Телевизор','<rect x="230" y="55" width="105" height="65" rx="6" fill="#222"/><rect x="236" y="61" width="93" height="53" fill="#4fc3f7"/><path d="M270 78l24 10-24 12z" fill="#fff"/>']
-,['🕰️',150,'Часы','<circle cx="180" cy="135" r="19" fill="#fff" stroke="#8a5a2b" stroke-width="5"/><path d="M180 123v12l9 6" fill="none" stroke="#222" stroke-width="3"/>'],
+['📺',1500,'Телевизор','<rect x="230" y="55" width="105" height="65" rx="6" fill="#222"/><rect x="236" y="61" width="93" height="53" fill="#4fc3f7"/><path d="M270 78l24 10-24 12z" fill="#fff"/>'],
+['🕰️',150,'Часы','<circle cx="180" cy="135" r="19" fill="#fff" stroke="#8a5a2b" stroke-width="5"/><path d="M180 123v12l9 6" fill="none" stroke="#222" stroke-width="3"/>'],
 ['🎈',120,'Шарики','<path d="M16 60l8 80M38 50l-14 90" stroke="#777" fill="none"/><ellipse cx="16" cy="42" rx="13" ry="17" fill="#e53935"/><ellipse cx="38" cy="32" rx="13" ry="17" fill="#1e88e5"/>'],
 ['✨',250,'Гирлянда','<path d="M0 6q90 30 180 0t180 0" fill="none" stroke="#444" stroke-width="2"/><g fill="#ffd530"><circle cx="45" cy="22" r="6"/><circle cx="135" cy="22" r="6"/><circle cx="225" cy="22" r="6"/><circle cx="315" cy="22" r="6"/></g><g fill="#e8337a"><circle cx="90" cy="15" r="6"/><circle cx="270" cy="15" r="6"/></g>'],
 ['📚',350,'Книжная полка','<rect x="6" y="160" width="62" height="7" fill="#8a5a2b"/><path d="M12 130h10v30H12z" fill="#e53935"/><path d="M24 136h10v24H24z" fill="#1e88e5"/><path d="M36 127h10v33H36z" fill="#43a047"/><path d="M48 138h12v22H48z" fill="#fbc02d"/>'],
@@ -1428,16 +1323,10 @@ btn('📸 Фотокарточка',()=>{
  el('p',{textContent:`Уровень ${s.lvl} · сделайте скриншот и отправьте друзьям`},box);
  el('button',{type:'button',className:'go',textContent:'Закрыть',onclick:()=>o.remove()},box);
 });
-feel();
 })();
 })();
 </script>
-<style>
-body #stage{aspect-ratio:360/320}
-#gl{position:absolute;inset:0;width:100%;height:100%;border-radius:18px;pointer-events:none}
-.on3d #roomBg{display:none}
-.on3d #stage #face{opacity:0;left:27%;top:30%;width:46%;z-index:2;filter:none}
-</style>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (()=>{
@@ -1467,7 +1356,7 @@ box(S,1.8,1.6,.1,'#ffffff',0,4,-3.45);const pane=box(S,1.55,1.35,.12,'#9ed8ff',0
 cyl(S,1.9,1.9,.04,'#e8337a',0,.03,0);
 const hero=G();hero.position.set(0,1.35,.3);
 const body=ball(hero,1.2,'#ffd530');
-body.material.roughness=.22;body.material.metalness=.08;
+body.material.roughness=.35;body.material.metalness=.08;
 [-.38,.38].forEach(x=>ball(hero,.035,'#ffffff',x+.04,.38,1.23));
 R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
 sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.bias=-.001;
@@ -1483,6 +1372,7 @@ $('face').addEventListener('pointerdown',()=>{if(!$('face').disabled)burst=perfo
 const eyes=[-.38,.38].map(x=>ball(hero,.12,'#2b2100',x,.3,1.12));
 [-.7,.7].forEach(x=>ball(hero,.16,'#ff7b72',x,-.13,.97).scale.z=.3);
 const smile=add(hero,new T.TubeGeometry(new T.QuadraticBezierCurve3(new T.Vector3(-.55,-.2,1.09),new T.Vector3(0,-.72,1.18),new T.Vector3(.55,-.2,1.09)),24,.055,8),'#2b2100');
+
 const A={};const acc=id=>A[id]=G(hero);let g;
 g=acc('bow');[-1,1].forEach(k=>add(g,new T.ConeGeometry(.22,.45,16),'#2979ff',k*.22,-.95,.9).rotation.z=k*Math.PI/2);
 g=acc('glasses');[-.38,.38].forEach(x=>ring(g,.27,.04,'#111111',x,.3,1.28));box(g,.22,.05,.05,'#111111',0,.34,1.28);
@@ -1507,38 +1397,7 @@ g=acc('hearts');[-.38,.38].forEach(x=>heart(g,'#e8337a',x,.32,1.31,.27));box(g,.
 g=acc('chain');ring(g,.93,.06,'#ffc400',0,-.75,.04).rotation.x=1.75;
 g=acc('medal');[-1,1].forEach(k=>box(g,.08,.6,.05,'#1e88e5',k*.2,-.72,1.1).rotation.z=k*.7);cyl(g,.2,.2,.08,'#ffc400',0,-1,1.05).rotation.x=Math.PI/2;
 g=acc('viking');add(g,new T.SphereGeometry(1.23,32,16,0,7,0,.9),'#9e9e9e');[-1,1].forEach(k=>add(g,new T.ConeGeometry(.22,.9,16),'#fff3d6',k*1.12,1.15,0).rotation.z=-k*.75);
-// эмоции
-const curve=(pts,y)=>add(hero,new T.TubeGeometry(new T.QuadraticBezierCurve3(...pts.map(p=>new T.Vector3(...p))),24,.055,8),'#2b2100');
-const M={sad:curve([[-.45,-.62,1.05],[0,-.15,1.2],[.45,-.62,1.05]]),flat:curve([[-.4,-.45,1.11],[0,-.45,1.2],[.4,-.45,1.11]])};
-M.open=ball(hero,.25,'#6b1d1d',0,-.48,1.04);M.open.scale.set(1,1.1,.45);
-M.laugh=ball(hero,.42,'#6b1d1d',0,-.42,.98);M.laugh.scale.set(1.1,.65,.45);
-M.tongue=ball(hero,.2,'#ff5f7a',.12,-.6,1.08);M.tongue.scale.set(1,1.2,.5);
-const love=[-.38,.38].map(x=>heart(hero,'#e8337a',x,.3,1.22,.2));
-const wink=box(hero,.3,.07,.06,'#2b2100',.38,.3,1.16);
-const brows=[-1,1].map(k=>{const m=box(hero,.4,.08,.08,'#2b2100',k*.4,.6,1.02);m.rotation.z=k*.42;return m});
-const EMO={auto:'✨',joy:'😊',laugh:'😆',wow:'😮',love:'😍',wink:'😉',tongue:'😛',angry:'😠',sad:'😢'};
-let emo='auto';try{emo=localStorage.getItem('verity_emo')||'auto'}catch(e){}
-if(!EMO[emo])emo='auto';
-const bar=document.createElement('div');bar.style.cssText='display:flex;flex-wrap:wrap;justify-content:center;gap:3px;margin:6px 0';bar.setAttribute('aria-label','Эмоции');
-Object.entries(EMO).forEach(([k,v])=>{const b=document.createElement('button');b.type='button';b.textContent=v;b.title=k;b.style.cssText='font-size:1.15rem;width:34px;height:34px;padding:0;border-radius:50%;background:var(--card);border:2px solid '+(k===emo?'var(--acc)':'transparent');
- b.onclick=()=>{emo=k;try{localStorage.setItem('verity_emo',k)}catch(e){}[...bar.children].forEach(c=>c.style.borderColor=c===b?'var(--acc)':'transparent')};bar.append(b)});
-$('stage').after(bar);
-let joyUntil=0;$('face').addEventListener('pointerdown',()=>joyUntil=performance.now()+900);
-function face3d(){
- let e=emo;
- if(e==='auto'){const t=($('mood')||{}).textContent||'';e=performance.now()<joyUntil?'laugh':t.includes('Скучает')?'sad':'joy'}
- const fx=window.gymFx;if(fx)e=performance.now()-fx.hit<350?'wow':'angry';
- smile.visible=['joy','love','wink','tongue'].includes(e);
- M.sad.visible=e==='sad';M.flat.visible=e==='angry';M.open.visible=e==='wow';M.laugh.visible=e==='laugh';M.tongue.visible=e==='tongue';
- love.forEach(m=>m.visible=e==='love');brows.forEach(m=>m.visible=e==='angry');wink.visible=e==='wink';
- eyes.forEach((m,i)=>m.visible=e!=='love'&&!(e==='wink'&&i===1));
-}
 // упитанность и мышцы
-function soft(pts,rad){
- const c=new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p))),geo=new T.TubeGeometry(c,48,1,24,false),pos=geo.attributes.position,v=new T.Vector3();
- for(let i=0;i<=48;i++){const o=c.getPointAt(i/48),r=rad(i/48);for(let j=0;j<=24;j++){const k=i*25+j;v.fromBufferAttribute(pos,k).sub(o).multiplyScalar(r).add(o);pos.setXYZ(k,v.x,v.y,v.z)}}
- geo.computeVertexNormals();return geo;
-}
 const bump=(t,at,w)=>Math.exp(-(((t-at)/w)**2));
 body.geometry=new T.SphereGeometry(1.2,96,80);
 const base=body.geometry.attributes.position.array.slice();let chinFat=-1;
@@ -1568,13 +1427,44 @@ function armGeo(k,lv){
 }
 let fatSm=null;
 function shape(){
- const fatNow=+($('fatVal')||{}).textContent||0,lv=Math.min(50,1+Math.floor((room.gymXp||0)/100));
+ const fatNow=+($('fatVal')||{}).textContent||0,lv=Math.min(50,1+Math.floor(((room.gymXp)||0)/100));
  fatSm=fatSm===null?fatNow:fatSm+(fatNow-fatSm)*.08;const fat=Math.abs(fatNow-fatSm)<1?fatNow:Math.round(fatSm);
  chinShape(fat);
  arms.forEach(a=>{const u=a.userData;a.visible=lv>=2;if(a.visible&&u.lv!==lv){u.lv=lv;u.limb.geometry.dispose();u.limb.geometry=armGeo(u.k,lv)}
   a.scale.setScalar(Math.min(1.08,.88+lv*.012));a.rotation.z=u.k*Math.sin(performance.now()/500)*.04});
 }
+body.material.roughness=.4;
 g=acc('wizard');add(g,new T.ConeGeometry(.7,1.4,24),'#283593',0,1.7,0);cyl(g,1,1,.07,'#283593',0,1.02,0);ball(g,.08,'#ffd54f',0,1.6,.45);
+
+const curve=(pts)=>add(hero,new T.TubeGeometry(new T.QuadraticBezierCurve3(...pts.map(p=>new T.Vector3(...p))),24,.055,8),'#2b2100');
+const M={sad:curve([[-.45,-.62,1.05],[0,-.15,1.2],[.45,-.62,1.05]]),flat:curve([[-.4,-.45,1.11],[0,-.45,1.2],[.4,-.45,1.11]])};
+M.open=ball(hero,.25,'#6b1d1d',0,-.48,1.04);M.open.scale.set(1,1.1,.45);
+M.laugh=ball(hero,.42,'#6b1d1d',0,-.42,.98);M.laugh.scale.set(1.1,.65,.45);
+M.tongue=ball(hero,.2,'#ff5f7a',.12,-.6,1.08);M.tongue.scale.set(1,1.2,.5);
+const love=[-.38,.38].map(x=>heart(hero,'#e8337a',x,.3,1.22,.2));
+const wink=box(hero,.3,.07,.06,'#2b2100',.38,.3,1.16);
+const brows=[-1,1].map(k=>{const m=box(hero,.4,.08,.08,'#2b2100',k*.4,.6,1.02);m.rotation.z=k*.42;return m});
+const EMO={auto:'✨',joy:'😊',laugh:'😆',wow:'😮',love:'😍',wink:'😉',tongue:'😛',angry:'😠',sad:'😢'};
+let emo='auto';try{emo=localStorage.getItem('verity_emo')||'auto'}catch(e){}
+if(!EMO[emo])emo='auto';
+const bar=document.createElement('div');bar.style.cssText='display:flex;flex-wrap:wrap;justify-content:center;gap:3px;margin:6px 0';bar.setAttribute('aria-label','Эмоции');
+Object.entries(EMO).forEach(([k,v])=>{const b=document.createElement('button');b.type='button';b.textContent=v;b.title=k;b.style.cssText='font-size:1.15rem;width:34px;height:34px;padding:0;border-radius:50%;background:var(--card);border:2px solid '+(k===emo?'var(--acc)':'transparent');
+ b.onclick=()=>{emo=k;try{localStorage.setItem('verity_emo',k)}catch(e){}[...bar.children].forEach(c=>c.style.borderColor=c===b?'var(--acc)':'transparent')};bar.append(b)});
+$('stage').after(bar);
+let joyUntil=0;$('face').addEventListener('pointerdown',()=>joyUntil=performance.now()+900);
+function face3d(){
+ let e=emo;
+ if(e==='auto'){
+  const sleeping=window.verityEnergy&&window.verityEnergy.isSleeping();
+  e=sleeping?'sad':performance.now()<joyUntil?'laugh':'joy';
+ }
+ const fx=window.gymFx;if(fx)e=performance.now()-fx.hit<350?'wow':'angry';
+ smile.visible=['joy','love','wink','tongue'].includes(e);
+ M.sad.visible=e==='sad';M.flat.visible=e==='angry';M.open.visible=e==='wow';M.laugh.visible=e==='laugh';M.tongue.visible=e==='tongue';
+ love.forEach(m=>m.visible=e==='love');brows.forEach(m=>m.visible=e==='angry');wink.visible=e==='wink';
+ eyes.forEach((m,i)=>m.visible=e!=='love'&&!(e==='wink'&&i===1));
+}
+
 const F={};const item=k=>F[k]=G();
 g=item('🪴');cyl(g,.35,.25,.55,'#c4623a',-2.7,.28,-1);[-.25,0,.25].forEach(x=>ball(g,.25,'#3f9142',-2.7+x,.95,-1).scale.y=2);
 g=item('🖼️');box(g,1.3,1,.1,'#8a5a2b',-2,3.6,-3.45);box(g,1.1,.8,.12,'#bfe6ff',-2,3.6,-3.43);add(g,new T.ConeGeometry(.4,.5,3),'#5a9e4b',-2.1,3.45,-3.33);
@@ -1582,13 +1472,13 @@ g=item('💡');cyl(g,.05,.05,2.6,'#555555',2.8,1.3,-2);add(g,new T.ConeGeometry(
 g=item('🛋️');box(g,4,.7,1.1,'#7a5cc4',0,.5,-2.4);box(g,4,1.3,.35,'#6b4eb5',0,1.3,-3);[-2.1,2.1].forEach(x=>box(g,.45,1.1,1.2,'#6b4eb5',x,.65,-2.4));
 g=item('🐈');ball(g,.4,'#f29a3f',2.1,.4,.6).scale.x=1.3;ball(g,.27,'#f29a3f',1.7,.75,.9);[-.15,.15].forEach(x=>{add(g,new T.ConeGeometry(.09,.22,8),'#f29a3f',1.7+x,1.05,.9);ball(g,.035,'#222222',1.7+x*.6,.8,1.16)});
 g=item('📺');box(g,1.6,1,.12,'#222222',2.1,3.5,-3.4);box(g,1.4,.8,.14,'#4fc3f7',2.1,3.5,-3.38);
-
 g=item('🕰️');cyl(g,.45,.45,.1,'#8a5a2b',0,2.85,-3.4).rotation.x=Math.PI/2;cyl(g,.37,.37,.12,'#ffffff',0,2.85,-3.39).rotation.x=Math.PI/2;box(g,.05,.28,.02,'#222222',0,2.97,-3.31);box(g,.22,.05,.02,'#222222',.09,2.85,-3.31);
 g=item('🎈');[['#e53935',-3.9,3.7],['#1e88e5',-3.4,4.1]].forEach(([c,x,y])=>{ball(g,.34,c,x,y,-2.8).scale.y=1.25;box(g,.02,1.8,.02,'#777777',x,y-1.3,-2.8)});
 g=item('✨');for(let i=0;i<13;i++)ball(g,.11,i%2?'#e8337a':'#ffd530',-4.2+i*.7,5.1-Math.abs(Math.sin(i*.8))*.3,-3.35);
 g=item('📚');box(g,1.3,.1,.45,'#8a5a2b',3.7,1.9,-3.25);['#e53935','#1e88e5','#43a047','#fbc02d'].forEach((c,i)=>box(g,.2,.6-i%2*.15,.3,c,3.3+i*.26,2.25-i%2*.07,-3.25));
 g=item('🎸');ball(g,.42,'#d9822b',-3.5,.5,-.4).scale.z=.3;ball(g,.3,'#d9822b',-3.5,1.02,-.4).scale.z=.3;ball(g,.1,'#3a1d08',-3.5,.65,-.26);box(g,.12,1.2,.08,'#6d3f1c',-3.5,1.8,-.4);
 g=item('🐠');box(g,1.1,.7,.6,'#7fd0ff',-1.9,.38,1.7);ball(g,.14,'#ff8a3d',-2,.45,2.03).scale.x=1.5;add(g,new T.ConeGeometry(.12,.2,4),'#ff8a3d',-1.72,.45,2.03).rotation.z=Math.PI/2;
+
 const GY=G();
 box(GY,11.6,6,.1,'#34406e',0,3,-3.2);box(GY,11.6,.35,.12,'#ff6a3d',0,3.3,-3.14);
 const gs=document.createElement('canvas');gs.width=512;gs.height=96;const gc=gs.getContext('2d');gc.fillStyle='#fff';gc.font='bold 68px sans-serif';gc.textAlign='center';gc.fillText('VERITY GYM',256,72);
@@ -1610,26 +1500,12 @@ function gymFrame(ms,on){
  barbell.position.set(0,.3+(id==='weights'?fx.lift*2.7:0),id?1.55:1.9);
  bag.rotation.z=Math.sin(ms/70)*shake*.35+Math.sin(ms/900)*.03;
  hero.position.y=1.35+(id==='tread'?fx.jump+.15:id==='bike'?.5+Math.abs(Math.sin(fx.spin*2))*.1:id==='weights'?fx.lift*.3:0);
- hero.position.x=id==='bag'?-.6+shake*1.3:id==='tread'?0:0;
+ hero.position.x=id==='bag'?-.6+shake*1.3:0;
  wheels.forEach(w=>w.rotation.z=id==='bike'?-fx.spin:0);
  cubes.forEach((m,i)=>{const o=id==='tread'&&fx.obs[i];m.visible=!!o;if(o)m.position.x=o.x});
 }
-body.material.roughness=.4;
-const redo=id=>{const g=A[id];while(g.children.length)g.remove(g.children[0]);return g};
-const lathe=(g,pts,c)=>add(g,new T.LatheGeometry(pts.map(q=>new T.Vector2(...q)),48),c);
-const shine=(m,me,ro)=>{m.material.metalness=me;m.material.roughness=ro;return m};
-let q=redo('hat');lathe(q,[[0,1.95],[.55,1.97],[.6,1.9],[.56,1.3],[.6,1.12],[.98,1.1],[1.08,1.19],[1.05,1.21],[.95,1.15],[.55,1.04]],'#1d1d22');cyl(q,.585,.585,.17,'#b3262e',0,1.24,0);
-q=redo('crown');shine(cyl(q,.64,.58,.24,'#f2b705',0,1.18,0),.55,.25);[1.07,1.3].forEach(y=>shine(ring(q,.62,.035,'#ffd75e',0,y,0),.6,.2).rotation.x=Math.PI/2);
-for(let i=0;i<8;i++){const a=i*Math.PI/4,x=Math.sin(a),z=Math.cos(a);shine(add(q,new T.ConeGeometry(.12,.38,16),'#f2b705',x*.6,1.49,z*.6),.55,.25);shine(ball(q,.055,'#fff1b0',x*.6,1.71,z*.6),.5,.15);shine(ball(q,.07,i%2?'#1e88e5':'#d81b60',x*.65,1.18,z*.65),.3,.08)}
-['glasses','shades'].forEach(id=>{const g=redo(id),dark=id==='shades';[-.38,.38].forEach(x=>{shine(ring(g,.27,.033,'#20202a',x,.3,1.28),.5,.3);const l=add(g,new T.CircleGeometry(.26,40),dark?'#0b0b12':'#bfe4ff',x,.3,1.28);Object.assign(l.material,{transparent:true,opacity:dark?.92:.25,roughness:.05,metalness:.3})});
- ring(g,.11,.028,'#20202a',0,.34,1.29,Math.PI);[-1,1].forEach(k=>add(g,soft([[k*.64,.33,1.27],[k*1.02,.36,.85],[k*1.22,.3,.1]],()=>.03),'#20202a'))});
-q=redo('cap');add(q,new T.SphereGeometry(1.23,48,24,0,Math.PI*2,0,.92),'#1e73d8').material.roughness=.85;
-add(q,new T.CylinderGeometry(.82,.82,.06,40,1,false,-Math.PI/2,Math.PI),'#155a9c',0,.76,.82).rotation.x=.08;ball(q,.08,'#155a9c',0,1.24,0);ring(q,.98,.035,'#155a9c',0,.75,0).rotation.x=Math.PI/2;
-for(const [id,col] of [['flower','#ff5fa2']]){const g=redo(id);[-1,1].forEach(k=>{const lf=ball(g,.16,'#3f9142',-.8+k*.26,.57,.72);lf.scale.set(1.3,.55,.25);lf.rotation.z=k*.6});for(let i=0;i<6;i++){const a=i*Math.PI/3,m=ball(g,.15,col,-.8+Math.cos(a)*.18,.75+Math.sin(a)*.18,.77);m.scale.set(1.25,.75,.35);m.rotation.z=a}ball(g,.1,'#ffd23f',-.8,.75,.85).scale.z=.6}
-q=redo('scarf');[-.76,-.89].forEach((y,i)=>{ring(q,.95-i*.1,.12,i?'#b71c1c':'#d32f2f',0,y,0).rotation.x=Math.PI/2});box(q,.3,.55,.09,'#d32f2f',.45,-1.02,1).rotation.z=.12;[-.11,0,.11].forEach(d=>box(q,.05,.14,.05,'#b71c1c',.49+d,-1.35,1));
-q=redo('ears');[-1,1].forEach(k=>{const e=G(q);e.position.set(k*.45,1.55,0);e.rotation.z=-k*.22;ball(e,.25,'#f7f3ee',0,0,0).scale.set(.85,2,.45);ball(e,.14,'#ffb3c7',0,0,.09).scale.set(.8,2.4,.3)});
-['chain','medal','monocle'].forEach(id=>A[id].traverse(m=>{if(m.isMesh&&m.material.color.getHexString()!=='1e88e5')shine(m,.55,.22)}));
-A.medal.position.set(0,-.17,.02);const floorMesh=S.children[2];
+
+const floorMesh=S.children[2];
 const FC=['#b9824f','#5b78c7','#6fae4f','#d9d9e3','#6b4030'];
 const W=[['#ffd9e6','#ffbfd4','|'],['#d6ecff','#ffffff','●'],['#fff0d6','#e8337a','♥'],['#232659','#ffe27a','★'],['#c9694f','#f1d3c4','▬'],['#dcf3d2','#7fbf6a','❦']];
 let shown=-1;
@@ -1641,6 +1517,82 @@ function paper(i){
 }
 const mx=id=>{const t=getComputedStyle($(id)).transform;return t==='none'?[1,0,0,1,0,0]:t.slice(t.indexOf('(')+1,-1).split(',').map(Number)};
 let room={room:[],wall:0},last=0;
+
+// === 3D ПИТОМЕЦ РЯДОМ С ВЕРИТИ И 3D КОСТЮМЫ ВСЕХ ПРОФЕССИЙ ===
+const pet3d=G();
+pet3d.position.set(1.78,0.62,0.85);
+const petBody=ball(pet3d,0.52,'#ff8ec7',0,0,0);
+petBody.material.roughness=0.25;
+[-0.17,0.17].forEach(x=>ball(pet3d,0.065,'#2b2100',x,0.12,0.48));
+[-0.28,0.28].forEach(x=>ball(pet3d,0.075,'#ff6688',x,-0.04,0.43).scale.z=0.3);
+add(pet3d,new T.TubeGeometry(new T.QuadraticBezierCurve3(new T.Vector3(-0.18,-0.08,0.47),new T.Vector3(0,-0.25,0.52),new T.Vector3(0.18,-0.08,0.47)),16,0.025,8),'#2b2100');
+const petHats={};
+{
+ const hb=G(pet3d);[-1,1].forEach(k=>add(hb,new T.ConeGeometry(0.11,0.22,12),'#ff3b8d',k*0.11,0.54,0.1).rotation.z=k*Math.PI/2);petHats.bow=hb;
+ const hc=G(pet3d);add(hc,new T.SphereGeometry(0.53,24,12,0,Math.PI*2,0,0.85),'#1e88e5');box(hc,0.42,0.04,0.34,'#1565c0',0,0.35,0.44);petHats.cap=hc;
+ const hk=G(pet3d);cyl(hk,0.28,0.24,0.13,'#ffb300',0,0.54,0);for(let i=0;i<6;i++){const a=i*Math.PI/3;add(hk,new T.ConeGeometry(0.06,0.18,8),'#ffb300',Math.sin(a)*0.24,0.67,Math.cos(a)*0.24)}petHats.crown=hk;
+ const ha=G(pet3d);const dome=ball(ha,0.62,'#b3e5fc',0,0.02,0);dome.material.transparent=true;dome.material.opacity=0.35;ring(ha,0.54,0.04,'#eceff1',0,-0.32,0).rotation.x=Math.PI/2;petHats.astro=ha;
+}
+
+const prof3d={};
+{
+ // 1. Повар / Бариста
+ const ch=G(hero);
+ cyl(ch,0.62,0.58,0.24,'#eceff1',0,1.12,0);
+ cyl(ch,0.72,0.62,0.42,'#ffffff',0,1.42,0);
+ for(let i=0;i<6;i++){const a=i*Math.PI/3;ball(ch,0.34,'#ffffff',Math.cos(a)*0.42,1.65,Math.sin(a)*0.42)}
+ ball(ch,0.42,'#ffffff',0,1.76,0);
+ ring(ch,0.92,0.11,'#e53935',0,-0.82,0).rotation.x=Math.PI/2;
+ box(ch,0.18,0.35,0.08,'#e53935',0.28,-0.98,0.94).rotation.z=0.25;
+ prof3d.chef=ch;
+
+ // 2. Курьер (фирменная кепка-козырёк, терморюкзак за спиной и наушник-гарнитура)
+ const co=G(hero);
+ add(co,new T.SphereGeometry(1.23,32,16,0,Math.PI*2,0,0.88),'#ff6f00');
+ add(co,new T.CylinderGeometry(0.84,0.84,0.06,36,1,false,-Math.PI/2,Math.PI),'#e65100',0,0.78,0.84).rotation.x=0.12;
+ box(co,1.15,1.15,0.65,'#ff8f00',0,0.05,-1.28);
+ box(co,1.18,0.12,0.68,'#fff176',0,0.25,-1.28);
+ prof3d.courier=co;
+
+ // 3. Программист / Айтишник (неоновые AR-очки, толстовка с капюшоном и светящаяся антенна-дебаггер)
+ const dv=G(hero);
+ [-0.38,0.38].forEach(x=>{
+  ring(dv,0.29,0.04,'#00e5ff',x,0.3,1.29);
+  const lens=add(dv,new T.CircleGeometry(0.27,32),'#00e5ff',x,0.3,1.285);
+  lens.material.transparent=true;lens.material.opacity=0.35;
+ });
+ box(dv,0.24,0.05,0.05,'#00e5ff',0,0.34,1.29);
+ ring(dv,1.27,0.09,'#37474f',0,0,0,Math.PI);
+ [-1.24,1.24].forEach(x=>ball(dv,0.33,'#00bcd4',x,0,0).scale.x=0.55);
+ prof3d.coder=dv;
+
+ // 4. Стример / Блогер (кошачьи RGB-наушники + кольцевая лампа рядом)
+ const st=G(hero);
+ ring(st,1.28,0.08,'#212121',0,0,0,Math.PI);
+ [-1.25,1.25].forEach(x=>ball(st,0.34,'#ff4081',x,0,0).scale.x=0.6);
+ [-0.55,0.55].forEach(x=>add(st,new T.ConeGeometry(0.22,0.44,4),'#ff4081',x,1.32,0).rotation.z=-x*0.35);
+ ring(st,0.48,0.045,'#ffffff',-1.45,0.85,0.65);
+ prof3d.streamer=st;
+
+ // 5. Космонавт (сферический шлем и ранец)
+ const as=G(hero);
+ const glass=ball(as,1.42,'#b3e5fc',0,0.08,0);
+ Object.assign(glass.material,{transparent:true,opacity:0.28,roughness:0.08,metalness:0.2});
+ ring(as,1.18,0.14,'#eceff1',0,-0.78,0).rotation.x=Math.PI/2;
+ box(as,1.1,1.2,0.55,'#cfd8dc',0,0.1,-1.32);
+ cyl(as,0.03,0.03,0.55,'#90a4ae',0.55,1.55,-0.2);
+ ball(as,0.08,'#ff5252',0.55,1.84,-0.2);
+ prof3d.astro=as;
+}
+
+window.sync3DExpansion=(state)=>{
+ if(!state)return;
+ pet3d.visible=!!state.petEnabled;
+ if(state.petColor)petBody.material.color.set(state.petColor);
+ Object.keys(petHats).forEach(k=>{petHats[k].visible=(state.petOutfit===k)});
+ Object.keys(prof3d).forEach(k=>{prof3d[k].visible=(state.activeProf===k)});
+};
+
 function frame(ms){
  if(ms-last>400){last=ms;try{room={...room,...JSON.parse(localStorage.getItem('verity_extra'))}}catch(e){}}
  if((room.wall||0)!==shown)paper(room.wall||0);
@@ -1660,22 +1612,19 @@ function frame(ms){
  gymFrame(ms,!$('gymView').hidden);
  face3d();
  shape();
+ if(pet3d.visible){
+  const inGym=!$('gymView').hidden;
+  pet3d.position.x=inGym?-1.85:1.78;
+  pet3d.position.y=0.62+Math.abs(Math.sin(ms/420))*0.22;
+  pet3d.rotation.y=-0.28+Math.sin(ms/900)*0.18;
+  const sPulse=1+Math.sin(ms/420)*0.04;
+  pet3d.scale.set(sPulse,2-sPulse,sPulse);
+ }
  travelFrame();
- smooth(ms);
  R.render(S,cam);
 }
 R.setAnimationLoop(frame);
 requestAnimationFrame(resize3D);
-const sm={t:0,p:hero.position.clone(),s:hero.scale.clone(),b:barbell.position.clone(),e:1.5,z:0};
-function smooth(ms){
- const dt=Math.min(.05,Math.max(0,(ms-sm.t)/1000));sm.t=ms;
- const k=r=>1-Math.exp(-dt*r),fast=window.gymFx?22:9;
- hero.position.copy(sm.p.lerp(hero.position,k(fast)));
- hero.scale.copy(sm.s.lerp(hero.scale,k(10)));hero.scale.y*=1+Math.sin(ms/600)*.012;
- barbell.position.copy(sm.b.lerp(barbell.position,k(12)));
- sm.e+=(eyes[0].scale.y-sm.e)*k(28);eyes.forEach(m=>m.scale.y=sm.e);
- sm.z+=(bag.rotation.z-sm.z)*k(14);bag.rotation.z=sm.z;
-}
 // путешествия
 const TR=G();
 const cone=(p,r,h,c,x,y,z,n=24)=>add(p,new T.ConeGeometry(r,h,n),c,x,y,z);
@@ -1720,6 +1669,11 @@ function travelMenu(){
  const back=h('button','← Назад',list);back.className='nav';back.onclick=()=>o.remove();
 }
 go.onclick=travelMenu;sync();
+function soft(pts,rad){
+ const c=new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p))),geo=new T.TubeGeometry(c,48,1,24,false),pos=geo.attributes.position,v=new T.Vector3();
+ for(let i=0;i<=48;i++){const o=c.getPointAt(i/48),r=rad(i/48);for(let j=0;j<=24;j++){const k=i*25+j;v.fromBufferAttribute(pos,k).sub(o).multiplyScalar(r).add(o);pos.setXYZ(k,v.x,v.y,v.z)}}
+ geo.computeVertexNormals();return geo;
+}
 // реалистичность локаций
 let seed=7;const rnd=(a=0,b=1)=>{seed=(seed*16807)%2147483647;return a+(b-a)*seed/2147483647};
 const canvasTex=(w,h2,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h2;draw(c.getContext('2d'));return new T.CanvasTexture(c)};
@@ -1766,93 +1720,1009 @@ function travelFrame(){
  S.background=p?built[p[0]].userData.sky:null;
  S.fog=p&&p[0]!=='moon'?new T.Fog(SKY[p[0]][1],13,p[0]==='sea'?22:30):null;
  if(p)ambient(p[0],built[p[0]]);
- S.children.forEach(o=>{if(o===hero||o===TR||o.isLight)return;if(p){if(o.userData.v===undefined)o.userData.v=o.visible;o.visible=false}else if(o.userData.v!==undefined){o.visible=o.userData.v;delete o.userData.v}});
+ S.children.forEach(o=>{if(o===hero||o===TR||o.isLight||o.userData.keep)return;if(p){if(o.userData.v===undefined)o.userData.v=o.visible;o.visible=false}else if(o.userData.v!==undefined){o.visible=o.userData.v;delete o.userData.v}});
 }
+
+pet3d.userData.keep=true;
 window.snap3d=()=>{last=-1e9;frame(performance.now());const i=new Image();i.src=R.domElement.toDataURL();i.style.cssText='width:100%;border-radius:18px';return i};
-
-// === 3D ПИТОМЕЦ РЯДОМ С ВЕРИТИ И 3D КОСТЮМЫ ПРОФЕССИЙ ===
-const pet3d=G();
-pet3d.position.set(1.78,0.62,0.85);
-const petBody=ball(pet3d,0.52,'#ff8ec7',0,0,0);
-petBody.material.roughness=0.25;
-[-0.17,0.17].forEach(x=>ball(pet3d,0.065,'#2b2100',x,0.12,0.48));
-[-0.28,0.28].forEach(x=>ball(pet3d,0.075,'#ff6688',x,-0.04,0.43).scale.z=0.3);
-add(pet3d,new T.TubeGeometry(new T.QuadraticBezierCurve3(new T.Vector3(-0.18,-0.08,0.47),new T.Vector3(0,-0.25,0.52),new T.Vector3(0.18,-0.08,0.47)),16,0.025,8),'#2b2100');
-const petHats={};
-{
- const hb=G(pet3d);[-1,1].forEach(k=>add(hb,new T.ConeGeometry(0.11,0.22,12),'#ff3b8d',k*0.11,0.54,0.1).rotation.z=k*Math.PI/2);petHats.bow=hb;
- const hc=G(pet3d);add(hc,new T.SphereGeometry(0.53,24,12,0,Math.PI*2,0,0.85),'#1e88e5');box(hc,0.42,0.04,0.34,'#1565c0',0,0.35,0.44);petHats.cap=hc;
- const hk=G(pet3d);cyl(hk,0.28,0.24,0.13,'#ffb300',0,0.54,0);for(let i=0;i<6;i++){const a=i*Math.PI/3;add(hk,new T.ConeGeometry(0.06,0.18,8),'#ffb300',Math.sin(a)*0.24,0.67,Math.cos(a)*0.24)}petHats.crown=hk;
- const ha=G(pet3d);const dome=ball(ha,0.62,'#b3e5fc',0,0.02,0);dome.material.transparent=true;dome.material.opacity=0.35;ring(ha,0.54,0.04,'#eceff1',0,-0.32,0).rotation.x=Math.PI/2;petHats.astro=ha;
-}
-
-// 3D костюмы профессий прямо на Верити (hero)
-const prof3d={};
-{
- // Повар: высокий белый поварской колпак + красный шейный платок + лопатка
- const ch=G(hero);
- cyl(ch,0.62,0.58,0.24,'#eceff1',0,1.12,0);
- cyl(ch,0.72,0.62,0.42,'#ffffff',0,1.42,0);
- for(let i=0;i<6;i++){const a=i*Math.PI/3;ball(ch,0.34,'#ffffff',Math.cos(a)*0.42,1.65,Math.sin(a)*0.42)}
- ball(ch,0.42,'#ffffff',0,1.76,0);
- ring(ch,0.92,0.11,'#e53935',0,-0.82,0).rotation.x=Math.PI/2;
- box(ch,0.18,0.35,0.08,'#e53935',0.28,-0.98,0.94).rotation.z=0.25;
- prof3d.chef=ch;
-
- // Пилот: тёмно-синяя фуражка с золотой кокардой + авиаторы + шарф пилота
- const pi=G(hero);
- cyl(pi,0.88,0.74,0.22,'#1a237e',0,1.18,0);
- cyl(pi,0.74,0.74,0.12,'#111638',0,1.05,0);
- add(pi,new T.CylinderGeometry(0.84,0.84,0.06,36,1,false,-Math.PI/2,Math.PI),'#0d112b',0,0.98,0.76).rotation.x=0.12;
- ball(pi,0.11,'#ffd54f',0,1.18,0.84);
- [-0.38,0.38].forEach(x=>{ring(pi,0.28,0.035,'#ffd54f',x,0.3,1.3);const l=add(pi,new T.CircleGeometry(0.27,32),'#1b3b6f',x,0.3,1.295);l.material.transparent=true;l.material.opacity=0.65});
- ring(pi,0.93,0.12,'#f5f5f5',0,-0.82,0).rotation.x=Math.PI/2;
- box(pi,0.26,0.68,0.08,'#f5f5f5',-0.55,-1.05,0.85).rotation.z=-0.35;
- prof3d.pilot=pi;
-
- // Космонавт: прозрачный сферический шлем со скафандром, антенной и кислородным ранцем
- const as=G(hero);
- const glass=ball(as,1.42,'#b3e5fc',0,0.08,0);
- Object.assign(glass.material,{transparent:true,opacity:0.28,roughness:0.08,metalness:0.2});
- ring(as,1.18,0.14,'#eceff1',0,-0.78,0).rotation.x=Math.PI/2;
- ring(as,1.18,0.05,'#ff7043',0,-0.72,0).rotation.x=Math.PI/2;
- box(as,1.1,1.2,0.55,'#cfd8dc',0,0.1,-1.32);
- cyl(as,0.03,0.03,0.55,'#90a4ae',0.55,1.55,-0.2);
- ball(as,0.08,'#ff5252',0.55,1.84,-0.2);
- prof3d.astro=as;
-}
-
-window.sync3DExpansion=(state)=>{
- if(!state)return;
- // Питомец рядом с Верити
- pet3d.visible=!!state.petEnabled;
- if(state.petColor)petBody.material.color.set(state.petColor);
- Object.keys(petHats).forEach(k=>{petHats[k].visible=(state.petOutfit===k)});
- // Костюм профессии прямо на 3D-Верити
- Object.keys(prof3d).forEach(k=>{prof3d[k].visible=(state.activeProf===k)});
-};
-
-// Анимация питомца рядом с Верити внутри 3D-цикла
-const _origRender=R.render.bind(R);
-R.render=(sc,cm)=>{
- const now=performance.now();
- if(pet3d.visible){
-  const inGym=!$('gymView').hidden;
-  pet3d.position.x=inGym?-1.85:1.78;
-  pet3d.position.y=0.62+Math.abs(Math.sin(now/420))*0.22;
-  pet3d.rotation.y=-0.28+Math.sin(now/900)*0.18;
-  const sPulse=1+Math.sin(now/420)*0.04;
-  pet3d.scale.set(sPulse,2-sPulse,sPulse);
- }
- _origRender(sc,cm);
-};
-
 })();
 </script>
-<div id="fatBadge" aria-live="off"></div>
-<style>#fatBadge{position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);z-index:60;pointer-events:none;background:var(--card);color:var(--ink);border:2px solid var(--acc);border-radius:20px;padding:5px 11px;font-weight:800;font-size:.9rem;box-shadow:0 2px 8px #0004}body{padding-bottom:52px}</style>
-<script>setInterval(()=>{const v=document.getElementById('fatVal');if(v)document.getElementById('fatBadge').textContent='🍔 '+v.textContent+' / 1000'},300)</script>
 
+<div id="fatBadge" aria-live="off"></div>
+
+<script id="verity-expansion-js">
+(()=>{
+ const $=id=>document.getElementById(id);
+ if(!$('stage'))return;
+
+ const VX_KEY='verity_expansion_v3';
+
+ const PET_COLORS=[
+  {id:'pink',name:'Клубничка',bg:'#ff8ec7'},
+  {id:'sky',name:'Облачко',bg:'#7fd0ff'},
+  {id:'mint',name:'Мята',bg:'#7ee8b5'},
+  {id:'gold',name:'Солнышко',bg:'#ffd54f'},
+  {id:'lav',name:'Лаванда',bg:'#c79eff'}
+ ];
+ const PET_OUTFITS=[
+  {id:'none',name:'Без шапочки',icon:'',cost:0},
+  {id:'bow',name:'Бантик',icon:'🎀',cost:60},
+  {id:'cap',name:'Кепочка',icon:'🧢',cost:120},
+  {id:'crown',name:'Коронка',icon:'👑',cost:300},
+  {id:'astro',name:'Скафандр',icon:'🪐',cost:450}
+ ];
+
+ const KITCHEN_BASE=[
+  {id:'burger',name:'🍔 Бургер',bun:'🥯'},
+  {id:'pizza',name:'🍕 Пицца',bun:'🫓'}
+ ];
+ const INGREDIENTS=[
+  {id:'cheese',icon:'🧀',name:'Сыр',tag:'savory'},
+  {id:'tomato',icon:'🍅',name:'Томат',tag:'fresh'},
+  {id:'bacon',icon:'🥓',name:'Бекон',tag:'savory'},
+  {id:'shroom',icon:'🍄',name:'Грибы',tag:'forest'},
+  {id:'pine',icon:'🍍',name:'Ананас',tag:'sweet'},
+  {id:'chili',icon:'🌶️',name:'Чили',tag:'spicy'},
+  {id:'choco',icon:'🍫',name:'Шоколад',tag:'sweet'},
+  {id:'lettuce',icon:'🥬',name:'Салат',tag:'fresh'}
+ ];
+
+ const PROFESSIONS=[
+  {id:'none',name:'Обычный стиль',icon:'😊',cost:0,energyCost:0,desc:'Стандартный образ Верити без спецодежды'},
+  {id:'courier',name:'Курьер-экспресс',icon:'🛵',cost:150,energyCost:8,desc:'Гонка по 3 полосам: уклоняйся от пробок, собирай посылки и ускорения на время!'},
+  {id:'coder',name:'Программист',icon:'💻',cost:300,energyCost:9,desc:'Отладка кода в сетке 3×3: лови баги, золотые патчи и не задень антивирус!'},
+  {id:'chef',name:'Бариста / Повар',icon:'👨‍🍳',cost:450,energyCost:8,desc:'Сборка заказов на скорость: повторяй рецепты клиентов и набивай комбо!'},
+  {id:'streamer',name:'Стример',icon:'🎙️',cost:650,energyCost:7,desc:'Удерживай индикатор хайпа в зелёной зоне и лови донаты чата, избегая хейтеров!'},
+  {id:'astro',name:'Космонавт',icon:'🧑‍🚀',cost:900,energyCost:10,desc:'Метеоритный щит: перехватывай летящие кометы и кристаллы на орбите!'}
+ ];
+
+ const TAB_ID='tab_'+Math.random().toString(36).slice(2,9);
+ const livePeers=new Map();
+
+ function loadVx(){
+  const def={
+   pet:{
+    name:'Пушик',
+    color:'pink',
+    hunger:80,
+    mood:85,
+    outfit:'none',
+    ownedOutfits:['none'],
+    visibleNextToVerity:true
+   },
+   kitchen:{
+    base:'burger',
+    selected:[],
+    cooked:0
+   },
+   prof:{
+    owned:['none'],
+    active:'none',
+    xp:{courier:0,coder:0,chef:0,streamer:0,astro:0},
+    best:{courier:0,coder:0,chef:0,streamer:0,astro:0},
+    shifts:0
+   }
+  };
+  try{
+   const raw=JSON.parse(localStorage.getItem(VX_KEY))||{};
+   return {
+    ...def,
+    ...raw,
+    pet:{...def.pet,...(raw.pet||{})},
+    kitchen:{...def.kitchen,...(raw.kitchen||{})},
+    prof:{
+     ...def.prof,
+     ...(raw.prof||{}),
+     xp:{...def.prof.xp,...((raw.prof&&raw.prof.xp)||{})},
+     best:{...def.prof.best,...((raw.prof&&raw.prof.best)||{})}
+    }
+   };
+  }catch(e){return def}
+ }
+
+ let vx=loadVx();
+ const saveVx=()=>{try{localStorage.setItem(VX_KEY,JSON.stringify(vx))}catch(e){}};
+ const getV=()=>window.verityBridge;
+ const profLevel=id=>1+Math.floor((vx.prof.xp[id]||0)/100);
+ const profXpProgress=id=>(vx.prof.xp[id]||0)%100;
+
+ function syncAllVisuals(){
+  const col=PET_COLORS.find(c=>c.id===vx.pet.color)||PET_COLORS[0];
+  if(typeof window.sync3DExpansion==='function'){
+   window.sync3DExpansion({
+    petEnabled:vx.pet.visibleNextToVerity!==false,
+    petColor:col.bg,
+    petOutfit:vx.pet.outfit||'none',
+    activeProf:vx.prof.active||'none'
+   });
+  }
+ }
+
+ // --- ЖИВОЙ ОНЛАЙН МЕЖДУ ВКЛАДКАМИ ---
+ function getMyPublicProfile(){
+  const V=getV();
+  const st=V?V.getState():{name:'Верити',c:0,total:0,lvl:1};
+  return {
+   tabId:TAB_ID,
+   name:st.name||'Верити',
+   coins:st.total||st.c||0,
+   lvl:st.lvl||1,
+   prof:vx.prof.active||'none',
+   petName:vx.pet.name||'Пушик',
+   ts:Date.now()
+  };
+ }
+
+ function broadcastPresence(){}
+ function mountOnlinePill(){}
+ function updateOnlinePill(){}
+
+ // --- ВКЛАДКА «🎭 ПРОФЕССИИ» И УВЛЕКАТЕЛЬНЫЕ МИНИ-ИГРЫ ---
+ let profTabOpen=false;
+ let activeMiniGameCleanup=null;
+
+ function stopActiveMiniGame(){
+  if(typeof activeMiniGameCleanup==='function'){
+   activeMiniGameCleanup();
+   activeMiniGameCleanup=null;
+  }
+ }
+
+ function mountProfessionsTab(){
+  const locBar=document.querySelector('.loc-bar');
+  if(!locBar||$('locProfBtn'))return;
+
+  const profBtn=document.createElement('button');
+  profBtn.id='locProfBtn';
+  profBtn.type='button';
+  profBtn.className='loc-btn';
+  profBtn.textContent='🎭 Профессии';
+  locBar.append(profBtn);
+
+  const profView=document.createElement('section');
+  profView.id='locProfView';
+  profView.hidden=true;
+  profView.innerHTML=`
+   <div class="vx-card" id="vxProfBox">
+    <h3>🎭 Профессии Верити и интерактивные смены</h3>
+    <small style="text-align:center;margin-bottom:8px">Наденьте костюм на 3D-Верити и выходите на смену: собирайте комбо, ловите бонусные события и повышайте ранг мастерства!</small>
+    <div id="vxProfGameHost"></div>
+    <div class="vx-prof-grid" id="vxProfList" style="margin-top:8px"></div>
+   </div>
+  `;
+  const gymView=$('gymView');
+  if(gymView)gymView.after(profView);
+
+  function closeProfTab(){
+   if(!profTabOpen)return;
+   stopActiveMiniGame();
+   profTabOpen=false;
+   profBtn.classList.remove('active');
+   profView.hidden=true;
+  }
+
+  profBtn.onclick=()=>{
+   profTabOpen=true;
+   ['locClickView','locFeedView','gymView','shopView','achsView'].forEach(id=>{
+    const el=$(id);if(el)el.hidden=true;
+   });
+   ['locClickBtn','locFeedBtn','locGymBtn'].forEach(id=>{
+    const b=$(id);if(b)b.classList.remove('active');
+   });
+   profBtn.classList.add('active');
+   profView.hidden=false;
+   renderProfessions();
+  };
+
+  ['locClickBtn','locFeedBtn','locGymBtn','openShop','openAchs','openAchsFeed'].forEach(id=>{
+   const b=$(id);
+   if(b)b.addEventListener('click',closeProfTab,true);
+  });
+ }
+
+ function renderProfessions(){
+  const list=$('vxProfList');
+  if(!list)return;
+  list.innerHTML='';
+  const V=getV();
+  const coins=V?V.getState().c:0;
+  PROFESSIONS.forEach(p=>{
+   const owned=(vx.prof.owned||['none']).includes(p.id);
+   const active=vx.prof.active===p.id;
+   const card=document.createElement('div');
+   card.className='vx-prof-item'+(active?' equipped':'');
+
+   const lv=p.id==='none'?0:profLevel(p.id);
+   const xpPct=p.id==='none'?0:profXpProgress(p.id);
+   const bestScore=p.id==='none'?0:(vx.prof.best[p.id]||0);
+
+   card.innerHTML=`
+    <div class="vx-prof-head">
+     <div>
+      <b>${p.icon} ${p.name}</b> ${lv>0?`<span class="vx-pill" style="font-size:.72rem;padding:2px 7px">Ранг ${lv}</span>`:''}
+      <small>${p.desc}</small>
+     </div>
+     <div class="btns" id="pbtns_${p.id}"></div>
+    </div>
+    ${p.id!=='none'?`
+     <div class="vx-prof-meta">
+      <span>Опыт: ${xpPct}/100</span>
+      <div class="vx-prof-xp"><i style="width:${xpPct}%"></i></div>
+      <span>Рекорд: <b>${bestScore}</b> · ⚡ -${p.energyCost}%</span>
+     </div>
+    `:''}
+   `;
+   list.append(card);
+
+   const btns=$('pbtns_'+p.id);
+   const wearBtn=document.createElement('button');
+   wearBtn.type='button';
+   wearBtn.className='vx-btn'+(active?'':' alt');
+   wearBtn.textContent=active?'✅ Надето':owned?'Надеть':`${p.cost} 🪙`;
+   wearBtn.disabled=!owned&&coins<p.cost;
+   wearBtn.onclick=()=>{
+    if(!owned){
+     if(!V||!V.spend(p.cost))return;
+     vx.prof.owned.push(p.id);
+    }
+    vx.prof.active=p.id;
+    saveVx();syncAllVisuals();renderProfessions();
+    if(V)V.toast(`Костюм надет на 3D-Верити: ${p.name}`);
+   };
+   btns.append(wearBtn);
+
+   if(owned&&p.id!=='none'){
+    const playBtn=document.createElement('button');
+    playBtn.type='button';
+    playBtn.className='vx-btn';
+    playBtn.textContent='🎮 На смену';
+    playBtn.onclick=()=>launchProfessionMiniGame(p.id);
+    btns.append(playBtn);
+   }
+  });
+ }
+
+ // --- ДИНАМИЧНЫЕ МИНИ-ИГРЫ ПРОФЕССИЙ ---
+ function launchProfessionMiniGame(profId){
+  stopActiveMiniGame();
+  const host=$('vxProfGameHost');
+  const V=getV();
+  const prof=PROFESSIONS.find(p=>p.id===profId);
+  if(!host||!V||!prof)return;
+
+  if(window.verityEnergy&&window.verityEnergy.isSleeping()){
+   window.verityEnergy.wake(20);
+  }
+
+  vx.prof.active=profId;
+  saveVx();
+  syncAllVisuals();
+  renderProfessions();
+
+  const lv=profLevel(profId);
+  let score=0;
+  let combo=1;
+  let maxCombo=1;
+  let eventMult=1;
+  let eventText='';
+  let ended=false;
+
+  // Случайное событие смены (шанс 65%)
+  const events=[
+   {mult:2,text:'🌟 Событие смены: ЩЕДРЫЙ КЛИЕНТ (награда x2)!'},
+   {mult:1.5,text:'⚡ Событие смены: ЧАС ПИК (бонус +50% к выплате)!'},
+   {mult:1.75,text:'🔥 Событие смены: ПРЕМИЯ МЕНЕДЖЕРА (+75% к монетам)!'}
+  ];
+  if(Math.random()<0.65){
+   const ev=events[Math.floor(Math.random()*events.length)];
+   eventMult=ev.mult;
+   eventText=ev.text;
+  }
+
+  const addScore=(pts)=>{
+   const gained=Math.max(1,Math.round(pts*(1+(combo-1)*0.15)));
+   score+=gained;
+   combo++;
+   if(combo>maxCombo)maxCombo=combo;
+  };
+  const breakCombo=()=>{combo=1};
+
+  function finishShift(targetGood,targetPerfect){
+   if(ended)return;
+   ended=true;
+   stopActiveMiniGame();
+
+   let rankLabel='😐 Нормально';
+   let rankClass='mg-rank-bad';
+   let rankBonus=1;
+   if(score>=targetPerfect){
+    rankLabel='🏆 ИДЕАЛЬНО!';
+    rankClass='mg-rank-perfect';
+    rankBonus=1.6;
+   }else if(score>=targetGood){
+    rankLabel='⭐ ХОРОШО!';
+    rankClass='mg-rank-good';
+    rankBonus=1.25;
+   }
+
+   const lvBonus=1+(lv-1)*0.12;
+   const finalCoins=Math.max(25,Math.round(score*1.4*rankBonus*lvBonus*eventMult));
+   const gainedXp=Math.max(15,Math.round(score*0.6*rankBonus));
+
+   vx.prof.xp[profId]=(vx.prof.xp[profId]||0)+gainedXp;
+   vx.prof.best[profId]=Math.max(vx.prof.best[profId]||0,score);
+   vx.prof.shifts=(vx.prof.shifts||0)+1;
+   saveVx();
+
+   V.earn(finalCoins);
+   V.addXp(Math.max(4,Math.round(gainedXp/4)));
+   if(window.verityEnergy)window.verityEnergy.spend(prof.energyCost);
+
+   host.innerHTML=`
+    <div class="vx-mini-game">
+     <h3>${prof.icon} Смена завершена!</h3>
+     <div class="mg-rank-badge ${rankClass}">${rankLabel}</div>
+     <p style="margin:6px 0">Очки смены: <b>${score}</b> · Макс. комбо: <b>x${maxCombo}</b></p>
+     <p style="margin:6px 0">Выплата: <b>+${finalCoins} 🪙</b> · Опыт профессии: <b>+${gainedXp} XP</b></p>
+     ${eventMult>1?`<small style="color:var(--acc);font-weight:700">Учтён бонус события: x${eventMult}</small>`:''}
+     <div class="vx-row" style="margin-top:8px">
+      <button type="button" class="vx-btn" id="mgReplayBtn">🔄 Ещё смена</button>
+      <button type="button" class="vx-btn alt" id="mgCloseBtn">Закрыть</button>
+     </div>
+    </div>
+   `;
+   $('mgReplayBtn').onclick=()=>launchProfessionMiniGame(profId);
+   $('mgCloseBtn').onclick=()=>{host.innerHTML=''};
+   renderProfessions();
+  }
+
+  // 1. КУРЬЕР-ЭКСПРЕСС: 3-полосная аркада на реакцию (20 сек)
+  if(profId==='courier'){
+   let lane=1;
+   let timeLeft=20;
+   let items=[];
+   let spawnCd=0;
+
+   host.innerHTML=`
+    <div class="vx-mini-game">
+     <div class="mg-hud">
+      <span>🛵 Очки: <b id="mgScore">0</b></span>
+      <span class="mg-combo" id="mgCombo">Комбо x1</span>
+      <span>⏱ <b id="mgTime">20</b> с</span>
+     </div>
+     ${eventText?`<div class="mg-event">${eventText}</div>`:''}
+     <small>Уклоняйся от пробок (🚧), собирай посылки (📦) и турбо (⚡)!</small>
+     <div class="mg-road" id="mgRoad">
+      <div class="mg-lane" data-l="0"></div>
+      <div class="mg-lane" data-l="1"></div>
+      <div class="mg-lane" data-l="2"></div>
+      <div class="mg-car" id="mgCar" style="left:50%">🛵</div>
+     </div>
+     <div class="vx-row" style="margin-top:8px">
+      <button type="button" class="vx-btn" id="mgLeftBtn" style="flex:1;padding:12px">⬅️ Влево</button>
+      <button type="button" class="vx-btn" id="mgRightBtn" style="flex:1;padding:12px">Вправо ➡️</button>
+     </div>
+    </div>
+   `;
+
+   const moveCar=dir=>{
+    lane=Math.max(0,Math.min(2,lane+dir));
+    const car=$('mgCar');
+    if(car)car.style.left=(lane*33.33+16.66)+'%';
+   };
+   $('mgLeftBtn').onpointerdown=e=>{e.preventDefault();moveCar(-1)};
+   $('mgRightBtn').onpointerdown=e=>{e.preventDefault();moveCar(1)};
+   $('mgRoad').onpointerdown=e=>{
+    const r=$('mgRoad').getBoundingClientRect();
+    const tapLane=Math.floor(((e.clientX-r.left)/r.width)*3);
+    lane=Math.max(0,Math.min(2,tapLane));
+    moveCar(0);
+   };
+
+   let prev=performance.now();
+   const loop=(now)=>{
+    if(ended)return;
+    const dt=Math.min(0.05,(now-prev)/1000);
+    prev=now;
+    timeLeft-=dt;
+    spawnCd-=dt;
+
+    if(spawnCd<=0){
+     spawnCd=Math.max(0.45,0.85-(20-timeLeft)*0.018);
+     const l=Math.floor(Math.random()*3);
+     const r=Math.random();
+     const type=r<0.45?'box':r<0.62?'turbo':'cone';
+     const el=document.createElement('div');
+     el.className='mg-obj';
+     el.textContent=type==='box'?'📦':type==='turbo'?'⚡':'🚧';
+     el.style.left=(l*33.33+16.66)+'%';
+     el.style.top='-24px';
+     $('mgRoad').append(el);
+     items.push({lane:l,y:-24,type,el});
+    }
+
+    const speed=135+(20-timeLeft)*4.5;
+    items=items.filter(it=>{
+     it.y+=speed*dt;
+     it.el.style.top=it.y+'px';
+     if(it.y>=135&&it.y<=175&&it.lane===lane){
+      if(it.type==='cone'){
+       breakCombo();
+       score=Math.max(0,score-8);
+       if(typeof tone==='function')tone(180,90,0,.15,'sawtooth');
+      }else{
+       addScore(it.type==='turbo'?16:10);
+       if(typeof tone==='function')tone(520,880,0,.1,'triangle');
+      }
+      it.el.remove();
+      return false;
+     }
+     if(it.y>195){it.el.remove();return false}
+     return true;
+    });
+
+    if($('mgScore'))$('mgScore').textContent=score;
+    if($('mgCombo'))$('mgCombo').textContent=`Комбо x${combo}`;
+    if($('mgTime'))$('mgTime').textContent=Math.max(0,Math.ceil(timeLeft));
+
+    if(timeLeft<=0){finishShift(75,140);return}
+    rafId=requestAnimationFrame(loop);
+   };
+   let rafId=requestAnimationFrame(loop);
+   activeMiniGameCleanup=()=>{ended=true;cancelAnimationFrame(rafId)};
+   return;
+  }
+
+  // 2. ПРОГРАММИСТ: Отладка кода 3×3 (20 сек)
+  if(profId==='coder'){
+   let timeLeft=20;
+   const cells=[];
+
+   host.innerHTML=`
+    <div class="vx-mini-game">
+     <div class="mg-hud">
+      <span>💻 Фиксы: <b id="mgScore">0</b></span>
+      <span class="mg-combo" id="mgCombo">Комбо x1</span>
+      <span>⏱ <b id="mgTime">20</b> с</span>
+     </div>
+     ${eventText?`<div class="mg-event">${eventText}</div>`:''}
+     <small>Жми на баги (🐞) и золотые патчи (💎), НЕ нажимай на антивирус (🛡️)!</small>
+     <div class="mg-grid-3" id="mgBugGrid"></div>
+    </div>
+   `;
+
+   const grid=$('mgBugGrid');
+   for(let i=0;i<9;i++){
+    const btn=document.createElement('button');
+    btn.type='button';
+    btn.className='mg-bug-cell';
+    btn.textContent='·';
+    btn.onpointerdown=e=>{
+     e.preventDefault();
+     const state=cells[i].state;
+     if(state==='bug'||state==='gold'){
+      addScore(state==='gold'?18:10);
+      if(typeof tone==='function')tone(600,980,0,.09,'sine');
+      setCell(i,'empty');
+     }else if(state==='shield'){
+      breakCombo();
+      score=Math.max(0,score-12);
+      if(typeof tone==='function')tone(160,80,0,.18,'sawtooth');
+      setCell(i,'empty');
+     }
+     if($('mgScore'))$('mgScore').textContent=score;
+     if($('mgCombo'))$('mgCombo').textContent=`Комбо x${combo}`;
+    };
+    grid.append(btn);
+    cells.push({btn,state:'empty',ttl:0});
+   }
+
+   function setCell(idx,st,ttl=1.3){
+    const c=cells[idx];
+    c.state=st;
+    c.ttl=ttl;
+    c.btn.className='mg-bug-cell'+(st!=='empty'?' '+st:'');
+    c.btn.textContent=st==='bug'?'🐞':st==='gold'?'💎':st==='shield'?'🛡️':'·';
+   }
+
+   let spawnT=0;
+   const iv=setInterval(()=>{
+    if(ended)return;
+    timeLeft-=0.1;
+    spawnT-=0.1;
+    cells.forEach((c,i)=>{
+     if(c.state!=='empty'){
+      c.ttl-=0.1;
+      if(c.ttl<=0)setCell(i,'empty');
+     }
+    });
+    if(spawnT<=0){
+     spawnT=Math.max(0.32,0.62-(20-timeLeft)*0.012);
+     const emptyIdx=cells.map((c,i)=>c.state==='empty'?i:-1).filter(i=>i>=0);
+     if(emptyIdx.length){
+      const pick=emptyIdx[Math.floor(Math.random()*emptyIdx.length)];
+      const r=Math.random();
+      const kind=r<0.62?'bug':r<0.8?'gold':'shield';
+      setCell(pick,kind,Math.max(0.75,1.35-(20-timeLeft)*0.02));
+     }
+    }
+    if($('mgTime'))$('mgTime').textContent=Math.max(0,Math.ceil(timeLeft));
+    if(timeLeft<=0)finishShift(90,170);
+   },100);
+   activeMiniGameCleanup=()=>{ended=true;clearInterval(iv)};
+   return;
+  }
+
+  // 3. БАРИСТА / ПОВАР: Сборка заказов на время и комбо (22 сек)
+  if(profId==='chef'){
+   let timeLeft=22;
+   let order=[];
+   let step=0;
+
+   host.innerHTML=`
+    <div class="vx-mini-game">
+     <div class="mg-hud">
+      <span>👨‍🍳 Заказы: <b id="mgScore">0</b></span>
+      <span class="mg-combo" id="mgCombo">Комбо x1</span>
+      <span>⏱ <b id="mgTime">22</b> с</span>
+     </div>
+     ${eventText?`<div class="mg-event">${eventText}</div>`:''}
+     <small>Собирай ингредиенты рецепта строго по порядку!</small>
+     <div id="mgOrderBox" style="font-size:1.75rem;margin:10px 0;padding:8px;background:var(--card);border-radius:12px"></div>
+     <div class="vx-row" id="mgChefPad"></div>
+    </div>
+   `;
+
+   function nextOrder(){
+    const len=Math.min(5,3+Math.floor(score/45));
+    order=[...Array(len)].map(()=>INGREDIENTS[Math.floor(Math.random()*INGREDIENTS.length)]);
+    step=0;
+    renderOrder();
+   }
+
+   function renderOrder(){
+    const box=$('mgOrderBox');
+    if(!box)return;
+    box.innerHTML=order.map((o,idx)=>`<span style="display:inline-block;padding:2px 6px;border-radius:8px;${idx<step?'opacity:.3':idx===step?'background:var(--acc);color:#fff;transform:scale(1.12)':''}">${o.icon}</span>`).join(' ');
+   }
+
+   INGREDIENTS.forEach(ing=>{
+    const b=document.createElement('button');
+    b.type='button';
+    b.className='vx-btn alt';
+    b.style.fontSize='1.25rem';
+    b.textContent=`${ing.icon} ${ing.name}`;
+    b.onpointerdown=e=>{
+     e.preventDefault();
+     if(ing.id===order[step].id){
+      step++;
+      if(typeof tone==='function')tone(480+step*90,640+step*90,0,.08,'triangle');
+      if(step>=order.length){
+       addScore(18);
+       timeLeft=Math.min(25,timeLeft+1.5); // +1.5 сек за быстрый заказ!
+       nextOrder();
+      }else{
+       renderOrder();
+      }
+     }else{
+      breakCombo();
+      score=Math.max(0,score-5);
+      if(typeof tone==='function')tone(190,110,0,.15,'sawtooth');
+     }
+     if($('mgScore'))$('mgScore').textContent=score;
+     if($('mgCombo'))$('mgCombo').textContent=`Комбо x${combo}`;
+    };
+    $('mgChefPad').append(b);
+   });
+
+   nextOrder();
+   const iv=setInterval(()=>{
+    if(ended)return;
+    timeLeft-=0.1;
+    if($('mgTime'))$('mgTime').textContent=Math.max(0,Math.ceil(timeLeft));
+    if(timeLeft<=0)finishShift(80,150);
+   },100);
+   activeMiniGameCleanup=()=>{ended=true;clearInterval(iv)};
+   return;
+  }
+
+  // 4. СТРИМЕР: Хайп-баланс + ловля донатов чата (20 сек)
+  if(profId==='streamer'){
+   let timeLeft=20;
+   let hype=50;
+   let holding=false;
+
+   host.innerHTML=`
+    <div class="vx-mini-game">
+     <div class="mg-hud">
+      <span>🎙️ Хайп: <b id="mgScore">0</b></span>
+      <span class="mg-combo" id="mgCombo">Комбо x1</span>
+      <span>⏱ <b id="mgTime">20</b> с</span>
+     </div>
+     ${eventText?`<div class="mg-event">${eventText}</div>`:''}
+     <small>Удерживай кнопку, чтобы держать бегунок в зелёной зоне, и кликай по донатам (💖/💎) в чате!</small>
+     <div class="mg-stream-bar">
+      <div class="mg-stream-zone" id="mgHypeZone" style="left:35%;width:30%"></div>
+      <div class="mg-stream-pin" id="mgHypePin" style="left:50%"></div>
+     </div>
+     <button type="button" class="vx-btn" id="mgHypeHoldBtn" style="width:100%;padding:12px">🔥 Удерживать хайп</button>
+     <div class="mg-chat-feed" id="mgChatFeed"></div>
+    </div>
+   `;
+
+   const holdBtn=$('mgHypeHoldBtn');
+   holdBtn.onpointerdown=e=>{e.preventDefault();holding=true};
+   holdBtn.onpointerup=holdBtn.onpointerleave=holdBtn.onpointercancel=()=>{holding=false};
+
+   let chatCd=0;
+   const iv=setInterval(()=>{
+    if(ended)return;
+    timeLeft-=0.1;
+    chatCd-=0.1;
+    hype=Math.max(0,Math.min(100,hype+(holding?4.6:-3.8)));
+    const zoneCenter=50+Math.sin((20-timeLeft)*0.85)*22;
+    const zoneLeft=zoneCenter-15;
+    if($('mgHypeZone'))$('mgHypeZone').style.left=zoneLeft+'%';
+    if($('mgHypePin'))$('mgHypePin').style.left=hype+'%';
+
+    if(Math.abs(hype-zoneCenter)<=15){
+     score+=2;
+    }
+
+    if(chatCd<=0){
+     chatCd=0.95;
+     const feed=$('mgChatFeed');
+     if(feed){
+      feed.innerHTML='';
+      for(let i=0;i<3;i++){
+       const isTroll=Math.random()<0.28;
+       const b=document.createElement('button');
+       b.type='button';
+       b.className='vx-btn'+(isTroll?' alt':'');
+       b.textContent=isTroll?'🍅 Хейт':'💖 Донат +15';
+       b.onpointerdown=e=>{
+        e.preventDefault();
+        if(isTroll){
+         breakCombo();
+         score=Math.max(0,score-10);
+         if(typeof tone==='function')tone(170,90,0,.15,'sawtooth');
+        }else{
+         addScore(15);
+         if(typeof tone==='function')tone(580,920,0,.1,'triangle');
+        }
+        b.remove();
+       };
+       feed.append(b);
+      }
+     }
+    }
+
+    if($('mgScore'))$('mgScore').textContent=score;
+    if($('mgCombo'))$('mgCombo').textContent=`Комбо x${combo}`;
+    if($('mgTime'))$('mgTime').textContent=Math.max(0,Math.ceil(timeLeft));
+    if(timeLeft<=0)finishShift(85,160);
+   },100);
+   activeMiniGameCleanup=()=>{ended=true;clearInterval(iv)};
+   return;
+  }
+
+  // 5. КОСМОНАВТ: Метеоритный щит на орбите (20 сек)
+  if(profId==='astro'){
+   let timeLeft=20;
+   let objs=[];
+   let spawnCd=0;
+
+   host.innerHTML=`
+    <div class="vx-mini-game">
+     <div class="mg-hud">
+      <span>🧑‍🚀 Орбита: <b id="mgScore">0</b></span>
+      <span class="mg-combo" id="mgCombo">Комбо x1</span>
+      <span>⏱ <b id="mgTime">20</b> с</span>
+     </div>
+     ${eventText?`<div class="mg-event">${eventText}</div>`:''}
+     <small>Нажимай на метеориты (☄️) и звёздные кристаллы (🌟), не трогай спутники (🛰️)!</small>
+     <div class="mg-arena" id="mgSpaceArena"></div>
+    </div>
+   `;
+
+   const arena=$('mgSpaceArena');
+   const iv=setInterval(()=>{
+    if(ended)return;
+    timeLeft-=0.05;
+    spawnCd-=0.05;
+
+    if(spawnCd<=0){
+     spawnCd=Math.max(0.35,0.7-(20-timeLeft)*0.015);
+     const r=Math.random();
+     const kind=r<0.55?'meteor':r<0.82?'star':'sat';
+     const el=document.createElement('button');
+     el.type='button';
+     el.textContent=kind==='meteor'?'☄️':kind==='star'?'🌟':'🛰️';
+     const xPos=10+Math.random()*75;
+     el.style.cssText=`position:absolute;left:${xPos}%;top:-10px;font-size:2rem;background:none;border:0;box-shadow:none;padding:6px`;
+     el.onpointerdown=e=>{
+      e.preventDefault();
+      if(kind==='sat'){
+       breakCombo();
+       score=Math.max(0,score-15);
+       if(typeof tone==='function')tone(150,70,0,.2,'sawtooth');
+      }else{
+       addScore(kind==='star'?20:12);
+       if(typeof tone==='function')tone(540,960,0,.1,'sine');
+      }
+      el.remove();
+      objs=objs.filter(o=>o.el!==el);
+     };
+     arena.append(el);
+     objs.push({el,y:-10,vy:65+Math.random()*45});
+    }
+
+    objs=objs.filter(o=>{
+     o.y+=o.vy*0.05;
+     o.el.style.top=o.y+'px';
+     if(o.y>185){
+      o.el.remove();
+      return false;
+     }
+     return true;
+    });
+
+    if($('mgScore'))$('mgScore').textContent=score;
+    if($('mgCombo'))$('mgCombo').textContent=`Комбо x${combo}`;
+    if($('mgTime'))$('mgTime').textContent=Math.max(0,Math.ceil(timeLeft));
+    if(timeLeft<=0)finishShift(95,180);
+   },50);
+   activeMiniGameCleanup=()=>{ended=true;clearInterval(iv)};
+  }
+ }
+
+ // --- КУХНЯ ВНУТРИ ВКЛАДКИ «🍔 КОРМЛЕНИЕ» ---
+ function mountKitchenInFeed(){
+  const feedView=$('locFeedView');
+  if(!feedView||$('vxKitchenBox'))return;
+  const kitchenCard=document.createElement('div');
+  kitchenCard.className='vx-card';
+  kitchenCard.id='vxKitchenBox';
+  kitchenCard.innerHTML=`
+   <h3>👨‍🍳 Кухня Верити: собери бургер или пиццу</h3>
+   <small style="text-align:center;margin-bottom:6px">Собери блюдо из 4 ингредиентов и покорми Верити — это повысит упитанность и восстановит +35% бодрости!</small>
+   <div class="vx-row" id="vxKitchenBases"></div>
+   <div class="vx-kitchen-plate" id="vxKitchenPlate">Выбери до 4 ингредиентов ниже</div>
+   <div class="vx-row" id="vxKitchenIngs"></div>
+   <div class="vx-row">
+    <button type="button" class="vx-btn" id="vxCookBtn">🔥 Приготовить и покормить (35 🪙)</button>
+    <button type="button" class="vx-btn alt" id="vxClearPlateBtn">🧹 Очистить</button>
+   </div>
+   <small id="vxKitchenResult" style="text-align:center;margin-top:4px"></small>
+  `;
+  const foodMenu=$('foodMenu');
+  if(foodMenu)foodMenu.after(kitchenCard);
+  else feedView.append(kitchenCard);
+ }
+
+ function renderKitchen(){
+  const bHost=$('vxKitchenBases');
+  if(!bHost)return;
+  bHost.innerHTML='';
+  KITCHEN_BASE.forEach(b=>{
+   const btn=document.createElement('button');
+   btn.type='button';
+   btn.className='vx-btn'+(vx.kitchen.base===b.id?'':' alt');
+   btn.textContent=b.name;
+   btn.onclick=()=>{vx.kitchen.base=b.id;saveVx();renderKitchen()};
+   bHost.append(btn);
+  });
+
+  const plate=$('vxKitchenPlate');
+  const baseObj=KITCHEN_BASE.find(b=>b.id===vx.kitchen.base)||KITCHEN_BASE[0];
+  if(!vx.kitchen.selected.length){
+   plate.innerHTML=`<span>${baseObj.bun} Основа: ${baseObj.name} — добавьте до 4 начинок</span>`;
+  }else{
+   plate.innerHTML=`<span style="font-size:1.5rem">${baseObj.bun}</span>`+
+    vx.kitchen.selected.map(id=>{
+     const item=INGREDIENTS.find(i=>i.id===id);
+     return item?`<span class="vx-ing">${item.icon} ${item.name}</span>`:'';
+    }).join('')+
+    `<span style="font-size:1.5rem">${baseObj.bun}</span>`;
+  }
+
+  const iHost=$('vxKitchenIngs');
+  iHost.innerHTML='';
+  INGREDIENTS.forEach(ing=>{
+   const btn=document.createElement('button');
+   btn.type='button';
+   btn.className='vx-btn alt';
+   btn.textContent=`${ing.icon} ${ing.name}`;
+   btn.disabled=vx.kitchen.selected.length>=4;
+   btn.onclick=()=>{
+    if(vx.kitchen.selected.length>=4)return;
+    vx.kitchen.selected.push(ing.id);
+    saveVx();renderKitchen();
+   };
+   iHost.append(btn);
+  });
+ }
+
+ function evaluateDish(){
+  const sel=vx.kitchen.selected.map(id=>INGREDIENTS.find(i=>i.id===id)).filter(Boolean);
+  const tags=sel.map(i=>i.tag);
+  const uniqueCount=new Set(vx.kitchen.selected).size;
+  if(tags.includes('sweet')&&tags.includes('savory')){
+   return{coins:48,xp:6,fat:16,energy:40,msg:'🤩 «Безумный шедевр!» +16 упитанности, +40% бодрости и +48 🪙!'};
+  }
+  if(uniqueCount>=4){
+   return{coins:55,xp:7,fat:22,energy:45,msg:'👑 «Королевский рецепт!» Все 4 ингредиента разные! +22 упитанности, +45% бодрости и +55 🪙!'};
+  }
+  return{coins:42,xp:4,fat:14,energy:35,msg:'😋 Верити с удовольствием съел блюдо! +14 упитанности, +35% бодрости и +42 🪙!'};
+ }
+
+ // --- ПИТОМЕЦ И РЕАЛЬНЫЙ ОНЛАЙН ---
+ function buildExpansionHub(){
+  if($('vxHub'))return;
+  const host=$('locClickView');
+  if(!host)return;
+
+  const hub=document.createElement('div');
+  hub.id='vxHub';
+  hub.innerHTML=`
+   <div class="vx-card" id="vxPetBox">
+    <h3>🐾 Питомец-кругляш (рядом с Верити в 3D)</h3>
+    <div class="vx-pet-stage">
+     <div class="vx-pet-avatar" id="vxPetAvatar">
+      <span class="vx-pet-hat" id="vxPetHat"></span>
+      <span>•ᴗ•</span>
+     </div>
+     <div style="flex:1;min-width:0">
+      <div style="display:flex;gap:6px;align-items:center;margin-bottom:4px">
+       <input id="vxPetNameInput" maxlength="12" style="width:10ch;font-weight:800;border:0;border-bottom:2px dashed var(--acc);background:none;color:inherit">
+      </div>
+      <small>Сытость: <b id="vxPetHunger">80</b>% · Настроение: <b id="vxPetMood">85</b>%</small>
+     </div>
+    </div>
+    <div class="vx-row">
+     <button type="button" class="vx-btn" id="vxPetFeedBtn">🍓 Покормить (15 🪙)</button>
+     <button type="button" class="vx-btn" id="vxPetPlayBtn">🎾 Поиграть</button>
+     <button type="button" class="vx-btn alt" id="vxPetShowToggle">👀 Рядом с Верити: ДА</button>
+    </div>
+    <div class="vx-row" id="vxPetColors"></div>
+    <div class="vx-row" id="vxPetOutfits"></div>
+   </div>
+
+  `;
+
+  const resetBtn=$('reset');
+  if(resetBtn)resetBtn.before(hub);
+  else host.append(hub);
+
+  mountProfessionsTab();
+  mountKitchenInFeed();
+  bindExpansionEvents();
+  renderAllExpansion();
+ }
+
+ function renderPet(){
+  const av=$('vxPetAvatar');
+  if(!av)return;
+  const col=PET_COLORS.find(c=>c.id===vx.pet.color)||PET_COLORS[0];
+  const out=PET_OUTFITS.find(o=>o.id===vx.pet.outfit)||PET_OUTFITS[0];
+  av.style.background=col.bg;
+  $('vxPetHat').textContent=out.icon;
+  $('vxPetNameInput').value=vx.pet.name;
+  $('vxPetHunger').textContent=vx.pet.hunger;
+  $('vxPetMood').textContent=vx.pet.mood;
+  $('vxPetShowToggle').textContent=`👀 Рядом с Верити: ${vx.pet.visibleNextToVerity!==false?'ДА':'НЕТ'}`;
+
+  const cBox=$('vxPetColors');
+  cBox.innerHTML='';
+  PET_COLORS.forEach(c=>{
+   const b=document.createElement('button');
+   b.type='button';
+   b.className='swatch'+(vx.pet.color===c.id?' sel':'');
+   b.style.width='28px';b.style.height='28px';b.style.background=c.bg;
+   b.onclick=()=>{vx.pet.color=c.id;saveVx();renderPet();syncAllVisuals()};
+   cBox.append(b);
+  });
+
+  const oBox=$('vxPetOutfits');
+  oBox.innerHTML='';
+  const V=getV();
+  const coins=V?V.getState().c:0;
+  PET_OUTFITS.forEach(o=>{
+   const owned=(vx.pet.ownedOutfits||['none']).includes(o.id);
+   const active=vx.pet.outfit===o.id;
+   const b=document.createElement('button');
+   b.type='button';
+   b.className='vx-btn'+(active?'':' alt');
+   b.textContent=active?`✅ ${o.icon} ${o.name}`:owned?`${o.icon} ${o.name}`:`${o.icon} ${o.name} (${o.cost})`;
+   b.disabled=!owned&&coins<o.cost;
+   b.onclick=()=>{
+    if(!owned){
+     if(!V||!V.spend(o.cost))return;
+     vx.pet.ownedOutfits.push(o.id);
+    }
+    vx.pet.outfit=o.id;
+    saveVx();renderPet();syncAllVisuals();
+   };
+   oBox.append(b);
+  });
+  syncAllVisuals();
+ }
+
+ function renderLeaderboard(){}
+
+ function bindExpansionEvents(){
+  $('vxPetNameInput').onchange=()=>{vx.pet.name=$('vxPetNameInput').value.trim()||'Пушик';saveVx();renderPet();broadcastPresence();renderLeaderboard()};
+  $('vxPetFeedBtn').onclick=()=>{
+   const V=getV();
+   if(!V||!V.spend(15)){if(V)V.toast('Нужно 15 веритикоинов');return}
+   vx.pet.hunger=Math.min(100,vx.pet.hunger+20);
+   vx.pet.mood=Math.min(100,vx.pet.mood+8);
+   V.addXp(2);
+   saveVx();renderPet();
+   V.toast(`${vx.pet.name} вкусно поел!`);
+  };
+  $('vxPetPlayBtn').onclick=()=>{
+   const V=getV();
+   if(Date.now()<playAt){if(V)V.toast('Питомец устал, подождите '+Math.ceil((playAt-Date.now())/1000)+' с');return}
+   playAt=Date.now()+20000;
+   vx.pet.mood=Math.min(100,vx.pet.mood+15);
+   vx.pet.hunger=Math.max(0,vx.pet.hunger-5);
+   saveVx();renderPet();
+   if(V){V.earn(8);V.toast(`${vx.pet.name} счастлив! +8 монет`)}
+  };
+  $('vxPetShowToggle').onclick=()=>{
+   vx.pet.visibleNextToVerity=!(vx.pet.visibleNextToVerity!==false);
+   saveVx();renderPet();syncAllVisuals();
+  };
+  $('vxClearPlateBtn').onclick=()=>{vx.kitchen.selected=[];saveVx();renderKitchen()};
+  let cookAt=0,playAt=0;
+  $('vxCookBtn').onclick=()=>{
+   const V=getV();
+   if(Date.now()<cookAt){if(V)V.toast('Плита остывает: ещё '+Math.ceil((cookAt-Date.now())/1000)+' с');return}
+   if(!vx.kitchen.selected.length){if(V)V.toast('Добавьте хотя бы 1 ингредиент!');return}
+   if(!V||!V.spend(35)){if(V)V.toast('Нужно 35 веритикоинов на продукты');return}
+   cookAt=Date.now()+20000;
+   const res=evaluateDish();
+   V.earn(res.coins);
+   V.addXp(res.xp);
+   const st=V.getState();
+   st.fat=Math.min(1000,(st.fat||0)+res.fat);
+   if(window.verityEnergy)window.verityEnergy.restore(res.energy);
+   vx.kitchen.cooked++;
+   vx.kitchen.selected=[];
+   saveVx();renderKitchen();
+   if(V.syncVisuals)V.syncVisuals();
+   $('vxKitchenResult').textContent=res.msg;
+   V.toast('Блюдо готово! Верити сыт и полон сил');
+  };
+ }
+
+ function renderAllExpansion(){
+  broadcastPresence();
+  mountOnlinePill();
+  updateOnlinePill();
+  syncAllVisuals();
+  renderPet();
+  renderKitchen();
+  renderProfessions();
+  renderLeaderboard();
+ }
+
+ setInterval(()=>{
+  broadcastPresence();
+  updateOnlinePill();
+  renderLeaderboard();
+  syncAllVisuals();
+ },1500);
+
+ setInterval(()=>{
+  const v=$('fatVal');
+  if(v)$('fatBadge').textContent='🍔 '+v.textContent+' / 1000';
+ },300);
+
+ buildExpansionHub();
+})();
+</script>
 <script>
 (()=>{
  const $=id=>document.getElementById(id);
@@ -2101,876 +2971,5 @@ R.render=(sc,cm)=>{
  renderStatsCard();
 })();
 </script>
-
-<script id="verity-expansion-js">
-(()=>{
- const $=id=>document.getElementById(id);
- if(!$('stage'))return;
-
- const VX_KEY='verity_expansion_v2';
- const PLACES_META=[
-  {id:'beach',icon:'🏖️',name:'Пляж',souvenir:'🐚',sName:'Морская раковина',bonus:'+2 монеты к событию'},
-  {id:'forest',icon:'🌲',name:'Лес',souvenir:'🍄',sName:'Лесной грибок',bonus:'+1 опыт за поездку'},
-  {id:'mount',icon:'🏔️',name:'Горы',souvenir:'🪨',sName:'Горный кристалл',bonus:'+5% к награде сундука'},
-  {id:'egypt',icon:'🐫',name:'Египет',souvenir:'🏺',sName:'Древняя амфора',bonus:'+15 монет в пустыне'},
-  {id:'paris',icon:'🗼',name:'Париж',souvenir:'🥐',sName:'Золотой круассан',bonus:'+2 сытости питомцу'},
-  {id:'tokyo',icon:'🌸',name:'Токио',souvenir:'🎏',sName:'Карп Коинобори',bonus:'+10% к опыту'},
-  {id:'ice',icon:'🐧',name:'Антарктида',souvenir:'❄️',sName:'Вечная снежинка',bonus:'+20 монет на льду'},
-  {id:'sea',icon:'🐠',name:'Подводный мир',souvenir:'🦪',sName:'Жемчужина глубин',bonus:'+30 монет в сундуках'},
-  {id:'moon',icon:'🌙',name:'Луна',souvenir:'☄️',sName:'Лунный метеорит',bonus:'+50 монет в космосе'},
-  {id:'candy',icon:'🍭',name:'Конфетная страна',souvenir:'🍬',sName:'Радужный леденец',bonus:'+5 упитанности'}
- ];
-
- const PET_COLORS=[
-  {id:'pink',name:'Клубничка',bg:'#ff8ec7'},
-  {id:'sky',name:'Облачко',bg:'#7fd0ff'},
-  {id:'mint',name:'Мята',bg:'#7ee8b5'},
-  {id:'gold',name:'Солнышко',bg:'#ffd54f'},
-  {id:'lav',name:'Лаванда',bg:'#c79eff'}
- ];
- const PET_OUTFITS=[
-  {id:'none',name:'Без шапочки',icon:'',cost:0},
-  {id:'bow',name:'Бантик',icon:'🎀',cost:60},
-  {id:'cap',name:'Кепочка',icon:'🧢',cost:120},
-  {id:'crown',name:'Коронка',icon:'👑',cost:300},
-  {id:'astro',name:'Скафандр',icon:'🪐',cost:450}
- ];
-
- const KITCHEN_BASE=[
-  {id:'burger',name:'🍔 Бургер',bun:'🥯'},
-  {id:'pizza',name:'🍕 Пицца',bun:'🫓'}
- ];
- const INGREDIENTS=[
-  {id:'cheese',icon:'🧀',name:'Сыр',tag:'savory'},
-  {id:'tomato',icon:'🍅',name:'Томат',tag:'fresh'},
-  {id:'bacon',icon:'🥓',name:'Бекон',tag:'savory'},
-  {id:'shroom',icon:'🍄',name:'Грибы',tag:'forest'},
-  {id:'pine',icon:'🍍',name:'Ананас',tag:'sweet'},
-  {id:'chili',icon:'🌶️',name:'Чили',tag:'spicy'},
-  {id:'choco',icon:'🍫',name:'Шоколад',tag:'sweet'},
-  {id:'lettuce',icon:'🥬',name:'Салат',tag:'fresh'}
- ];
-
- const PROFESSIONS=[
-  {id:'none',name:'Обычный стиль',icon:'😊',cost:0,desc:'Стандартный образ Верити без спецодежды'},
-  {id:'chef',name:'Повар',icon:'👨‍🍳',cost:200,desc:'Высокий колпак шефа на голове и мини-игра «Горячий заказ»'},
-  {id:'pilot',name:'Пилот',icon:'✈️',cost:450,desc:'Фуражка пилота, очки-авиаторы и мини-игра «Воздушный коридор»'},
-  {id:'astro',name:'Космонавт',icon:'🧑‍🚀',cost:800,desc:'Сферический шлем скафандра и мини-игра «Метеоритный щит»'}
- ];
-
- // Живой синхронный канал между открытыми вкладками браузера (BroadcastChannel + storage)
- const TAB_ID='tab_'+Math.random().toString(36).slice(2,9);
- const bc=('BroadcastChannel' in window)?new BroadcastChannel('verity_online_network'):null;
- const livePeers=new Map();
-
- function loadVx(){
-  const def={
-   souvenirs:[],
-   shelfOn:[],
-   tripEventsCount:0,
-   photos:[],
-   pet:{
-    name:'Пушик',
-    color:'pink',
-    hunger:75,
-    mood:80,
-    outfit:'none',
-    ownedOutfits:['none'],
-    withTravel:true,
-    visibleNextToVerity:true,
-    trips:0
-   },
-   kitchen:{
-    base:'burger',
-    selected:[],
-    cooked:0
-   },
-   prof:{
-    owned:['none'],
-    active:'none',
-    wins:0
-   }
-  };
-  try{
-   const raw=JSON.parse(localStorage.getItem(VX_KEY))||{};
-   return {
-    ...def,
-    ...raw,
-    pet:{...def.pet,...(raw.pet||{})},
-    kitchen:{...def.kitchen,...(raw.kitchen||{})},
-    prof:{...def.prof,...(raw.prof||{})}
-   };
-  }catch(e){return def}
- }
-
- let vx=loadVx();
- const saveVx=()=>{try{localStorage.setItem(VX_KEY,JSON.stringify(vx))}catch(e){}};
- const getV=()=>window.verityBridge;
- const getTrip=()=>{try{return JSON.parse(localStorage.getItem('verity_travel'))||{open:[],here:null}}catch(e){return{open:[],here:null}}};
-
- function syncAllVisuals(){
-  const col=PET_COLORS.find(c=>c.id===vx.pet.color)||PET_COLORS[0];
-  if(typeof window.sync3DExpansion==='function'){
-   window.sync3DExpansion({
-    petEnabled:vx.pet.visibleNextToVerity!==false,
-    petColor:col.bg,
-    petOutfit:vx.pet.outfit||'none',
-    activeProf:vx.prof.active||'none'
-   });
-  }
-  applyProfessionSvgFallback();
- }
-
- // Резервное 2D SVG-отображение костюмов профессий (если WebGL выключен)
- function applyProfessionSvgFallback(){
-  const wrap=$('bodyWrap');
-  if(!wrap)return;
-  let g=$('vxProfLayer');
-  if(!g){
-   const ns='http://www.w3.org/2000/svg';
-   g=document.createElementNS(ns,'g');
-   g.id='vxProfLayer';
-   g.innerHTML=`
-    <g id="prof_chef" style="display:none">
-     <path d="M72 64 C62 34, 92 22, 102 36 C112 18, 134 18, 142 36 C154 22, 180 34, 168 64 Z" fill="#ffffff" stroke="#cfd8dc" stroke-width="4"/>
-     <rect x="76" y="56" width="88" height="14" rx="4" fill="#eceff1" stroke="#b0bec5" stroke-width="2"/>
-    </g>
-    <g id="prof_pilot" style="display:none">
-     <path d="M58 64 Q120 26 182 64 L170 76 Q120 56 70 76 Z" fill="#1a237e" stroke="#0d134a" stroke-width="3"/>
-     <path d="M68 72 Q120 84 172 72 L166 82 Q120 92 74 82 Z" fill="#111"/>
-     <circle cx="120" cy="54" r="9" fill="#ffd54f" stroke="#8d6e00" stroke-width="2"/>
-    </g>
-    <g id="prof_astro" style="display:none">
-     <circle cx="120" cy="145" r="112" fill="#b3e5fc33" stroke="#90caf9" stroke-width="6"/>
-     <path d="M46 212 Q120 246 194 212" fill="none" stroke="#eceff1" stroke-width="14" stroke-linecap="round"/>
-    </g>
-   `;
-   wrap.appendChild(g);
-  }
-  ['chef','pilot','astro'].forEach(pid=>{
-   const el=$('prof_'+pid);
-   if(el)el.style.display=(vx.prof.active===pid)?'':'none';
-  });
- }
-
- // --- 1. НАСТОЯЩИЙ ОНЛАЙН МЕЖДУ ВКЛАДКАМИ И ПРОФИЛЯМИ ---
- function getMyPublicProfile(){
-  const V=getV();
-  const st=V?V.getState():{name:'Верити',c:0,total:0,lvl:1};
-  return {
-   tabId:TAB_ID,
-   name:st.name||'Верити',
-   coins:st.total||st.c||0,
-   lvl:st.lvl||1,
-   prof:vx.prof.active||'none',
-   petName:vx.pet.name||'Пушик',
-   ts:Date.now()
-  };
- }
-
- function broadcastPresence(){
-  const me=getMyPublicProfile();
-  livePeers.set(TAB_ID,me);
-  if(bc){
-   try{bc.postMessage({type:'heartbeat',profile:me})}catch(e){}
-  }
-  try{
-   const registry=JSON.parse(localStorage.getItem('verity_live_registry')||'{}');
-   registry[TAB_ID]=me;
-   const now=Date.now();
-   Object.keys(registry).forEach(k=>{
-    if(now-registry[k].ts>15000)delete registry[k];
-   });
-   localStorage.setItem('verity_live_registry',JSON.stringify(registry));
-   Object.values(registry).forEach(p=>livePeers.set(p.tabId,p));
-  }catch(e){}
-  const now=Date.now();
-  for(const [k,v] of livePeers.entries()){
-   if(now-v.ts>15000)livePeers.delete(k);
-  }
- }
-
- if(bc){
-  bc.onmessage=(ev)=>{
-   if(ev.data&&ev.data.type==='heartbeat'&&ev.data.profile){
-    livePeers.set(ev.data.profile.tabId,ev.data.profile);
-    updateOnlinePill();
-    renderLeaderboard();
-   }
-  };
- }
-
- window.addEventListener('beforeunload',()=>{
-  try{
-   const registry=JSON.parse(localStorage.getItem('verity_live_registry')||'{}');
-   delete registry[TAB_ID];
-   localStorage.setItem('verity_live_registry',JSON.stringify(registry));
-  }catch(e){}
- });
-
- function mountOnlinePill(){
-  const topMeta=document.querySelector('.top-meta');
-  if(!topMeta||$('vxOnlinePill'))return;
-  const pill=document.createElement('span');
-  pill.id='vxOnlinePill';
-  pill.className='vx-pill';
-  pill.title='Реальные активные сессии игры прямо сейчас';
-  pill.innerHTML='<i class="vx-dot"></i><span id="vxOnlineNum">Онлайн: 1</span>';
-  topMeta.append(pill);
-  updateOnlinePill();
- }
-
- function updateOnlinePill(){
-  const n=$('vxOnlineNum');
-  const count=Math.max(1,livePeers.size);
-  if(n)n.textContent=`Онлайн: ${count}`;
- }
-
- // --- 2. ОТДЕЛЬНАЯ ВКЛАДКА «🎭 ПРОФЕССИИ» В ВЕРХНЕЙ ПАНЕЛИ ---
- let profTabOpen=false;
-
- function mountProfessionsTab(){
-  const locBar=document.querySelector('.loc-bar');
-  if(!locBar||$('locProfBtn'))return;
-
-  const profBtn=document.createElement('button');
-  profBtn.id='locProfBtn';
-  profBtn.type='button';
-  profBtn.className='loc-btn';
-  profBtn.textContent='🎭 Профессии';
-  locBar.append(profBtn);
-
-  const profView=document.createElement('section');
-  profView.id='locProfView';
-  profView.hidden=true;
-  profView.innerHTML=`
-   <div class="vx-card" id="vxProfBox">
-    <h3>🎭 Профессии Верити и рабочие смены</h3>
-    <small style="text-align:center;margin-bottom:8px">Купите профессию, наденьте костюм прямо на 3D-Верити и выходите на смену за наградой!</small>
-    <div class="vx-prof-grid" id="vxProfList"></div>
-    <div id="vxProfGameHost"></div>
-   </div>
-  `;
-  const gymView=$('gymView');
-  if(gymView)gymView.after(profView);
-
-  function closeProfTab(){
-   if(!profTabOpen)return;
-   profTabOpen=false;
-   profBtn.classList.remove('active');
-   profView.hidden=true;
-  }
-
-  profBtn.onclick=()=>{
-   profTabOpen=true;
-   ['locClickView','locFeedView','gymView','shopView','achsView'].forEach(id=>{
-    const el=$(id);
-    if(el)el.hidden=true;
-   });
-   ['locClickBtn','locFeedBtn','locGymBtn'].forEach(id=>{
-    const b=$(id);
-    if(b)b.classList.remove('active');
-   });
-   profBtn.classList.add('active');
-   profView.hidden=false;
-   renderProfessions();
-  };
-
-  ['locClickBtn','locFeedBtn','locGymBtn','openShop','openAchs','openAchsFeed'].forEach(id=>{
-   const b=$(id);
-   if(b)b.addEventListener('click',closeProfTab,true);
-  });
- }
-
- // --- 3. КУХНЯ (БУРГЕР/ПИЦЦА) ВНУТРИ ВКЛАДКИ «🍔 КОРМЛЕНИЕ» ---
- function mountKitchenInFeed(){
-  const feedView=$('locFeedView');
-  if(!feedView||$('vxKitchenBox'))return;
-
-  const kitchenCard=document.createElement('div');
-  kitchenCard.className='vx-card';
-  kitchenCard.id='vxKitchenBox';
-  kitchenCard.innerHTML=`
-   <h3>👨‍🍳 Кухня Верити: собери бургер или пиццу</h3>
-   <small style="text-align:center;margin-bottom:6px">Собери блюдо из 4 ингредиентов и покорми Верити — разные сочетания дают разную реакцию и бонус к упитанности!</small>
-   <div class="vx-row" id="vxKitchenBases"></div>
-   <div class="vx-kitchen-plate" id="vxKitchenPlate">Выбери до 4 ингредиентов ниже</div>
-   <div class="vx-row" id="vxKitchenIngs"></div>
-   <div class="vx-row">
-    <button type="button" class="vx-btn" id="vxCookBtn">🔥 Приготовить и покормить (35 🪙)</button>
-    <button type="button" class="vx-btn alt" id="vxClearPlateBtn">🧹 Очистить</button>
-   </div>
-   <small id="vxKitchenResult" style="text-align:center;margin-top:4px"></small>
-  `;
-
-  const foodMenu=$('foodMenu');
-  if(foodMenu)foodMenu.after(kitchenCard);
-  else feedView.append(kitchenCard);
- }
-
- // --- 4. ПОЛКА СУВЕНИРОВ И СОБЫТИЯ В ПОЕЗДКАХ ---
- function syncSouvenirsFromTrips(){
-  const t=getTrip();
-  let changed=false;
-  (t.open||[]).forEach(pid=>{
-   if(!vx.souvenirs.includes(pid)){
-    vx.souvenirs.push(pid);
-    if(!vx.shelfOn.includes(pid))vx.shelfOn.push(pid);
-    changed=true;
-   }
-  });
-  if(changed)saveVx();
- }
-
- function renderShelfBadge(){
-  syncSouvenirsFromTrips();
-  let bar=$('vxRoomShelfBadge');
-  if(!bar){
-   bar=document.createElement('div');
-   bar.id='vxRoomShelfBadge';
-   $('stage').after(bar);
-  }
-  const active=PLACES_META.filter(p=>vx.shelfOn.includes(p.id));
-  if(!active.length){
-   bar.innerHTML='';
-   return;
-  }
-  bar.innerHTML=`<span class="vx-pill" title="Коллекция сувениров на полке">🪵 Полка: ${active.map(p=>p.souvenir).join(' ')}</span>`;
- }
-
- function triggerTravelEvent(placeId){
-  const place=PLACES_META.find(p=>p.id===placeId)||PLACES_META[0];
-  const V=getV();
-  if(!V)return;
-  vx.tripEventsCount=(vx.tripEventsCount||0)+1;
-  const roll=Math.random();
-  const petBonus=vx.pet.withTravel?15:0;
-
-  if(roll<0.36){
-   const base=45+Math.floor(Math.random()*65)+petBonus;
-   V.earn(base);
-   V.addXp(4);
-   vx.pet.mood=Math.min(100,vx.pet.mood+6);
-   saveVx();
-   showEventModal(`🧰 Сундук в локации «${place.name}»!`,
-    `${place.icon} Верити и ${vx.pet.withTravel?vx.pet.name:'компас'} откопали старинный сундук!\nНаграда: +${base} веритикоинов и +4 опыта.`);
-  }else if(roll<0.72){
-   const locals={
-    beach:'Серфер подарил редкую ракушку и угостил кокосом!',
-    forest:'Лесник поделился картой грибных полян!',
-    mount:'Альпинист угостил горячим чаем на вершине!',
-    egypt:'Караванщик подарил мешочек золотых монет!',
-    paris:'Уличный художник нарисовал портрет Верити!',
-    tokyo:'Мастер оригами подарил бумажного журавлика!',
-    ice:'Стая пингвинов устроила приветственный танец!',
-    sea:'Дружелюбный дельфин показал тайный грот!',
-    moon:'Луноход передал привет с орбиты!',
-    candy:'Кондитер угостил гигантским мармеладом!'
-   };
-   const reward=35+Math.floor(Math.random()*40)+petBonus;
-   V.earn(reward);
-   V.addXp(6);
-   vx.pet.mood=Math.min(100,vx.pet.mood+10);
-   saveVx();
-   showEventModal(`🤝 Встреча с местными (${place.name})`,
-    `${locals[place.id]||'Местные жители тепло встретили Верити!'}\nПодарок на память: +${reward} монет и +6 опыта.`);
-  }else{
-   const photoEntry=`${place.icon} ${place.name} (${new Date().toLocaleDateString('ru-RU')})`;
-   vx.photos.unshift(photoEntry);
-   vx.photos=vx.photos.slice(0,12);
-   const reward=30+petBonus;
-   V.earn(reward);
-   saveVx();
-   showEventModal(`📸 Фотография на память!`,
-    `<div class="vx-photo-card"><div class="vx-photo-frame">${place.icon} 😊 ${vx.pet.withTravel?'🐾':''}</div><b>${place.name}</b><small>${vx.pet.withTravel?'Вместе с питомцем '+vx.pet.name:'Соло-путешествие Верити'}</small></div>Снимок сохранён в альбом! Бонус: +${reward} монет.`);
-  }
- }
-
- function showEventModal(title,bodyHtml){
-  const o=document.createElement('div');
-  o.className='ov';
-  o.innerHTML=`<div class="vx-card" style="max-width:380px;text-align:center"><h3>${title}</h3><div style="margin:10px 0;line-height:1.45">${bodyHtml.replace(/\n/g,'<br>')}</div><button type="button" class="go" id="vxEvOk">Забрать и продолжить</button></div>`;
-  document.body.append(o);
-  $('vxEvOk').onclick=()=>o.remove();
- }
-
- // --- 5. ОСНОВНОЙ ХАБ В КЛИКЕРЕ (СУВЕНИРЫ, ПИТОМЕЦ, ЖИВОЙ ОНЛАЙН) ---
- function buildExpansionHub(){
-  if($('vxHub'))return;
-  const host=$('locClickView');
-  if(!host)return;
-
-  const hub=document.createElement('div');
-  hub.id='vxHub';
-  hub.innerHTML=`
-   <div class="vx-card" id="vxPetBox">
-    <h3>🐾 Питомец-кругляш (стоит рядом с Верити в 3D)</h3>
-    <div class="vx-pet-stage">
-     <div class="vx-pet-avatar" id="vxPetAvatar">
-      <span class="vx-pet-hat" id="vxPetHat"></span>
-      <span>•ᴗ•</span>
-     </div>
-     <div style="flex:1;min-width:0">
-      <div style="display:flex;gap:6px;align-items:center;margin-bottom:4px">
-       <input id="vxPetNameInput" maxlength="12" style="width:10ch;font-weight:800;border:0;border-bottom:2px dashed var(--acc);background:none;color:inherit">
-       <span id="vxPetTravelTag" class="vx-pill">✈️ В поездках</span>
-      </div>
-      <small>Сытость: <b id="vxPetHunger">75</b>% · Настроение: <b id="vxPetMood">80</b>%</small>
-      <small>Совместных поездок: <b id="vxPetTrips">0</b></small>
-     </div>
-    </div>
-    <div class="vx-row">
-     <button type="button" class="vx-btn" id="vxPetFeedBtn">🍓 Покормить (15 🪙)</button>
-     <button type="button" class="vx-btn" id="vxPetPlayBtn">🎾 Поиграть</button>
-     <button type="button" class="vx-btn alt" id="vxPetTravelToggle">✈️ В поездках: ДА</button>
-     <button type="button" class="vx-btn alt" id="vxPetShowToggle">👀 Рядом с Верити: ДА</button>
-    </div>
-    <div class="vx-row" id="vxPetColors"></div>
-    <div class="vx-row" id="vxPetOutfits"></div>
-   </div>
-
-   <div class="vx-card" id="vxSouvenirBox">
-    <h3>🪵 Полка сувениров из поездок</h3>
-    <small style="text-align:center;margin-bottom:6px">Открывайте локации в «Путешествиях» — сувениры автоматически встают на полку и дают бонусы.</small>
-    <div id="vxShelfGrid" class="vx-shelf"></div>
-    <div class="vx-row" style="margin-top:8px">
-     <button type="button" class="vx-btn" id="vxExploreEventBtn">🧭 Исследовать локацию (Событие)</button>
-     <button type="button" class="vx-btn alt" id="vxAlbumBtn">🖼️ Альбом фото (<span id="vxPhotoCnt">0</span>)</button>
-    </div>
-   </div>
-
-   <div class="vx-card" id="vxOnlineBox">
-    <h3>🌐 Реальный онлайн-рейтинг</h3>
-    <small style="text-align:center;margin-bottom:6px">Отображаются только реальные активные сессии в этом браузере (откройте игру в соседней вкладке, чтобы увидеть второго игрока в реальном времени).</small>
-    <div id="vxLeaderboard"></div>
-   </div>
-  `;
-
-  const resetBtn=$('reset');
-  if(resetBtn)resetBtn.before(hub);
-  else host.append(hub);
-
-  mountProfessionsTab();
-  mountKitchenInFeed();
-  bindExpansionEvents();
-  renderAllExpansion();
- }
-
- function renderSouvenirs(){
-  syncSouvenirsFromTrips();
-  const grid=$('vxShelfGrid');
-  if(!grid)return;
-  grid.innerHTML='';
-  PLACES_META.forEach(p=>{
-   const unlocked=vx.souvenirs.includes(p.id);
-   const onShelf=vx.shelfOn.includes(p.id);
-   const cell=document.createElement('button');
-   cell.type='button';
-   cell.className='vx-slot'+(unlocked?' has':'');
-   cell.disabled=!unlocked;
-   cell.title=unlocked?`${p.sName} (${p.name}) — ${p.bonus}. Нажмите, чтобы убрать/поставить на полку`:`Закрыто: посетите «${p.name}»`;
-   cell.innerHTML=`<span>${unlocked?p.souvenir:'🔒'}</span><b>${unlocked?(onShelf?'На полке':'В коробке'):p.name}</b>`;
-   cell.onclick=()=>{
-    if(!unlocked)return;
-    if(vx.shelfOn.includes(p.id))vx.shelfOn=vx.shelfOn.filter(x=>x!==p.id);
-    else vx.shelfOn.push(p.id);
-    saveVx();
-    renderSouvenirs();
-    renderShelfBadge();
-   };
-   grid.append(cell);
-  });
-  const cnt=$('vxPhotoCnt');
-  if(cnt)cnt.textContent=vx.photos.length;
-  renderShelfBadge();
- }
-
- function renderPet(){
-  const av=$('vxPetAvatar');
-  if(!av)return;
-  const col=PET_COLORS.find(c=>c.id===vx.pet.color)||PET_COLORS[0];
-  const out=PET_OUTFITS.find(o=>o.id===vx.pet.outfit)||PET_OUTFITS[0];
-  av.style.background=col.bg;
-  $('vxPetHat').textContent=out.icon;
-  $('vxPetNameInput').value=vx.pet.name;
-  $('vxPetHunger').textContent=vx.pet.hunger;
-  $('vxPetMood').textContent=vx.pet.mood;
-  $('vxPetTrips').textContent=vx.pet.trips||0;
-  $('vxPetTravelTag').textContent=vx.pet.withTravel?'✈️ В поездках':'🏠 Дома';
-  $('vxPetTravelToggle').textContent=`✈️ В поездках: ${vx.pet.withTravel?'ДА':'НЕТ'}`;
-  $('vxPetShowToggle').textContent=`👀 Рядом с Верити: ${vx.pet.visibleNextToVerity!==false?'ДА':'НЕТ'}`;
-
-  const cBox=$('vxPetColors');
-  cBox.innerHTML='';
-  PET_COLORS.forEach(c=>{
-   const b=document.createElement('button');
-   b.type='button';
-   b.className='swatch'+(vx.pet.color===c.id?' sel':'');
-   b.style.width='28px';b.style.height='28px';b.style.background=c.bg;
-   b.title=c.name;
-   b.onclick=()=>{vx.pet.color=c.id;saveVx();renderPet();syncAllVisuals()};
-   cBox.append(b);
-  });
-
-  const oBox=$('vxPetOutfits');
-  oBox.innerHTML='';
-  const V=getV();
-  const coins=V?V.getState().c:0;
-  PET_OUTFITS.forEach(o=>{
-   const owned=(vx.pet.ownedOutfits||['none']).includes(o.id);
-   const active=vx.pet.outfit===o.id;
-   const b=document.createElement('button');
-   b.type='button';
-   b.className='vx-btn'+(active?'':' alt');
-   b.textContent=active?`✅ ${o.icon} ${o.name}`:owned?`${o.icon} ${o.name}`:`${o.icon} ${o.name} (${o.cost})`;
-   b.disabled=!owned&&coins<o.cost;
-   b.onclick=()=>{
-    if(!owned){
-     if(!V||!V.spend(o.cost))return;
-     vx.pet.ownedOutfits.push(o.id);
-    }
-    vx.pet.outfit=o.id;
-    saveVx();renderPet();syncAllVisuals();
-   };
-   oBox.append(b);
-  });
-  syncAllVisuals();
- }
-
- function renderKitchen(){
-  const bHost=$('vxKitchenBases');
-  if(!bHost)return;
-  bHost.innerHTML='';
-  KITCHEN_BASE.forEach(b=>{
-   const btn=document.createElement('button');
-   btn.type='button';
-   btn.className='vx-btn'+(vx.kitchen.base===b.id?'':' alt');
-   btn.textContent=b.name;
-   btn.onclick=()=>{vx.kitchen.base=b.id;saveVx();renderKitchen()};
-   bHost.append(btn);
-  });
-
-  const plate=$('vxKitchenPlate');
-  const baseObj=KITCHEN_BASE.find(b=>b.id===vx.kitchen.base)||KITCHEN_BASE[0];
-  if(!vx.kitchen.selected.length){
-   plate.innerHTML=`<span>${baseObj.bun} Основа: ${baseObj.name} — добавьте до 4 начинок</span>`;
-  }else{
-   plate.innerHTML=`<span style="font-size:1.5rem">${baseObj.bun}</span>`+
-    vx.kitchen.selected.map(id=>{
-     const item=INGREDIENTS.find(i=>i.id===id);
-     return item?`<span class="vx-ing">${item.icon} ${item.name}</span>`:'';
-    }).join('')+
-    `<span style="font-size:1.5rem">${baseObj.bun}</span>`;
-  }
-
-  const iHost=$('vxKitchenIngs');
-  iHost.innerHTML='';
-  INGREDIENTS.forEach(ing=>{
-   const btn=document.createElement('button');
-   btn.type='button';
-   btn.className='vx-btn alt';
-   btn.textContent=`${ing.icon} ${ing.name}`;
-   btn.disabled=vx.kitchen.selected.length>=4;
-   btn.onclick=()=>{
-    if(vx.kitchen.selected.length>=4)return;
-    vx.kitchen.selected.push(ing.id);
-    saveVx();renderKitchen();
-   };
-   iHost.append(btn);
-  });
- }
-
- function evaluateDish(){
-  const sel=vx.kitchen.selected.map(id=>INGREDIENTS.find(i=>i.id===id)).filter(Boolean);
-  const tags=sel.map(i=>i.tag);
-  const uniqueCount=new Set(vx.kitchen.selected).size;
-  const isPizza=vx.kitchen.base==='pizza';
-  const dishName=isPizza?'авторскую пиццу':'фирменный бургер';
-
-  if(tags.includes('sweet')&&tags.includes('savory')){
-   return{
-    coins:95,xp:6,fat:16,
-    msg:`🤩 «Безумный шедевр!» Сладкое + солёное в одном блюде привели Верити в восторг! +16 упитанности, +95 🪙 и +6 опыта.`
-   };
-  }
-  if(tags.includes('spicy')&&tags.includes('chili')){
-   return{
-    coins:85,xp:5,fat:12,
-    msg:`🔥 «Огненный дракон!» Верити выдохнул пламя от остроты, но съел всё до крошки! +12 упитанности, +85 🪙 и +5 опыта.`
-   };
-  }
-  if(uniqueCount>=4){
-   return{
-    coins:110,xp:7,fat:22,
-    msg:`👑 «Королевский рецепт!» Все 4 ингредиента разные — идеальный вкус! +22 упитанности, +110 🪙 и +7 опыта.`
-   };
-  }
-  if(tags.every(t=>t==='fresh')){
-   return{
-    coins:60,xp:5,fat:6,
-    msg:`🥗 «Фитнес-выбор!» Лёгкий и свежий перекус без лишних калорий! +6 упитанности, +60 🪙 и +5 опыта.`
-   };
-  }
-  return{
-   coins:70,xp:4,fat:14,
-   msg:`😋 Верити с удовольствием съел ${dishName}! +14 упитанности, +70 🪙 и +4 опыта.`
-  };
- }
-
- function renderProfessions(){
-  const list=$('vxProfList');
-  if(!list)return;
-  list.innerHTML='';
-  const V=getV();
-  const coins=V?V.getState().c:0;
-  PROFESSIONS.forEach(p=>{
-   const owned=(vx.prof.owned||['none']).includes(p.id);
-   const active=vx.prof.active===p.id;
-   const row=document.createElement('div');
-   row.className='vx-prof-item';
-   row.innerHTML=`<div><b>${p.icon} ${p.name}</b><small>${p.desc}</small></div>`;
-   const btns=document.createElement('div');
-   btns.className='btns';
-
-   const wearBtn=document.createElement('button');
-   wearBtn.type='button';
-   wearBtn.className='vx-btn'+(active?'':' alt');
-   wearBtn.textContent=active?'✅ Надето':owned?'Надеть':`${p.cost} 🪙`;
-   wearBtn.disabled=!owned&&coins<p.cost;
-   wearBtn.onclick=()=>{
-    if(!owned){
-     if(!V||!V.spend(p.cost))return;
-     vx.prof.owned.push(p.id);
-    }
-    vx.prof.active=p.id;
-    saveVx();
-    syncAllVisuals();
-    renderProfessions();
-    if(V)V.toast(`Костюм надет на Верити: ${p.name}`);
-   };
-   btns.append(wearBtn);
-
-   if(owned&&p.id!=='none'){
-    const playBtn=document.createElement('button');
-    playBtn.type='button';
-    playBtn.className='vx-btn';
-    playBtn.textContent='🎮 Смена';
-    playBtn.onclick=()=>startProfMiniGame(p.id);
-    btns.append(playBtn);
-   }
-   row.append(btns);
-   list.append(row);
-  });
- }
-
- function startProfMiniGame(profId){
-  const host=$('vxProfGameHost');
-  const V=getV();
-  if(!host||!V)return;
-  vx.prof.active=profId;
-  saveVx();
-  syncAllVisuals();
-  renderProfessions();
-
-  if(profId==='chef'){
-   const order=[0,1,2].map(()=>INGREDIENTS[Math.floor(Math.random()*INGREDIENTS.length)]);
-   let step=0;
-   host.innerHTML=`<div class="vx-mini-game"><b>👨‍🍳 Смена повара: Собери заказ по порядку!</b><div style="font-size:1.5rem;margin:6px 0">${order.map((o,idx)=>`<span id="ord_${idx}">${o.icon}</span>`).join(' → ')}</div><div class="vx-row" id="chefPad"></div></div>`;
-   INGREDIENTS.forEach(ing=>{
-    const b=document.createElement('button');
-    b.type='button';b.className='vx-btn alt';b.textContent=ing.icon;
-    b.onclick=()=>{
-     if(ing.id===order[step].id){
-      $('ord_'+step).style.opacity='0.35';
-      step++;
-      if(step>=order.length){
-       const prize=85;
-       V.earn(prize);V.addXp(5);vx.prof.wins++;saveVx();
-       host.innerHTML=`<div class="vx-mini-game"><b>✅ Заказ подан идеально! +${prize} 🪙 и +5 опыта</b></div>`;
-      }
-     }else{
-      V.toast('Не тот ингредиент! Попробуй снова');
-     }
-    };
-    $('chefPad').append(b);
-   });
-  }else if(profId==='pilot'){
-   let alt=50,ticks=0,score=0;
-   host.innerHTML=`<div class="vx-mini-game"><b>✈️ Смена пилота: держи высоту в зелёной зоне (40–60%)</b><div style="margin:8px 0"><progress id="pilotBar" max="100" value="50"></progress><div id="pilotInfo">Высота: 50% · Очки: 0</div></div><button type="button" class="vx-btn" id="pilotUpBtn">⬆️ Набрать высоту</button></div>`;
-   $('pilotUpBtn').onpointerdown=()=>{alt=Math.min(100,alt+16)};
-   const timer=setInterval(()=>{
-    if(!$('pilotBar')){clearInterval(timer);return}
-    alt=Math.max(0,alt-4.5);
-    ticks++;
-    if(alt>=38&&alt<=62)score+=10;
-    $('pilotBar').value=alt;
-    $('pilotInfo').textContent=`Высота: ${Math.round(alt)}% · Очки: ${score} (${Math.max(0,15-Math.floor(ticks/2))} с)`;
-    if(ticks>=30){
-     clearInterval(timer);
-     const prize=Math.max(40,score);
-     V.earn(prize);V.addXp(6);vx.prof.wins++;saveVx();
-     host.innerHTML=`<div class="vx-mini-game"><b>🛬 Мягкая посадка! Награда: +${prize} 🪙 и +6 опыта</b></div>`;
-    }
-   },400);
-  }else if(profId==='astro'){
-   let left=5;
-   host.innerHTML=`<div class="vx-mini-game"><b>🧑‍🚀 Смена космонавта: сбей все метеориты!</b><div class="vx-row" id="astroField" style="min-height:54px"></div></div>`;
-   for(let i=0;i<5;i++){
-    const m=document.createElement('button');
-    m.type='button';m.className='vx-btn';m.textContent='☄️';
-    m.onclick=()=>{
-     m.remove();left--;
-     if(left<=0){
-      const prize=130;
-      V.earn(prize);V.addXp(8);vx.prof.wins++;saveVx();
-      host.innerHTML=`<div class="vx-mini-game"><b>🚀 Орбита очищена! Награда: +${prize} 🪙 и +8 опыта</b></div>`;
-     }
-    };
-    $('astroField').append(m);
-   }
-  }
- }
-
- function renderLeaderboard(){
-  const host=$('vxLeaderboard');
-  if(!host)return;
-  const peers=Array.from(livePeers.values()).sort((a,b)=>b.coins-a.coins);
-  const profIcons={none:'',chef:'👨‍🍳',pilot:'✈️',astro:'🧑‍🚀'};
-  host.innerHTML=peers.map((row,idx)=>{
-   const isMe=row.tabId===TAB_ID;
-   const badge=idx===0?'🥇':idx===1?'🥈':idx===2?'🥉':`#${idx+1}`;
-   const pIcon=profIcons[row.prof]||'';
-   return `<div class="vx-lb-row${isMe?' me':''}"><span>${badge} ${pIcon} ${row.name}${isMe?' (Вы)':''} · 🐾 ${row.petName}</span><span>Ур. ${row.lvl} · ${row.coins} 🪙</span></div>`;
-  }).join('');
- }
-
- function bindExpansionEvents(){
-  $('vxExploreEventBtn').onclick=()=>{
-   const t=getTrip();
-   const pool=t.here?[t.here]:(t.open&&t.open.length?t.open:['beach']);
-   const pick=pool[Math.floor(Math.random()*pool.length)];
-   triggerTravelEvent(pick);
-   renderSouvenirs();
-   renderPet();
-  };
-
-  $('vxAlbumBtn').onclick=()=>{
-   const o=document.createElement('div');
-   o.className='ov';
-   const list=vx.photos.length
-    ?vx.photos.map(p=>`<div class="vx-lb-row"><span>${p}</span></div>`).join('')
-    :'<p>Пока снимков нет — отправьтесь в путешествие или нажмите «Исследовать локацию»!</p>';
-   o.innerHTML=`<div class="vx-card" style="max-width:380px;width:100%"><h3>🖼️ Альбом путешествий</h3>${list}<button type="button" class="nav" id="vxCloseAlbum">Закрыть</button></div>`;
-   document.body.append(o);
-   $('vxCloseAlbum').onclick=()=>o.remove();
-  };
-
-  $('vxPetNameInput').onchange=()=>{
-   vx.pet.name=$('vxPetNameInput').value.trim()||'Пушик';
-   saveVx();renderPet();broadcastPresence();renderLeaderboard();
-  };
-
-  $('vxPetFeedBtn').onclick=()=>{
-   const V=getV();
-   if(!V||!V.spend(15)){if(V)V.toast('Нужно 15 веритикоинов');return}
-   vx.pet.hunger=Math.min(100,vx.pet.hunger+20);
-   vx.pet.mood=Math.min(100,vx.pet.mood+8);
-   V.addXp(2);
-   saveVx();renderPet();
-   V.toast(`${vx.pet.name} вкусно поел! Сытость ${vx.pet.hunger}%`);
-  };
-
-  $('vxPetPlayBtn').onclick=()=>{
-   const V=getV();
-   vx.pet.mood=Math.min(100,vx.pet.mood+15);
-   vx.pet.hunger=Math.max(0,vx.pet.hunger-5);
-   saveVx();renderPet();
-   if(V){V.earn(8);V.toast(`${vx.pet.name} счастлив! +8 монет`)}
-  };
-
-  $('vxPetTravelToggle').onclick=()=>{
-   vx.pet.withTravel=!vx.pet.withTravel;
-   saveVx();renderPet();
-  };
-
-  $('vxPetShowToggle').onclick=()=>{
-   vx.pet.visibleNextToVerity=!(vx.pet.visibleNextToVerity!==false);
-   saveVx();renderPet();syncAllVisuals();
-  };
-
-  $('vxClearPlateBtn').onclick=()=>{
-   vx.kitchen.selected=[];
-   saveVx();renderKitchen();
-  };
-
-  $('vxCookBtn').onclick=()=>{
-   const V=getV();
-   if(!vx.kitchen.selected.length){
-    if(V)V.toast('Сначала добавьте хотя бы 1 ингредиент!');
-    return;
-   }
-   if(!V||!V.spend(35)){
-    if(V)V.toast('Нужно 35 веритикоинов на продукты');
-    return;
-   }
-   const res=evaluateDish();
-   V.earn(res.coins);
-   V.addXp(res.xp);
-   const st=V.getState();
-   st.fat=Math.min(1000,(st.fat||0)+res.fat);
-   vx.kitchen.cooked++;
-   vx.kitchen.selected=[];
-   saveVx();
-   renderKitchen();
-   $('vxKitchenResult').textContent=res.msg;
-   V.toast('Блюдо готово! Упитанность Верити выросла');
-  };
- }
-
- function renderAllExpansion(){
-  broadcastPresence();
-  mountOnlinePill();
-  updateOnlinePill();
-  syncAllVisuals();
-  renderSouvenirs();
-  renderPet();
-  renderKitchen();
-  renderProfessions();
-  renderLeaderboard();
- }
-
- let lastHere=getTrip().here;
- setInterval(()=>{
-  const curHere=getTrip().here;
-  if(curHere&&curHere!==lastHere){
-   if(vx.pet.withTravel){
-    vx.pet.trips=(vx.pet.trips||0)+1;
-    saveVx();
-   }
-   syncSouvenirsFromTrips();
-   renderSouvenirs();
-   renderPet();
-   setTimeout(()=>triggerTravelEvent(curHere),650);
-  }
-  lastHere=curHere;
-  broadcastPresence();
-  updateOnlinePill();
-  renderLeaderboard();
-  syncAllVisuals();
- },1500);
-
- const resetBtn=$('reset');
- if(resetBtn){
-  resetBtn.addEventListener('click',()=>{
-   if(resetBtn.textContent.includes('Точно')){
-    try{localStorage.removeItem(VX_KEY)}catch(e){}
-   }
-  },true);
- }
-
- buildExpansionHub();
-})();
-</script>
-
 </body>
 </html>
